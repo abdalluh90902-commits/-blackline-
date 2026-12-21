@@ -1,0 +1,96 @@
+{% extends "base.html" %}{% block body %}
+<section class="panel crash-panel">
+  <p class="tag">BLACKLINE ARCADE</p>
+  <h1>لعبة Crash</h1>
+  <div class="demo-warning">اللعبة لا تتعامل حاليًا مع رهانات أو أموال حقيقية، ولا تخصم أو تضيف إلى رصيد المحفظة.</div>
+  <div class="crash-stage">
+    <div class="skyline"></div>
+    <div id="multiplier">1.00x</div>
+    <div id="plane">✈</div>
+    <div id="round-state">اضغط «ابدأ الجولة»</div>
+  </div>
+  <div class="crash-controls">
+    <button class="btn" id="start" disabled>الجولة تبدأ بعد العد التنازلي</button>
+    <button class="btn ghost" id="cashout" disabled>سحب</button>
+  </div>
+  <div class="crash-result" id="result">الجولات هنا محاكاة محلية ولا تؤثر على محفظتك.</div>
+  <div class="crash-stats"><div><small>آخر معامل</small><b id="last">—</b></div><div><small>حالة الجولة</small><b id="status">جاهز</b></div><div><small>الوقت بين الجولات</small><b id="countdown">—</b></div></div>
+</section>
+<script>
+(() => {
+  const start = document.getElementById('start');
+  const cashout = document.getElementById('cashout');
+  const multiplier = document.getElementById('multiplier');
+  const plane = document.getElementById('plane');
+  const state = document.getElementById('round-state');
+  const result = document.getElementById('result');
+  const status = document.getElementById('status');
+  const last = document.getElementById('last');
+  const countdown = document.getElementById('countdown');
+  let active=false, cashed=false, cashoutAt=null, factor=1, crashAt=2, tick=null, wait=null, startTime=0;
+  function resetStage(){ plane.textContent='✈'; plane.style.left='7%'; plane.style.bottom='18%'; plane.style.transform='rotate(0deg)'; }
+  function beginCountdown(){
+    clearInterval(wait); active=false; cashed=false; cashoutAt=null;
+    start.disabled=true; cashout.disabled=true;
+    let remaining=10;
+    countdown.textContent=remaining+' ث';
+    status.textContent='استعداد';
+    state.textContent='الجولة القادمة بعد';
+    multiplier.textContent='—';
+    wait=setInterval(()=>{
+      remaining--;
+      countdown.textContent=remaining+' ث';
+      if(remaining<=0){
+        clearInterval(wait);
+        countdown.textContent='بدأت!';
+        beginRound();
+      }
+    },1000);
+  }
+  function beginRound(){
+    active=true; factor=1; cashed=false; cashoutAt=null; startTime=Date.now();
+    crashAt=+(1.15+Math.random()*5.85).toFixed(2);
+    start.disabled=true; cashout.disabled=false; resetStage();
+    multiplier.textContent='1.00x'; state.textContent='الجولة شغالة'; status.textContent='مباشر';
+    result.textContent='تابع المعامل واضغط «سحب» قبل الانفجار.';
+    tick=setInterval(()=>{
+      const elapsed=(Date.now()-startTime)/1000;
+      factor=Math.exp(elapsed*0.16);
+      if(factor>=crashAt){factor=crashAt; endRound();return;}
+      multiplier.textContent=factor.toFixed(2)+'x';
+      plane.style.left=Math.min(78,7+elapsed*5.2)+'%';
+      plane.style.bottom=Math.min(72,18+elapsed*3.8)+'%';
+      plane.style.transform='rotate(-'+Math.min(24,elapsed*2)+'deg)';
+    },50);
+  }
+  cashout.addEventListener('click',()=>{
+    if(!active || cashed) return;
+    cashed=true; cashoutAt=factor;
+    cashout.disabled=true;
+    status.textContent='تم السحب';
+    state.textContent='تم السحب — الطائرة مستمرة';
+    result.textContent='سحبت تجريبيًا عند '+cashoutAt.toFixed(2)+'x. الطائرة ستواصل الطيران حتى تنفجر وتنتهي الجولة.';
+  });
+  function endRound(){
+    clearInterval(tick); active=false; cashout.disabled=true;
+    multiplier.textContent=crashAt.toFixed(2)+'x';
+    last.textContent=crashAt.toFixed(2)+'x';
+    plane.textContent='💥';
+    if(cashed){
+      state.textContent='انفجرت الطائرة — سحبك محفوظ';
+      status.textContent='انتهت الجولة';
+      result.textContent='انتهت الجولة عند '+crashAt.toFixed(2)+'x. تم تسجيل سحبك التجريبي السابق عند '+cashoutAt.toFixed(2)+'x.';
+    } else {
+      state.textContent='انفجرت الطائرة!';
+      status.textContent='انتهت الجولة';
+      result.textContent='انتهت الجولة عند '+crashAt.toFixed(2)+'x ولم يتم السحب.';
+    }
+    beginCountdown();
+  }
+  start.addEventListener('click',()=>{
+    if(!active && start.disabled===false) beginCountdown();
+  });
+  beginCountdown();
+})();
+</script>
+{% endblock %}

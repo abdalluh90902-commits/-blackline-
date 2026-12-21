@@ -1,0 +1,28 @@
+databases:
+  - name: blackline-db
+    plan: basic-256mb
+    databaseName: blackline
+    user: blackline
+services:
+  - type: web
+    name: blackline
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --workers 2 --threads 4 --timeout 60
+    healthCheckPath: /
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: blackline-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: AGENT_NUMBER
+        value: "01141699820"
+      - key: ADMIN_USERNAME
+        value: "admin"
+      - key: ADMIN_PASSWORD_HASH
+        sync: false
