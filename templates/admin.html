@@ -1,1 +1,72 @@
-{% extends "base.html" %}{% block body %}<section class="panel"><p class="tag">ADMIN CONTROL</p><h1>لوحة الإدارة</h1><h2>الطلبات المعلّقة</h2><div class="tablewrap"><table><tr><th>المستخدم</th><th>النوع</th><th>المبلغ</th><th>الوسيلة</th><th>رقم العملية / ملاحظة</th><th>قرار</th></tr>{% for r in pending %}<tr><td>{{r.user.username}}</td><td>{{r.kind}}</td><td>{{r.amount}}</td><td>{{r.method}}</td><td>{{r.reference}} {{r.proof_note}}</td><td><form method="post" action="/admin/review/{{r.id}}" class="inline"><input type="hidden" name="csrf_token" value="{{csrf_token()}}"><button name="action" value="approve" class="btn small">قبول</button><button name="action" value="reject" class="btn danger small">رفض</button></form></td></tr>{% else %}<tr><td colspan="6">لا توجد طلبات معلّقة.</td></tr>{% endfor %}</table></div><h2>آخر المستخدمين</h2><div class="tablewrap"><table><tr><th>المستخدم</th><th>الصلاحية</th><th>الرصيد</th></tr>{% for u in users %}<tr><td>{{u.username}}</td><td>{{u.role}}</td><td>{{u.balance}}</td></tr>{% endfor %}</table></div></section>{% endblock %}
+{% extends "base.html" %}
+{% block body %}
+
+<section class="panel narrow">
+    <h1>{{ 'طلب إيداع' if kind == 'deposit' else 'طلب سحب' }}</h1>
+
+    {% if kind == 'deposit' %}
+    <div class="notice" id="wallet-number" data-number="{{ agent_number }}">
+        <div>حوّل المبلغ إلى رقم الوكيل عبر المحفظة المختارة:</div>
+        <strong id="agent-number">{{ agent_number }}</strong>
+        <div id="wallet-label">اختر المحفظة.</div>
+    </div>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <label>المبلغ بالجنيه المصري</label>
+
+        {% if kind == 'deposit' %}
+        <input name="amount" type="number" min="300" max="1000000" step="0.01" required>
+        {% else %}
+        <input name="amount" type="number" min="1" max="50000" step="0.01" required>
+        {% endif %}
+
+        <label>وسيلة المحفظة</label>
+        <select name="method" id="wallet-method" required>
+            <option value="">اختر المحفظة</option>
+            <option value="Vodafone Cash">فودافون كاش</option>
+            <option value="Orange Cash">أورنج كاش</option>
+            <option value="Etisalat Cash">اتصالات كاش</option>
+        </select>
+
+        <label>رقم العملية</label>
+        <input name="reference" maxlength="100">
+
+        {% if kind == 'deposit' %}
+        <label>صورة إيصال التحويل</label>
+        <input
+            type="file"
+            name="receipt"
+            accept="image/jpeg,image/png,image/webp"
+            required
+        >
+        {% endif %}
+
+        <label>ملاحظة إضافية</label>
+        <textarea name="proof_note" maxlength="300"></textarea>
+
+        <button class="btn" type="submit">إرسال الطلب</button>
+    </form>
+</section>
+
+{% if kind == 'deposit' %}
+<script>
+const method = document.getElementById('wallet-method');
+const label = document.getElementById('wallet-label');
+const names = {
+    'Vodafone Cash': 'فودافون كاش',
+    'Orange Cash': 'أورنج كاش',
+    'Etisalat Cash': 'اتصالات كاش'
+};
+
+method.addEventListener('change', () => {
+    label.textContent = method.value
+        ? 'المحفظة المختارة: ' + names[method.value]
+        : 'اختر المحفظة.';
+});
+</script>
+{% endif %}
+
+{% endblock %}
