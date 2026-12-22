@@ -30,7 +30,11 @@
 .crash-bet-row{display:flex;gap:10px}
 .crash-bet input{flex:1;min-width:0;height:46px;padding:0 13px;border-radius:10px;border:1px solid #454e75;background:#101528;color:#fff;font-size:16px;outline:none}
 .crash-bet input:focus{border-color:#a78bfa}
-.crash-bet button{min-width:125px;border:0;border-radius:10px;background:linear-gradient(135deg,#8b5cf6,#6d45c5);color:#fff;font-weight:900;font-size:14px;cursor:pointer}
+.crash-bet button{flex:1;min-width:0;min-height:46px;border:0;border-radius:10px;background:linear-gradient(135deg,#8b5cf6,#6d45c5);color:#fff;font-weight:900;font-size:14px;cursor:pointer}
+.crash-bet button.cashout{background:linear-gradient(135deg,#16a085,#08765e)}
+.crash-bet-message{display:none;margin-top:12px;padding:11px;border-radius:10px;text-align:center;font-size:13px;font-weight:900}
+.crash-bet-message.error{display:block;background:#48202d;border:1px solid #a9445c;color:#ffb8c5}
+.crash-bet-message.info{display:block;background:#202744;border:1px solid #485780;color:#dce4ff}
 .crash-actions{display:flex;gap:10px;margin-top:13px}
 .crash-actions button{flex:1;min-height:44px}
 .crash-foot{margin-top:12px;color:#9ba6c8;font-size:12px;line-height:1.6}
@@ -40,8 +44,9 @@
 .crash-stat{padding:10px 5px}
 .crash-stat strong{font-size:15px}
 .crash-title{font-size:24px}
-.crash-bet-row{flex-direction:column}
-.crash-bet button{min-height:44px}
+.crash-bet-row{flex-wrap:wrap}
+.crash-bet input{flex-basis:100%}
+.crash-bet button{flex-basis:calc(50% - 5px)}
 }
 </style>
 {% endblock %}
@@ -103,8 +108,14 @@
         placeholder="اكتب مبلغ الرهان"
         inputmode="decimal"
       >
-      <button type="button" id="place-bet-button">ضع الرهان</button>
+      <button type="button" id="place-bet-button">
+        ضع الرهان
+      </button>
+      <button type="button" class="cashout" id="cashout-button">
+        سحب الرهان
+      </button>
     </div>
+    <div id="bet-message" class="crash-bet-message" role="status" aria-live="polite"></div>
   </div>
   <div class="crash-actions">
     <button class="btn secondary" id="refresh-button" type="button">
@@ -128,6 +139,11 @@
   let currentRound = null;
   function setText(id, value) {
     byId(id).textContent = value;
+  }
+  function showBetMessage(message, type) {
+    const box = byId('bet-message');
+    box.textContent = message;
+    box.className = 'crash-bet-message ' + type;
   }
   function getAge() {
     return serverAge + (performance.now() - receivedAt) / 1000;
@@ -236,14 +252,20 @@
     updateFlight(crashAt, true);
   }
   byId('refresh-button').addEventListener('click', refreshState);
-  // تحقق من إدخال مبلغ موجب فقط؛ لا يتم خصم رصيد أو تنفيذ معاملة.
+  // عرض رسالة عدم كفاية الرصيد؛ لا يتم تنفيذ خصم مالي.
   byId('place-bet-button').addEventListener('click', () => {
     const input = byId('bet-amount');
     const amount = Number(input.value);
     if (!input.value.trim() || !Number.isFinite(amount) || amount <= 0) {
+      showBetMessage('اكتب مبلغًا صحيحًا أولًا.', 'error');
       input.focus();
       return;
     }
+    showBetMessage('رصيدك غير كافٍ', 'error');
+  });
+  // زر الواجهة لا ينفذ سحبًا ماليًا أو يغيّر رصيد الحساب.
+  byId('cashout-button').addEventListener('click', () => {
+    showBetMessage('لا يوجد رهان نشط لسحبه.', 'info');
   });
   refreshState();
   window.setInterval(refreshState, 1000);
