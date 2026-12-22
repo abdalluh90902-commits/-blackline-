@@ -1,11 +1,35 @@
-{% extends "base.html" %}{% block title %}BLACKLINE | الرئيسية{% endblock %}{% block body %}
+{% extends "base.html" %}
+{% block title %}BLACKLINE | الرئيسية{% endblock %}
+{% block body %}
+
 <section class="panel" style="padding:clamp(24px,6vw,60px);background:radial-gradient(circle at 80% 30%,#4c1d95,#17152b 48%,#101423)">
-<p style="color:#c4b5fd;font-weight:800">♠ BLACKLINE ARCADE</p><h1 style="font-size:clamp(32px,6vw,58px);margin:10px 0">تجربة ألعابك في مكان واحد</h1>
-<p class="muted" style="max-width:620px">واجهة BLACKLINE للألعاب والحساب وإدارة طلبات الدفع. ألعاب العرض الحالية تجريبية ولا تتضمن رهانات أو جوائز مالية.</p>
-{% if me %}<a class="btn" href="{{ url_for('dashboard') }}">افتح الألعاب</a>{% else %}<a class="btn" href="{{ url_for('register') }}">إنشاء حساب</a> <a class="btn secondary" href="{{ url_for('login') }}">تسجيل الدخول</a>{% endif %}
+    <p style="color:#c4b5fd;font-weight:800">♠ BLACKLINE ARCADE</p>
+    <h1 style="font-size:clamp(32px,6vw,58px);margin:10px 0">ألعابك في مكان واحد</h1>
+    <p class="muted" style="max-width:620px">منصة BLACKLINE للألعاب والحساب وإدارة طلبات الدفع.</p>
+
+    {% if me %}
+        <a class="btn" href="{{ url_for('dashboard') }}">افتح الألعاب</a>
+    {% else %}
+        <a class="btn" href="{{ url_for('register') }}">إنشاء حساب</a>
+        <a class="btn secondary" href="{{ url_for('login') }}">تسجيل الدخول</a>
+    {% endif %}
 </section>
+
 <div class="grid">
-<div class="panel"><h3>✈ Crash</h3><p class="muted">جولة طيران ومضاعف متزامن للعرض التجريبي.</p></div>
-<div class="panel"><h3>🎮 ألعاب متعددة</h3><p class="muted">واجهة ألعاب قابلة للتوسعة.</p></div>
-<div class="panel"><h3>💳 الحساب والمدفوعات</h3><p class="muted">طلبات الإيداع والسحب تُدار من النظام الحالي وتخضع للمراجعة.</p></div>
-</div>{% endblock %}
+    <div class="panel">
+        <h3>✈ Crash</h3>
+        <p class="muted">جولات الطيران والمضاعفات.</p>
+    </div>
+
+    <div class="panel">
+        <h3>🎮 ألعاب متعددة</h3>
+        <p class="muted">مجموعة ألعاب BLACKLINE.</p>
+    </div>
+
+    <div class="panel">
+        <h3>💳 الحساب والمدفوعات</h3>
+        <p class="muted">إدارة طلبات الإيداع والسحب ومتابعة حالتها.</p>
+    </div>
+</div>
+
+{% endblock %}
