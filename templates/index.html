@@ -1,1 +1,44 @@
-{% extends "base.html" %}{% block body %}<section class="hero"><p class="tag">BLACKLINE PLATFORM</p><h1>تجربة رقمية<br><span>بهوية مختلفة</span></h1><p>حسابات ومحفظة تجريبية وطلبات إيداع وسحب بمراجعة الإدارة.</p><div class="actions"><a class="btn" href="/register">ابدأ الآن</a><a class="btn ghost" href="/login">تسجيل الدخول</a></div></section><section class="cards"><article><b>01</b><h3>حساب آمن</h3><p>كلمات مرور مشفّرة وحدود لمحاولات الدخول.</p></article><article><b>02</b><h3>محفظة تجريبية</h3><p>سجل واضح لكل حركة رصيد مع مراجعة إدارية.</p></article><article><b>03</b><h3>إدارة الطلبات</h3><p>طلبات معلّقة وقبول أو رفض من لوحة الإدارة.</p></article></section>{% endblock %}
+{% extends "base.html" %}
+{% block body %}
+
+<section class="hero">
+    <p class="tag">WELCOME TO BLACKLINE</p>
+
+    <h1>
+        ادخل عالم<br>
+        <span>BLACKLINE</span>
+    </h1>
+
+    <p>
+        منصة ألعاب رقمية بتصميم عصري وتجربة استخدام مميزة.
+    </p>
+
+    <div class="actions">
+        <a class="btn" href="/register">إنشاء حساب</a>
+        <a class="btn ghost" href="/login">تسجيل الدخول</a>
+    </div>
+</section>
+
+<section class="cards">
+
+    <article>
+        <b>01</b>
+        <h3>حسابك الشخصي</h3>
+        <p>تابع بيانات حسابك ورصيدك وطلباتك من مكان واحد.</p>
+    </article>
+
+    <article>
+        <b>02</b>
+        <h3>الألعاب</h3>
+        <p>اكتشف ألعاب BLACKLINE واستمتع بالتصميم التفاعلي.</p>
+    </article>
+
+    <article>
+        <b>03</b>
+        <h3>المحفظة</h3>
+        <p>تابع طلبات الإيداع والسحب وسجل حركات الحساب.</p>
+    </article>
+
+</section>
+
+{% endblock %}
