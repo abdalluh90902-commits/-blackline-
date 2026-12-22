@@ -1,13 +1,82 @@
-{% extends "base.html" %}{% block title %}الألعاب | BLACKLINE{% endblock %}{% block body %}
-<div class="row" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><h1>الألعاب</h1><p class="muted">اختر لعبة للعرض أو تابع طلبات حسابك.</p></div><a class="btn" href="{{ url_for('crash') }}">افتح Crash ✈</a></div>
-<div class="notice">الألعاب في هذه الواجهة تجريبية للعرض فقط. لا توجد رهانات أو أرباح مالية داخل الألعاب.</div>
-<div class="grid">
-<a class="panel" href="{{ url_for('crash') }}"><div style="font-size:38px">✈</div><h3>Crash</h3><p class="muted">لعبة الطيارة — محاكاة جولات مشتركة.</p><span class="btn">فتح اللعبة</span></a>
-<div class="panel"><div style="font-size:38px">🍎</div><h3>Apple Of Fortune</h3><p class="muted">سيتم التشغيل قريبًا.</p></div>
-<div class="panel"><div style="font-size:38px">🔥</div><h3>Brave Fire</h3><p class="muted">سيتم التشغيل قريبًا.</p></div>
-<div class="panel"><div style="font-size:38px">🧟</div><h3>Chicken vs Zombies</h3><p class="muted">سيتم التشغيل قريبًا.</p></div>
-<div class="panel"><div style="font-size:38px">🐔</div><h3>Chicken Road Classic</h3><p class="muted">سيتم التشغيل قريبًا.</p></div>
+{% extends "base.html" %}
+{% block title %}الألعاب | BLACKLINE{% endblock %}
+{% block body %}
+
+<div class="row" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+    <div>
+        <h1>الألعاب</h1>
+        <p class="muted">اختر لعبة للعرض أو تابع طلبات حسابك.</p>
+    </div>
+    <a class="btn" href="{{ url_for('crash') }}">افتح Crash ✈</a>
 </div>
-<section class="panel"><h2>آخر طلبات الحساب</h2>{% if requests %}<table><tr><th>النوع</th><th>المبلغ</th><th>الوسيلة</th><th>الحالة</th><th>التاريخ</th></tr>{% for item in requests %}<tr><td>{{ 'إيداع' if item.kind=='deposit' else 'سحب' }}</td><td>{{ '%.2f'|format(item.amount) }} ج.م</td><td>{{ item.method }}</td><td>{{ item.status }}</td><td>{{ item.created_at.strftime('%Y-%m-%d %H:%M') }}</td></tr>{% endfor %}</table>{% else %}<p class="muted">لا توجد طلبات حتى الآن.</p>{% endif %}</section>
-<section class="grid"><a class="btn" href="{{ url_for('payment',kind='deposit') }}">طلب إيداع</a><a class="btn secondary" href="{{ url_for('payment',kind='withdrawal') }}">طلب سحب</a></section>
+
+<div class="grid">
+
+    <a class="panel" href="{{ url_for('crash') }}">
+        <div style="font-size:38px">✈</div>
+        <h3>Crash</h3>
+        <p class="muted">لعبة الطيارة — جولات Crash.</p>
+        <span class="btn">فتح اللعبة</span>
+    </a>
+
+    <div class="panel">
+        <div style="font-size:38px">🍎</div>
+        <h3>Apple Of Fortune</h3>
+        <p class="muted">سيتم التشغيل قريبًا.</p>
+    </div>
+
+    <div class="panel">
+        <div style="font-size:38px">🔥</div>
+        <h3>Brave Fire</h3>
+        <p class="muted">سيتم التشغيل قريبًا.</p>
+    </div>
+
+    <div class="panel">
+        <div style="font-size:38px">🧟</div>
+        <h3>Chicken vs Zombies</h3>
+        <p class="muted">سيتم التشغيل قريبًا.</p>
+    </div>
+
+    <div class="panel">
+        <div style="font-size:38px">🐔</div>
+        <h3>Chicken Road Classic</h3>
+        <p class="muted">سيتم التشغيل قريبًا.</p>
+    </div>
+
+</div>
+
+<section class="panel">
+    <h2>آخر طلبات الحساب</h2>
+
+    {% if requests %}
+    <table>
+        <tr>
+            <th>النوع</th>
+            <th>المبلغ</th>
+            <th>الوسيلة</th>
+            <th>الحالة</th>
+            <th>التاريخ</th>
+        </tr>
+
+        {% for item in requests %}
+        <tr>
+            <td>{{ 'إيداع' if item.kind=='deposit' else 'سحب' }}</td>
+            <td>{{ '%.2f'|format(item.amount) }} ج.م</td>
+            <td>{{ item.method }}</td>
+            <td>{{ item.status }}</td>
+            <td>{{ item.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    {% else %}
+    <p class="muted">لا توجد طلبات حتى الآن.</p>
+    {% endif %}
+</section>
+
+<section class="grid">
+    <a class="btn" href="{{ url_for('payment',kind='deposit') }}">طلب إيداع</a>
+    <a class="btn secondary" href="{{ url_for('payment',kind='withdrawal') }}">طلب سحب</a>
+</section>
+
 {% endblock %}
