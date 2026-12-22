@@ -1,72 +1,102 @@
 {% extends "base.html" %}
 {% block body %}
 
-<section class="panel narrow">
-    <h1>{{ 'طلب إيداع' if kind == 'deposit' else 'طلب سحب' }}</h1>
+<section class="panel">
+    <p class="tag">BLACKLINE ADMIN</p>
+    <h1>لوحة الإدارة</h1>
 
-    {% if kind == 'deposit' %}
-    <div class="notice" id="wallet-number" data-number="{{ agent_number }}">
-        <div>حوّل المبلغ إلى رقم الوكيل عبر المحفظة المختارة:</div>
-        <strong id="agent-number">{{ agent_number }}</strong>
-        <div id="wallet-label">اختر المحفظة.</div>
+    <h2>الطلبات المعلّقة</h2>
+
+    <div class="tablewrap">
+        <table>
+            <tr>
+                <th>المستخدم</th>
+                <th>النوع</th>
+                <th>المبلغ</th>
+                <th>المحفظة</th>
+                <th>رقم العملية</th>
+                <th>الإيصال</th>
+                <th>ملاحظات</th>
+                <th>الإجراء</th>
+            </tr>
+
+            {% for r in pending %}
+            <tr>
+                <td>{{ r.user.username }}</td>
+                <td>{{ 'إيداع' if r.kind == 'deposit' else 'سحب' }}</td>
+                <td>{{ r.amount }} ج.م</td>
+                <td>{{ r.method }}</td>
+                <td>{{ r.reference or '-' }}</td>
+
+                <td>
+                    {% if r.kind == 'deposit' %}
+                    <a href="{{ url_for('admin_proof', req_id=r.id) }}" target="_blank">
+                        عرض الإيصال
+                    </a>
+                    {% else %}
+                    -
+                    {% endif %}
+                </td>
+
+                <td>{{ r.proof_note or '-' }}</td>
+
+                <td>
+                    <form method="post"
+                          action="{{ url_for('review', req_id=r.id) }}">
+
+                        <input type="hidden"
+                               name="csrf_token"
+                               value="{{ csrf_token() }}">
+
+                        {% if r.kind == 'deposit' %}
+                        <button name="action" value="approve" class="btn small">
+                            قبول بعد التحقق
+                        </button>
+                        {% else %}
+                        <button name="action" value="approve" class="btn small">
+                            تأكيد إرسال المبلغ
+                        </button>
+                        {% endif %}
+
+                        <button name="action" value="reject"
+                                class="btn danger small">
+                            رفض
+                        </button>
+                    </form>
+                </td>
+            </tr>
+
+            {% else %}
+            <tr>
+                <td colspan="8">لا توجد طلبات معلّقة.</td>
+            </tr>
+            {% endfor %}
+        </table>
     </div>
-    {% endif %}
 
-    <form method="post" enctype="multipart/form-data">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <h2>آخر المستخدمين</h2>
 
-        <label>المبلغ بالجنيه المصري</label>
+    <div class="tablewrap">
+        <table>
+            <tr>
+                <th>المستخدم</th>
+                <th>الصلاحية</th>
+                <th>الرصيد</th>
+            </tr>
 
-        {% if kind == 'deposit' %}
-        <input name="amount" type="number" min="300" max="1000000" step="0.01" required>
-        {% else %}
-        <input name="amount" type="number" min="1" max="50000" step="0.01" required>
-        {% endif %}
-
-        <label>وسيلة المحفظة</label>
-        <select name="method" id="wallet-method" required>
-            <option value="">اختر المحفظة</option>
-            <option value="Vodafone Cash">فودافون كاش</option>
-            <option value="Orange Cash">أورنج كاش</option>
-            <option value="Etisalat Cash">اتصالات كاش</option>
-        </select>
-
-        <label>رقم العملية</label>
-        <input name="reference" maxlength="100">
-
-        {% if kind == 'deposit' %}
-        <label>صورة إيصال التحويل</label>
-        <input
-            type="file"
-            name="receipt"
-            accept="image/jpeg,image/png,image/webp"
-            required
-        >
-        {% endif %}
-
-        <label>ملاحظة إضافية</label>
-        <textarea name="proof_note" maxlength="300"></textarea>
-
-        <button class="btn" type="submit">إرسال الطلب</button>
-    </form>
+            {% for u in users %}
+            <tr>
+                <td>{{ u.username }}</td>
+                <td>{{ u.role }}</td>
+                <td>{{ u.balance }} ج.م</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="3">لا يوجد مستخدمون.</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
 </section>
-
-{% if kind == 'deposit' %}
-<script>
-const method = document.getElementById('wallet-method');
-const label = document.getElementById('wallet-label');
-const names = {
-    'Vodafone Cash': 'فودافون كاش',
-    'Orange Cash': 'أورنج كاش',
-    'Etisalat Cash': 'اتصالات كاش'
-};
-
-method.addEventListener('change', () => {
-    label.textContent = method.value
-        ? 'المحفظة المختارة: ' + names[method.value]
-        : 'اختر المحفظة.';
-});
-</script>
-{% endif %}
 
 {% endblock %}
