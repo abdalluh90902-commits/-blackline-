@@ -1,96 +1,94 @@
-{% extends "base.html" %}{% block body %}
+{% extends "base.html" %}
+{% block body %}
 <section class="panel crash-panel">
   <p class="tag">BLACKLINE ARCADE</p>
   <h1>لعبة Crash</h1>
-  <div class="demo-warning">اللعبة لا تتعامل حاليًا مع رهانات أو أموال حقيقية، ولا تخصم أو تضيف إلى رصيد المحفظة.</div>
-  <div class="crash-stage">
+  <div class="demo-warning">محاكاة جامعية بنتائج تجريبية محددة مسبقًا. لا توجد رهانات أو معاملات مالية داخل اللعبة.</div>
+
+  <div class="crash-stage" style="position:relative;min-height:300px;overflow:hidden">
     <div class="skyline"></div>
-    <div id="multiplier">1.00x</div>
-    <div id="plane">✈</div>
-    <div id="round-state">اضغط «ابدأ الجولة»</div>
+    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <div>رقم الجولة: <strong id="game-id">—</strong></div>
+      <div>العد التنازلي: <strong id="countdown">—</strong></div>
+    </div>
+    <div id="multiplier" style="font-size:clamp(2.5rem,10vw,5rem);font-weight:800;text-align:center;margin-top:35px">1.00x</div>
+    <div id="plane" style="position:absolute;left:7%;bottom:18%;font-size:2.5rem">✈</div>
+    <div id="round-state" style="text-align:center;margin-top:15px">جارٍ الاتصال بالجولة...</div>
   </div>
-  <div class="crash-controls">
-    <button class="btn" id="start" disabled>الجولة تبدأ بعد العد التنازلي</button>
-    <button class="btn ghost" id="cashout" disabled>سحب</button>
+
+  <div class="crash-result" style="margin-top:15px;padding:15px;border:1px solid #7b42d8;border-radius:12px">
+    <small>نتيجة الجولة المحددة للمحاكاة</small>
+    <div id="prediction" style="font-size:2rem;font-weight:800">—</div>
   </div>
-  <div class="crash-result" id="result">الجولات هنا محاكاة محلية ولا تؤثر على محفظتك.</div>
-  <div class="crash-stats"><div><small>آخر معامل</small><b id="last">—</b></div><div><small>حالة الجولة</small><b id="status">جاهز</b></div><div><small>الوقت بين الجولات</small><b id="countdown">—</b></div></div>
+
+  <div class="crash-controls" style="margin-top:15px">
+    <button class="btn" id="refresh" type="button">تحديث حالة الجولة</button>
+  </div>
+  <div class="crash-stats">
+    <div><small>آخر معامل</small><b id="last">—</b></div>
+    <div><small>حالة الجولة</small><b id="status">اتصال</b></div>
+    <div><small>المضاعف الحالي</small><b id="current">1.00x</b></div>
+  </div>
 </section>
+
 <script>
 (() => {
-  const start = document.getElementById('start');
-  const cashout = document.getElementById('cashout');
-  const multiplier = document.getElementById('multiplier');
-  const plane = document.getElementById('plane');
-  const state = document.getElementById('round-state');
-  const result = document.getElementById('result');
-  const status = document.getElementById('status');
-  const last = document.getElementById('last');
-  const countdown = document.getElementById('countdown');
-  let active=false, cashed=false, cashoutAt=null, factor=1, crashAt=2, tick=null, wait=null, startTime=0;
-  function resetStage(){ plane.textContent='✈'; plane.style.left='7%'; plane.style.bottom='18%'; plane.style.transform='rotate(0deg)'; }
-  function beginCountdown(){
-    clearInterval(wait); active=false; cashed=false; cashoutAt=null;
-    start.disabled=true; cashout.disabled=true;
-    let remaining=10;
-    countdown.textContent=remaining+' ث';
-    status.textContent='استعداد';
-    state.textContent='الجولة القادمة بعد';
-    multiplier.textContent='—';
-    wait=setInterval(()=>{
-      remaining--;
-      countdown.textContent=remaining+' ث';
-      if(remaining<=0){
-        clearInterval(wait);
-        countdown.textContent='بدأت!';
-        beginRound();
+  const $ = id => document.getElementById(id);
+  let previousRound = null;
+  let requestBusy = false;
+
+  function paintPlane(multiplier, crashed) {
+    const progress = Math.max(0, Math.min(1, Math.log(Math.max(1, multiplier)) / Math.log(5)));
+    $("plane").textContent = crashed ? "💥" : "✈";
+    $("plane").style.left = (7 + progress * 68) + "%";
+    $("plane").style.bottom = (18 + progress * 48) + "%";
+    $("plane").style.transform = "rotate(" + (-progress * 24) + "deg)";
+  }
+
+  async function update() {
+    if (requestBusy) return;
+    requestBusy = true;
+    try {
+      const response = await fetch("/api/crash/state", {headers: {"Accept": "application/json"}, cache: "no-store"});
+      if (!response.ok) throw new Error("تعذر تحميل الجولة");
+      const data = await response.json();
+
+      if (previousRound !== data.round) {
+        previousRound = data.round;
+        $("last").textContent = "—";
       }
-    },1000);
-  }
-  function beginRound(){
-    active=true; factor=1; cashed=false; cashoutAt=null; startTime=Date.now();
-    crashAt=+(1.15+Math.random()*5.85).toFixed(2);
-    start.disabled=true; cashout.disabled=false; resetStage();
-    multiplier.textContent='1.00x'; state.textContent='الجولة شغالة'; status.textContent='مباشر';
-    result.textContent='تابع المعامل واضغط «سحب» قبل الانفجار.';
-    tick=setInterval(()=>{
-      const elapsed=(Date.now()-startTime)/1000;
-      factor=Math.exp(elapsed*0.16);
-      if(factor>=crashAt){factor=crashAt; endRound();return;}
-      multiplier.textContent=factor.toFixed(2)+'x';
-      plane.style.left=Math.min(78,7+elapsed*5.2)+'%';
-      plane.style.bottom=Math.min(72,18+elapsed*3.8)+'%';
-      plane.style.transform='rotate(-'+Math.min(24,elapsed*2)+'deg)';
-    },50);
-  }
-  cashout.addEventListener('click',()=>{
-    if(!active || cashed) return;
-    cashed=true; cashoutAt=factor;
-    cashout.disabled=true;
-    status.textContent='تم السحب';
-    state.textContent='تم السحب — الطائرة مستمرة';
-    result.textContent='سحبت تجريبيًا عند '+cashoutAt.toFixed(2)+'x. الطائرة ستواصل الطيران حتى تنفجر وتنتهي الجولة.';
-  });
-  function endRound(){
-    clearInterval(tick); active=false; cashout.disabled=true;
-    multiplier.textContent=crashAt.toFixed(2)+'x';
-    last.textContent=crashAt.toFixed(2)+'x';
-    plane.textContent='💥';
-    if(cashed){
-      state.textContent='انفجرت الطائرة — سحبك محفوظ';
-      status.textContent='انتهت الجولة';
-      result.textContent='انتهت الجولة عند '+crashAt.toFixed(2)+'x. تم تسجيل سحبك التجريبي السابق عند '+cashoutAt.toFixed(2)+'x.';
-    } else {
-      state.textContent='انفجرت الطائرة!';
-      status.textContent='انتهت الجولة';
-      result.textContent='انتهت الجولة عند '+crashAt.toFixed(2)+'x ولم يتم السحب.';
+
+      $("game-id").textContent = "#" + data.round;
+      $("prediction").textContent = Number(data.crash_at).toFixed(2) + "x";
+      $("countdown").textContent = data.phase === "countdown" ? data.countdown + " ث" : (data.phase === "live" ? "بدأت" : "انتهت");
+      $("multiplier").textContent = Number(data.multiplier).toFixed(2) + "x";
+      $("current").textContent = Number(data.multiplier).toFixed(2) + "x";
+
+      if (data.phase === "countdown") {
+        $("round-state").textContent = "الجولة القادمة تبدأ بعد";
+        $("status").textContent = "استعداد";
+        paintPlane(1, false);
+      } else if (data.phase === "live") {
+        $("round-state").textContent = "الطيارة في الجو";
+        $("status").textContent = "مباشر";
+        paintPlane(data.multiplier, false);
+      } else {
+        $("round-state").textContent = "انفجرت الطيارة عند " + Number(data.crash_at).toFixed(2) + "x";
+        $("status").textContent = "انتهت الجولة";
+        $("last").textContent = Number(data.crash_at).toFixed(2) + "x";
+        paintPlane(data.crash_at, true);
+      }
+    } catch (error) {
+      $("status").textContent = "انقطع الاتصال";
+      $("round-state").textContent = "تعذر الاتصال بالخادم؛ جارٍ إعادة المحاولة.";
+    } finally {
+      requestBusy = false;
     }
-    beginCountdown();
   }
-  start.addEventListener('click',()=>{
-    if(!active && start.disabled===false) beginCountdown();
-  });
-  beginCountdown();
+
+  $("refresh").addEventListener("click", update);
+  update();
+  setInterval(update, 500);
 })();
 </script>
 {% endblock %}
