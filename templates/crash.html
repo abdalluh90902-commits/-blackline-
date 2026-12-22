@@ -1,94 +1,21 @@
-{% extends "base.html" %}
-{% block body %}
-<section class="panel crash-panel">
-  <p class="tag">BLACKLINE ARCADE</p>
-  <h1>لعبة Crash</h1>
-  <div class="demo-warning">محاكاة جامعية بنتائج تجريبية محددة مسبقًا. لا توجد رهانات أو معاملات مالية داخل اللعبة.</div>
-
-  <div class="crash-stage" style="position:relative;min-height:300px;overflow:hidden">
-    <div class="skyline"></div>
-    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
-      <div>رقم الجولة: <strong id="game-id">—</strong></div>
-      <div>العد التنازلي: <strong id="countdown">—</strong></div>
-    </div>
-    <div id="multiplier" style="font-size:clamp(2.5rem,10vw,5rem);font-weight:800;text-align:center;margin-top:35px">1.00x</div>
-    <div id="plane" style="position:absolute;left:7%;bottom:18%;font-size:2.5rem">✈</div>
-    <div id="round-state" style="text-align:center;margin-top:15px">جارٍ الاتصال بالجولة...</div>
-  </div>
-
-  <div class="crash-result" style="margin-top:15px;padding:15px;border:1px solid #7b42d8;border-radius:12px">
-    <small>نتيجة الجولة المحددة للمحاكاة</small>
-    <div id="prediction" style="font-size:2rem;font-weight:800">—</div>
-  </div>
-
-  <div class="crash-controls" style="margin-top:15px">
-    <button class="btn" id="refresh" type="button">تحديث حالة الجولة</button>
-  </div>
-  <div class="crash-stats">
-    <div><small>آخر معامل</small><b id="last">—</b></div>
-    <div><small>حالة الجولة</small><b id="status">اتصال</b></div>
-    <div><small>المضاعف الحالي</small><b id="current">1.00x</b></div>
-  </div>
+{% extends "base.html" %}{% block title %}Crash | BLACKLINE{% endblock %}{% block head %}
+<style>
+.crash-stage{height:300px;position:relative;overflow:hidden;border:1px solid #34304f;border-radius:16px;background:radial-gradient(circle at 25% 80%,#31235b,#101426 70%);margin-top:15px}
+#plane{position:absolute;left:8%;bottom:18%;font-size:34px;filter:drop-shadow(0 0 10px #a78bfa);transition:all .25s}
+#multiplier{font-size:clamp(42px,10vw,76px);font-weight:900;text-align:center;margin-top:65px;color:#fff}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stats>div{background:#1a2035;border:1px solid #34304f;padding:12px;border-radius:12px;text-align:center}
+</style>{% endblock %}{% block body %}
+<section class="panel"><p style="color:#c4b5fd;font-weight:800">BLACKLINE ARCADE</p><h1>لعبة Crash</h1>
+<div class="notice">محاكاة للعرض فقط — لا توجد رهانات أو معاملات مالية أو أرباح حقيقية داخل اللعبة.</div>
+<div style="display:flex;justify-content:space-between;gap:10px"><span>رقم الجولة: <b id="game-id">—</b></span><span>العد التنازلي: <b id="countdown">—</b></span></div>
+<div class="crash-stage"><div id="multiplier">1.00x</div><div id="plane">✈</div><div id="round-state" style="text-align:center">جارٍ الاتصال بالجولة...</div></div>
+<div class="stats" style="margin-top:14px"><div><small>نتيجة الجولة التجريبية</small><b id="prediction">—</b></div><div><small>الحالة</small><b id="status">اتصال</b></div><div><small>المضاعف الحالي</small><b id="current">1.00x</b></div></div>
+<button class="btn secondary" id="refresh" style="margin-top:14px">تحديث</button>
 </section>
-
 <script>
-(() => {
-  const $ = id => document.getElementById(id);
-  let previousRound = null;
-  let requestBusy = false;
-
-  function paintPlane(multiplier, crashed) {
-    const progress = Math.max(0, Math.min(1, Math.log(Math.max(1, multiplier)) / Math.log(5)));
-    $("plane").textContent = crashed ? "💥" : "✈";
-    $("plane").style.left = (7 + progress * 68) + "%";
-    $("plane").style.bottom = (18 + progress * 48) + "%";
-    $("plane").style.transform = "rotate(" + (-progress * 24) + "deg)";
-  }
-
-  async function update() {
-    if (requestBusy) return;
-    requestBusy = true;
-    try {
-      const response = await fetch("/api/crash/state", {headers: {"Accept": "application/json"}, cache: "no-store"});
-      if (!response.ok) throw new Error("تعذر تحميل الجولة");
-      const data = await response.json();
-
-      if (previousRound !== data.round) {
-        previousRound = data.round;
-        $("last").textContent = "—";
-      }
-
-      $("game-id").textContent = "#" + data.round;
-      $("prediction").textContent = Number(data.crash_at).toFixed(2) + "x";
-      $("countdown").textContent = data.phase === "countdown" ? data.countdown + " ث" : (data.phase === "live" ? "بدأت" : "انتهت");
-      $("multiplier").textContent = Number(data.multiplier).toFixed(2) + "x";
-      $("current").textContent = Number(data.multiplier).toFixed(2) + "x";
-
-      if (data.phase === "countdown") {
-        $("round-state").textContent = "الجولة القادمة تبدأ بعد";
-        $("status").textContent = "استعداد";
-        paintPlane(1, false);
-      } else if (data.phase === "live") {
-        $("round-state").textContent = "الطيارة في الجو";
-        $("status").textContent = "مباشر";
-        paintPlane(data.multiplier, false);
-      } else {
-        $("round-state").textContent = "انفجرت الطيارة عند " + Number(data.crash_at).toFixed(2) + "x";
-        $("status").textContent = "انتهت الجولة";
-        $("last").textContent = Number(data.crash_at).toFixed(2) + "x";
-        paintPlane(data.crash_at, true);
-      }
-    } catch (error) {
-      $("status").textContent = "انقطع الاتصال";
-      $("round-state").textContent = "تعذر الاتصال بالخادم؛ جارٍ إعادة المحاولة.";
-    } finally {
-      requestBusy = false;
-    }
-  }
-
-  $("refresh").addEventListener("click", update);
-  update();
-  setInterval(update, 500);
-})();
-</script>
-{% endblock %}
+(()=>{const $=id=>document.getElementById(id);let busy=false;function move(m,crash){let p=Math.max(0,Math.min(1,Math.log(Math.max(1,m))/Math.log(5)));$('plane').textContent=crash?'💥':'✈';$('plane').style.left=(8+p*78)+'%';$('plane').style.bottom=(18+p*55)+'%';}
+async function update(){if(busy)return;busy=true;try{let r=await fetch('/api/crash/state',{cache:'no-store'});if(!r.ok)throw Error();let d=await r.json();$('game-id').textContent='#'+d.round;$('prediction').textContent=Number(d.crash_at).toFixed(2)+'x';$('countdown').textContent=d.phase==='countdown'?d.countdown+' ث':d.phase==='live'?'بدأت':'انتهت';$('multiplier').textContent=Number(d.multiplier).toFixed(2)+'x';$('current').textContent=$('multiplier').textContent;
+if(d.phase==='countdown'){$('round-state').textContent='الجولة تبدأ بعد';$('status').textContent='استعداد';move(1,false)}else if(d.phase==='live'){$('round-state').textContent='الطيارة في الجو';$('status').textContent='مباشر';move(d.multiplier,false)}else{$('round-state').textContent='انتهت الجولة عند '+Number(d.crash_at).toFixed(2)+'x';$('status').textContent='انتهت';move(d.crash_at,true)}
+}catch(e){$('status').textContent='انقطع الاتصال';$('round-state').textContent='تعذر الاتصال بالخادم؛ إعادة المحاولة.'}finally{busy=false}}
+$('refresh').addEventListener('click',update);update();setInterval(update,700)})();
+</script>{% endblock %}

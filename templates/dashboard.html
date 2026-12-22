@@ -1,74 +1,13 @@
-{% extends "base.html" %}
-{% block body %}
-
-<section class="panel">
-    <p class="tag">BLACKLINE ACCOUNT</p>
-
-    <h1>أهلاً، {{ me.username }}</h1>
-
-    <div class="balance">
-        <small>رصيد الحساب</small>
-        <strong>{{ "%.2f"|format(me.balance) }} ج.م</strong>
-    </div>
-
-    <div class="actions">
-        <a class="btn" href="/payment/deposit">إيداع</a>
-        <a class="btn ghost" href="/payment/withdrawal">سحب</a>
-        <a class="btn ghost" href="/crash">اللعبة</a>
-    </div>
-
-    <h2>طلبات الحساب</h2>
-
-    <div class="tablewrap">
-        <table>
-            <tr>
-                <th>النوع</th>
-                <th>المبلغ</th>
-                <th>المحفظة</th>
-                <th>الحالة</th>
-                <th>التاريخ</th>
-            </tr>
-
-            {% for r in requests %}
-            <tr>
-                <td>{{ 'إيداع' if r.kind == 'deposit' else 'سحب' }}</td>
-                <td>{{ r.amount }} ج.م</td>
-                <td>{{ r.method }}</td>
-                <td>{{ r.status }}</td>
-                <td>{{ r.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
-            </tr>
-            {% else %}
-            <tr>
-                <td colspan="5">لا توجد طلبات حتى الآن.</td>
-            </tr>
-            {% endfor %}
-        </table>
-    </div>
-
-    <h2>سجل الرصيد</h2>
-
-    <div class="tablewrap">
-        <table>
-            <tr>
-                <th>الحركة</th>
-                <th>المبلغ</th>
-                <th>الرصيد بعدها</th>
-            </tr>
-
-            {% for x in ledger %}
-            <tr>
-                <td>{{ x.kind }}</td>
-                <td>{{ x.amount }} ج.م</td>
-                <td>{{ x.balance_after }} ج.م</td>
-            </tr>
-            {% else %}
-            <tr>
-                <td colspan="3">لا توجد حركات رصيد.</td>
-            </tr>
-            {% endfor %}
-        </table>
-    </div>
-
-</section>
-
+{% extends "base.html" %}{% block title %}الألعاب | BLACKLINE{% endblock %}{% block body %}
+<div class="row" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><h1>الألعاب</h1><p class="muted">اختر لعبة للعرض أو تابع طلبات حسابك.</p></div><a class="btn" href="{{ url_for('crash') }}">افتح Crash ✈</a></div>
+<div class="notice">الألعاب في هذه الواجهة تجريبية للعرض فقط. لا توجد رهانات أو أرباح مالية داخل الألعاب.</div>
+<div class="grid">
+<a class="panel" href="{{ url_for('crash') }}"><div style="font-size:38px">✈</div><h3>Crash</h3><p class="muted">لعبة الطيارة — محاكاة جولات مشتركة.</p><span class="btn">فتح اللعبة</span></a>
+<div class="panel"><div style="font-size:38px">🍎</div><h3>Apple Of Fortune</h3><p class="muted">سيتم التشغيل قريبًا.</p></div>
+<div class="panel"><div style="font-size:38px">🔥</div><h3>Brave Fire</h3><p class="muted">سيتم التشغيل قريبًا.</p></div>
+<div class="panel"><div style="font-size:38px">🧟</div><h3>Chicken vs Zombies</h3><p class="muted">سيتم التشغيل قريبًا.</p></div>
+<div class="panel"><div style="font-size:38px">🐔</div><h3>Chicken Road Classic</h3><p class="muted">سيتم التشغيل قريبًا.</p></div>
+</div>
+<section class="panel"><h2>آخر طلبات الحساب</h2>{% if requests %}<table><tr><th>النوع</th><th>المبلغ</th><th>الوسيلة</th><th>الحالة</th><th>التاريخ</th></tr>{% for item in requests %}<tr><td>{{ 'إيداع' if item.kind=='deposit' else 'سحب' }}</td><td>{{ '%.2f'|format(item.amount) }} ج.م</td><td>{{ item.method }}</td><td>{{ item.status }}</td><td>{{ item.created_at.strftime('%Y-%m-%d %H:%M') }}</td></tr>{% endfor %}</table>{% else %}<p class="muted">لا توجد طلبات حتى الآن.</p>{% endif %}</section>
+<section class="grid"><a class="btn" href="{{ url_for('payment',kind='deposit') }}">طلب إيداع</a><a class="btn secondary" href="{{ url_for('payment',kind='withdrawal') }}">طلب سحب</a></section>
 {% endblock %}

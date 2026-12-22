@@ -1,1 +1,8 @@
-{% extends "base.html" %}{% block body %}<section class="panel narrow"><h1>{{ 'إنشاء حساب' if mode=='register' else 'تسجيل الدخول' }}</h1><form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label>اسم المستخدم</label><input name="username" required minlength="3" maxlength="40"><label>كلمة المرور</label><input name="password" type="password" required minlength="10"><button class="btn">متابعة</button></form></section>{% endblock %}
+{% extends "base.html" %}{% block title %}{{ 'إنشاء حساب' if mode=='register' else 'تسجيل الدخول' }} | BLACKLINE{% endblock %}{% block body %}
+<section class="panel" style="max-width:480px;margin:auto"><h1>{{ 'إنشاء حساب' if mode=='register' else 'تسجيل الدخول' }}</h1>
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>اسم المستخدم</label><input name="username" minlength="3" maxlength="40" required autocomplete="username">
+<label>كلمة المرور</label><input type="password" name="password" minlength="10" required autocomplete="{{ 'new-password' if mode=='register' else 'current-password' }}">
+<button class="btn" type="submit">{{ 'إنشاء الحساب' if mode=='register' else 'دخول' }}</button>
+</form><p class="muted">{% if mode=='register' %}لديك حساب؟ <a href="{{ url_for('login') }}">سجل الدخول</a>{% else %}ليس لديك حساب؟ <a href="{{ url_for('register') }}">أنشئ حسابًا</a>{% endif %}</p>
+</section>{% endblock %}

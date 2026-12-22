@@ -1,44 +1,11 @@
-{% extends "base.html" %}
-{% block body %}
-
-<section class="hero">
-    <p class="tag">WELCOME TO BLACKLINE</p>
-
-    <h1>
-        ادخل عالم<br>
-        <span>BLACKLINE</span>
-    </h1>
-
-    <p>
-        منصة ألعاب رقمية بتصميم عصري وتجربة استخدام مميزة.
-    </p>
-
-    <div class="actions">
-        <a class="btn" href="/register">إنشاء حساب</a>
-        <a class="btn ghost" href="/login">تسجيل الدخول</a>
-    </div>
+{% extends "base.html" %}{% block title %}BLACKLINE | الرئيسية{% endblock %}{% block body %}
+<section class="panel" style="padding:clamp(24px,6vw,60px);background:radial-gradient(circle at 80% 30%,#4c1d95,#17152b 48%,#101423)">
+<p style="color:#c4b5fd;font-weight:800">♠ BLACKLINE ARCADE</p><h1 style="font-size:clamp(32px,6vw,58px);margin:10px 0">تجربة ألعابك في مكان واحد</h1>
+<p class="muted" style="max-width:620px">واجهة BLACKLINE للألعاب والحساب وإدارة طلبات الدفع. ألعاب العرض الحالية تجريبية ولا تتضمن رهانات أو جوائز مالية.</p>
+{% if me %}<a class="btn" href="{{ url_for('dashboard') }}">افتح الألعاب</a>{% else %}<a class="btn" href="{{ url_for('register') }}">إنشاء حساب</a> <a class="btn secondary" href="{{ url_for('login') }}">تسجيل الدخول</a>{% endif %}
 </section>
-
-<section class="cards">
-
-    <article>
-        <b>01</b>
-        <h3>حسابك الشخصي</h3>
-        <p>تابع بيانات حسابك ورصيدك وطلباتك من مكان واحد.</p>
-    </article>
-
-    <article>
-        <b>02</b>
-        <h3>الألعاب</h3>
-        <p>اكتشف ألعاب BLACKLINE واستمتع بالتصميم التفاعلي.</p>
-    </article>
-
-    <article>
-        <b>03</b>
-        <h3>المحفظة</h3>
-        <p>تابع طلبات الإيداع والسحب وسجل حركات الحساب.</p>
-    </article>
-
-</section>
-
-{% endblock %}
+<div class="grid">
+<div class="panel"><h3>✈ Crash</h3><p class="muted">جولة طيران ومضاعف متزامن للعرض التجريبي.</p></div>
+<div class="panel"><h3>🎮 ألعاب متعددة</h3><p class="muted">واجهة ألعاب قابلة للتوسعة.</p></div>
+<div class="panel"><h3>💳 الحساب والمدفوعات</h3><p class="muted">طلبات الإيداع والسحب تُدار من النظام الحالي وتخضع للمراجعة.</p></div>
+</div>{% endblock %}

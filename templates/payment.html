@@ -1,72 +1,14 @@
-{% extends "base.html" %}
-{% block body %}
-
-<section class="panel narrow">
-    <h1>{{ 'طلب إيداع' if kind == 'deposit' else 'طلب سحب' }}</h1>
-
-    {% if kind == 'deposit' %}
-    <div class="notice" id="wallet-number" data-number="{{ agent_number }}">
-        <div>حوّل المبلغ إلى رقم الوكيل عبر المحفظة المختارة:</div>
-        <strong id="agent-number">{{ agent_number }}</strong>
-        <div id="wallet-label">اختر المحفظة.</div>
-    </div>
-    {% endif %}
-
-    <form method="post" enctype="multipart/form-data">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-
-        <label>المبلغ بالجنيه المصري</label>
-
-        {% if kind == 'deposit' %}
-        <input name="amount" type="number" min="300" max="1000000" step="0.01" required>
-        {% else %}
-        <input name="amount" type="number" min="1" max="50000" step="0.01" required>
-        {% endif %}
-
-        <label>وسيلة المحفظة</label>
-        <select name="method" id="wallet-method" required>
-            <option value="">اختر المحفظة</option>
-            <option value="Vodafone Cash">فودافون كاش</option>
-            <option value="Orange Cash">أورنج كاش</option>
-            <option value="Etisalat Cash">اتصالات كاش</option>
-        </select>
-
-        <label>رقم العملية</label>
-        <input name="reference" maxlength="100">
-
-        {% if kind == 'deposit' %}
-        <label>صورة إيصال التحويل</label>
-        <input
-            type="file"
-            name="receipt"
-            accept="image/jpeg,image/png,image/webp"
-            required
-        >
-        {% endif %}
-
-        <label>ملاحظة إضافية</label>
-        <textarea name="proof_note" maxlength="300"></textarea>
-
-        <button class="btn" type="submit">إرسال الطلب</button>
-    </form>
-</section>
-
-{% if kind == 'deposit' %}
-<script>
-const method = document.getElementById('wallet-method');
-const label = document.getElementById('wallet-label');
-const names = {
-    'Vodafone Cash': 'فودافون كاش',
-    'Orange Cash': 'أورنج كاش',
-    'Etisalat Cash': 'اتصالات كاش'
-};
-
-method.addEventListener('change', () => {
-    label.textContent = method.value
-        ? 'المحفظة المختارة: ' + names[method.value]
-        : 'اختر المحفظة.';
-});
-</script>
-{% endif %}
-
-{% endblock %}
+{% extends "base.html" %}{% block title %}{{ 'إيداع الأموال' if kind=='deposit' else 'سحب الأموال' }} | BLACKLINE{% endblock %}{% block body %}
+<section class="panel" style="max-width:620px;margin:auto"><h1>{{ 'إيداع الأموال' if kind=='deposit' else 'سحب الأموال' }}</h1>
+<p class="muted">الرصيد الحالي: <b>{{ '%.2f'|format(me.balance) }} ج.م</b></p>
+<form method="post" enctype="multipart/form-data">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>المبلغ بالجنيه</label><input type="number" name="amount" min="1" step="0.01" required>
+<label>وسيلة الدفع</label><select name="method" required><option value="Vodafone Cash">فودافون كاش</option><option value="Orange Cash">أورنج كاش</option><option value="Etisalat Cash">اتصالات كاش</option></select>
+{% if kind=='deposit' %}<label>صورة إيصال التحويل</label><input type="file" name="receipt" accept="image/jpeg,image/png,image/webp" required>{% endif %}
+<label>رقم مرجعي (اختياري)</label><input name="reference" maxlength="100">
+<label>ملاحظات (اختياري)</label><input name="proof_note" maxlength="300">
+<button class="btn" type="submit">إرسال الطلب للمراجعة</button>
+</form>
+<p class="muted">يُعالج الطلب من خلال نظام الحساب الحالي، ولا يُضاف رصيد الإيداع إلا بعد المراجعة والموافقة.</p>
+</section>{% endblock %}
