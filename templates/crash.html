@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Crash | BLACKLINE{% endblock %}
+
 {% block head %}
 <style>
 .crash-page{max-width:980px;margin:0 auto}
@@ -17,148 +18,256 @@
 .crash-caption{position:absolute;z-index:2;top:calc(31% + 92px);left:0;right:0;text-align:center;color:#c8c9e5;font-size:13px}
 .crash-flight{position:absolute;inset:0;z-index:1}
 .crash-flight svg{width:100%;height:100%;display:block}
-#plane{position:absolute;left:8%;bottom:13%;font-size:38px;filter:drop-shadow(0 0 12px #c4b5fd);transform:rotate(-9deg);transition:left .45s linear,bottom .45s linear}
+#plane{position:absolute;left:8%;bottom:13%;font-size:38px;filter:drop-shadow(0 0 12px #c4b5fd);transform:rotate(-9deg)}
 .crash-state{position:absolute;z-index:3;bottom:16px;left:10px;right:10px;text-align:center;color:#e4ddff;font-weight:800;font-size:14px}
 .crash-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:13px}
 .crash-stat{padding:13px 10px;border:1px solid #343c60;border-radius:14px;background:#1b223b;text-align:center}
 .crash-stat span{display:block;color:#aeb8d7;font-size:12px;margin-bottom:6px}
 .crash-stat strong{font-size:18px;color:#fff}
+.crash-target{margin-top:13px;padding:14px;border-radius:14px;background:#241d40;border:1px solid #7254aa;text-align:center;color:#d9ccff;font-size:14px;font-weight:800}
+.crash-target strong{display:block;margin-top:5px;font-size:25px;color:#fff}
 .crash-actions{display:flex;gap:10px;margin-top:13px}
 .crash-actions button{flex:1;min-height:44px}
 .crash-foot{margin-top:12px;color:#9ba6c8;font-size:12px;line-height:1.6}
-@media(max-width:560px){.crash-arena{height:300px}.crash-stats{gap:6px}.crash-stat{padding:10px 5px}.crash-stat strong{font-size:15px}.crash-title{font-size:24px}}
+@media(max-width:560px){
+.crash-arena{height:300px}
+.crash-stats{gap:6px}
+.crash-stat{padding:10px 5px}
+.crash-stat strong{font-size:15px}
+.crash-title{font-size:24px}
+}
 </style>
 {% endblock %}
+
 {% block body %}
 <section class="panel crash-page">
-  <header class="crash-top">
-    <div>
-      <div class="crash-brand">BLACKLINE</div>
-      <h1 class="crash-title">Crash</h1>
-    </div>
-    <div class="crash-pill" id="connection-status" aria-live="polite">جارٍ الاتصال بالخادم</div>
-  </header>
-  <div class="crash-card">
-    <div class="crash-info">
-      <span>رقم الجولة: <strong id="round-number">—</strong></span>
-      <span>الحالة: <strong id="phase-label">جارٍ التحميل</strong></span>
-    </div>
-    <div class="crash-arena">
-      <div class="crash-glow"></div>
-      <div class="crash-flight">
-        <svg viewBox="0 0 900 360" preserveAspectRatio="none">
-          <path id="flight-path" d="M70 310 Q250 300 360 240 T820 35"
-                fill="none" stroke="#a78bfa" stroke-width="4"
-                stroke-linecap="round" stroke-dasharray="8 10" opacity=".85"/>
-        </svg>
-      </div>
-      <div class="crash-multiplier" id="multiplier">1.00x</div>
-      <div class="crash-caption" id="multiplier-caption">في انتظار الجولة</div>
-      <div id="plane">✈</div>
-      <div class="crash-state" id="round-message">جارٍ تحميل بيانات الجولة...</div>
-    </div>
-    <div class="crash-stats">
-      <div class="crash-stat">
-        <span>الجولة الحالية</span>
-        <strong id="round-stat">—</strong>
-      </div>
-      <div class="crash-stat">
-        <span>العد التنازلي</span>
-        <strong id="countdown">—</strong>
-      </div>
-      <div class="crash-stat">
-        <span>آخر نتيجة مكتملة</span>
-        <strong id="last-result">—</strong>
-      </div>
-    </div>
-    <div class="crash-actions">
-      <button class="btn secondary" id="refresh-button" type="button">تحديث الحالة</button>
-    </div>
-    <p class="crash-foot" id="updated-at">يتم جلب حالة الجولة مباشرة من الخادم.</p>
+
+<header class="crash-top">
+  <div>
+    <div class="crash-brand">BLACKLINE</div>
+    <h1 class="crash-title">Crash</h1>
   </div>
+  <div class="crash-pill" id="connection-status" aria-live="polite">جارٍ الاتصال بالخادم</div>
+</header>
+
+<div class="crash-card">
+
+  <div class="crash-info">
+    <span>رقم الجولة: <strong id="round-number">—</strong></span>
+    <span>الحالة: <strong id="phase-label">جارٍ التحميل</strong></span>
+  </div>
+
+  <div class="crash-target">
+    الطيارة هتفرقع عند
+    <strong id="crash-target">—</strong>
+  </div>
+
+  <div class="crash-arena">
+    <div class="crash-glow"></div>
+
+    <div class="crash-flight">
+      <svg viewBox="0 0 900 360" preserveAspectRatio="none">
+        <path id="flight-path"
+          d="M70 310 Q250 300 360 240 T820 35"
+          fill="none" stroke="#a78bfa" stroke-width="4"
+          stroke-linecap="round" stroke-dasharray="8 10" opacity=".85"/>
+      </svg>
+    </div>
+
+    <div class="crash-multiplier" id="multiplier">1.00x</div>
+    <div class="crash-caption" id="multiplier-caption">في انتظار الجولة</div>
+    <div id="plane">✈</div>
+    <div class="crash-state" id="round-message">جارٍ تحميل بيانات الجولة...</div>
+  </div>
+
+  <div class="crash-stats">
+    <div class="crash-stat">
+      <span>الجولة الحالية</span>
+      <strong id="round-stat">—</strong>
+    </div>
+
+    <div class="crash-stat">
+      <span>العد التنازلي</span>
+      <strong id="countdown">—</strong>
+    </div>
+
+    <div class="crash-stat">
+      <span>آخر نتيجة مكتملة</span>
+      <strong id="last-result">—</strong>
+    </div>
+  </div>
+
+  <div class="crash-actions">
+    <button class="btn secondary" id="refresh-button" type="button">تحديث الحالة</button>
+  </div>
+
+  <p class="crash-foot" id="updated-at">يتم جلب حالة الجولة مباشرة من الخادم.</p>
+
+</div>
 </section>
+
 <script>
 (() => {
   'use strict';
+
   const byId = id => document.getElementById(id);
+
   let requestInProgress = false;
+  let serverAge = 0;
+  let receivedAt = 0;
+  let currentPhase = 'countdown';
+  let crashAt = 1;
+  let currentRound = null;
+  let lastResult = null;
+
   function setText(id, value) {
     byId(id).textContent = value;
   }
+
+  function getAge() {
+    return serverAge + (performance.now() - receivedAt) / 1000;
+  }
+
   function updateFlight(multiplier, crashed) {
-    const safeMultiplier = Math.max(1, Number(multiplier) || 1);
-    const progress = Math.min(1, Math.log(safeMultiplier) / Math.log(10));
+    const safe = Math.max(1, Number(multiplier) || 1);
+    const progress = Math.min(1, Math.log(safe) / Math.log(10));
+
     const plane = byId('plane');
+
     plane.style.left = (8 + progress * 78) + '%';
     plane.style.bottom = (13 + progress * 66) + '%';
     plane.textContent = crashed ? '✦' : '✈';
     plane.style.transform = crashed ? 'scale(1.15)' : 'rotate(-9deg)';
+
     const path = byId('flight-path');
     path.style.strokeDashoffset = String(-progress * 120);
     path.style.opacity = crashed ? '.25' : '1';
   }
+
   function showOffline() {
     setText('connection-status', 'تعذر الاتصال');
     setText('phase-label', 'غير متصل');
     setText('round-message', 'تعذر جلب بيانات الجولة. حاول التحديث.');
   }
+
   async function refreshState() {
     if (requestInProgress) return;
+
     requestInProgress = true;
+
     try {
       const response = await fetch('/api/crash/state', {
         method: 'GET',
         cache: 'no-store',
         headers: {'Accept': 'application/json'}
       });
+
       if (!response.ok) throw new Error('HTTP ' + response.status);
+
       const data = await response.json();
-      if (!data || !['countdown', 'live', 'ended'].includes(data.phase)) {
+
+      if (!data || !['countdown', 'live', 'crashed', 'ended'].includes(data.phase)) {
         throw new Error('Invalid state response');
       }
+
       const multiplier = Number(data.multiplier);
-      if (!Number.isFinite(multiplier) || multiplier < 1) {
-        throw new Error('Invalid multiplier');
+      const target = Number(data.crash_at);
+      const age = Number(data.age);
+
+      if (!Number.isFinite(multiplier) || multiplier < 1 ||
+          !Number.isFinite(target) || target < 1 ||
+          !Number.isFinite(age)) {
+        throw new Error('Invalid round data');
       }
+
+      if (currentRound !== data.round) {
+        currentRound = data.round;
+        lastResult = null;
+      }
+
+      serverAge = age;
+      receivedAt = performance.now();
+      currentPhase = data.phase;
+      crashAt = target;
+
       setText('connection-status', 'متصل بالخادم');
-      setText('round-number', '#' + String(data.round ?? '—'));
-      setText('round-stat', '#' + String(data.round ?? '—'));
-      setText('multiplier', multiplier.toFixed(2) + 'x');
-      if (data.phase === 'countdown') {
-        setText('phase-label', 'استعداد');
-        setText('countdown', Number.isFinite(Number(data.countdown)) ? Math.max(0, Math.ceil(Number(data.countdown))) + ' ث' : '—');
-        setText('multiplier-caption', 'استعد للجولة التالية');
-        setText('round-message', 'الجولة على وشك البدء');
-        updateFlight(1, false);
-      } else if (data.phase === 'live') {
-        setText('phase-label', 'الجولة جارية');
-        setText('countdown', 'بدأت');
-        setText('multiplier-caption', 'المضاعف الحالي');
-        setText('round-message', 'الجولة جارية الآن');
-        updateFlight(multiplier, false);
-      } else {
-        const resultValue = Number(data.result ?? data.crash_at);
-        if (!Number.isFinite(resultValue) || resultValue < 1) {
-          throw new Error('Missing completed result');
-        }
-        setText('phase-label', 'انتهت الجولة');
-        setText('countdown', '—');
-        setText('last-result', resultValue.toFixed(2) + 'x');
-        setText('multiplier', resultValue.toFixed(2) + 'x');
-        setText('multiplier-caption', 'نتيجة الجولة');
-        setText('round-message', 'انتهت الجولة عند ' + resultValue.toFixed(2) + 'x');
-        updateFlight(resultValue, true);
-      }
+      setText('round-number', '#' + data.round);
+      setText('round-stat', '#' + data.round);
+      setText('crash-target', target.toFixed(2) + 'x');
+
       setText('updated-at', 'آخر تحديث: ' + new Date().toLocaleTimeString());
+
+      renderRound();
     } catch (error) {
       showOffline();
     } finally {
       requestInProgress = false;
     }
   }
+
+  function renderRound() {
+    const age = getAge();
+
+    if (currentPhase === 'countdown') {
+      const remaining = Math.max(0, 10 - age);
+
+      setText('phase-label', 'استعداد');
+      setText('countdown', Math.ceil(remaining) + ' ث');
+      setText('multiplier', '1.00x');
+      setText('multiplier-caption', 'استعد للجولة التالية');
+      setText('round-message', 'الجولة على وشك البدء');
+
+      updateFlight(1, false);
+      return;
+    }
+
+    if (currentPhase === 'live') {
+      const elapsed = Math.max(0, age - 10);
+      const calculated = Math.min(crashAt, Math.exp(elapsed * 0.16));
+
+      if (calculated >= crashAt) {
+        setText('multiplier', crashAt.toFixed(2) + 'x');
+      } else {
+        const step = Math.floor(calculated * 10) / 10;
+        setText('multiplier', Math.max(1, step).toFixed(2) + 'x');
+      }
+
+      setText('phase-label', 'الجولة جارية');
+      setText('countdown', 'بدأت');
+      setText('multiplier-caption', 'المضاعف الحالي');
+      setText('round-message', 'الجولة جارية الآن');
+
+      updateFlight(calculated, false);
+      return;
+    }
+
+    const result = crashAt;
+    lastResult = result;
+
+    setText('phase-label', 'انتهت الجولة');
+    setText('countdown', '—');
+    setText('last-result', result.toFixed(2) + 'x');
+    setText('multiplier', result.toFixed(2) + 'x');
+    setText('multiplier-caption', 'نتيجة الجولة');
+    setText('round-message', 'انتهت الجولة عند ' + result.toFixed(2) + 'x');
+
+    updateFlight(result, true);
+  }
+
   byId('refresh-button').addEventListener('click', refreshState);
+
   refreshState();
+
+  // تحديث بيانات الجولة من الخادم
   window.setInterval(refreshState, 1000);
+
+  // تحريك المضاعف والطائرة كل 100 مللي ثانية
+  window.setInterval(() => {
+    if (currentPhase === 'countdown' || currentPhase === 'live') {
+      renderRound();
+    }
+  }, 100);
+
 })();
 </script>
 {% endblock %}
