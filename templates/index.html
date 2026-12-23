@@ -1,100 +1,53 @@
 {% extends "base.html" %}
-{% block title %}BLACKLINE | الرئيسية{% endblock %}
+{% block title %}BLACKLINE | الألعاب{% endblock %}
 {% block head %}
 <style>
-*{box-sizing:border-box}
-header,nav,.navbar,.header,.top-header,.site-header,.main-header{display:none!important}
-body{padding-top:0!important;margin-top:0!important;background:#eef1f6!important}
-.home{max-width:420px;margin:0 auto;background:#eef1f6;min-height:100vh;padding-bottom:82px;direction:rtl}
-.topbar{display:flex;align-items:center;gap:10px;padding:12px;background:#fff;position:sticky;top:0;z-index:10}
-.icon-btn{width:40px;height:40px;border-radius:50%;background:#eef3ff;color:#3aa0e8;border:0;font-size:19px;display:flex;align-items:center;justify-content:center;cursor:pointer}
-.plus{width:40px;height:40px;border-radius:50%;background:#00b25e;color:#fff;font-size:24px;font-weight:800;border:0;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.balance{flex:1;line-height:1.1}
-.balance small{font-size:12px;color:#9aa0b8}
-.balance b{font-size:18px;color:#111;display:block}
-.logo{font-size:21px;font-weight:900;color:#111}
-.logo em{font-style:normal;color:#00b25e}
-.tabs{display:flex;gap:8px;padding:12px;overflow-x:auto;scrollbar-width:none}
-.tabs::-webkit-scrollbar{display:none}
-.tabs button{flex-shrink:0;border:0;background:#fff;padding:10px 18px;border-radius:999px;font-size:14px;font-weight:700;color:#444;cursor:pointer;white-space:nowrap}
-.tabs button.active{background:#3aa0e8;color:#fff}
-.search-box{display:none;padding:0 12px 12px}
-.search-box input{width:100%;padding:12px 14px;border:1px solid #ddd;border-radius:12px;font-size:14px;outline:none;background:#fff}
-.games{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 12px}
-.game-card{background:#fff;border-radius:18px;overflow:hidden;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.05)}
-.game-img{height:158px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#fff;text-align:center;padding:10px}
-.game-img b{font-size:22px;line-height:1.1;font-weight:900;text-shadow:0 2px 10px rgba(0,0,0,.5)}
-.game-img span{font-size:11px;margin-top:6px;background:rgba(0,0,0,.4);padding:3px 8px;border-radius:999px}
-.game-img .emo{font-size:42px}
-.crash-bg{background:linear-gradient(180deg,#ff6a00,#ff2e2e 55%,#2a0a00)}
-.apple-bg{background:linear-gradient(180deg,#1a3a2a,#0a1a12)}
-.fire-bg{background:linear-gradient(180deg,#ff4400,#ff8a00 60%,#5a0a00)}
-.aviator-bg{background:linear-gradient(180deg,#1a0505,#3a0a0a)}
-.zombie-bg{background:linear-gradient(180deg,#1a2a3a,#0a1a0a)}
-.chicken-bg{background:linear-gradient(180deg,#ffcc00,#ff6a00 60%,#2a1500)}
-.game-foot{display:flex;align-items:center;justify-content:space-between;padding:10px 12px}
-.game-foot .name{font-size:13px;font-weight:700;color:#333}
-.star{color:#3aa0e8;font-size:20px;cursor:pointer;background:none;border:0;line-height:1}
-.star.fav{color:#ffb400}
-.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:420px;background:#fff;border-top:1px solid #eee;display:flex;padding:9px 0 12px;z-index:20}
-.bottom-nav a{flex:1;text-align:center;text-decoration:none;color:#9aa0b8;font-size:11px;font-weight:600;display:flex;flex-direction:column;gap:2px;align-items:center}
-.bottom-nav a.active{color:#3aa0e8}
-.bottom-nav a i{font-size:21px;font-style:normal}
-.empty{grid-column:1/-1;text-align:center;color:#888;padding:30px;font-size:14px;background:#fff;border-radius:14px}
-#toast{position:fixed;bottom:90px;left:50%;transform:translate(-50%,20px);background:#111;color:#fff;padding:11px 18px;border-radius:8px;font-size:13px;font-weight:600;z-index:10001;opacity:0;pointer-events:none;transition:all .25s}
+.home{max-width:430px;margin:0 auto;padding:12px;direction:rtl}
+.deposit-row{display:flex;gap:10px;align-items:center;background:#1e1433;border:1px solid #2d2160;border-radius:16px;padding:14px;margin:14px 0}
+.deposit-row small{color:#b8aee0;font-size:12px;display:block}
+.deposit-row b{color:#fff;font-size:18px}
+.deposit-btn{background:#00b25e;color:#fff;border:0;padding:12px 22px;border-radius:12px;font-size:16px;font-weight:900;cursor:pointer;white-space:nowrap}
+.games{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.game-card{background:#1e1433;border:1px solid #2d2160;border-radius:18px;overflow:hidden;cursor:pointer;aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px}
+.game-card .emo{font-size:42px;margin-bottom:8px}
+.game-card h3{color:#fff;font-size:16px;margin:4px 0}
+.game-card p{color:#b8aee0;font-size:12px;margin:2px 0 10px;line-height:1.4}
+.game-card .btn{background:#a855f7;color:#fff;border:0;padding:9px 16px;border-radius:10px;font-weight:800;font-size:13px;cursor:pointer}
+.game-card.locked .btn{background:#3a2a7a;color:#c9c0ff}
+.top-title{display:flex;align-items:center;justify-content:space-between}
+.top-title h2{color:#fff;font-size:28px;margin:10px 0 2px}
+.top-title p{color:#b8aee0;font-size:13px;margin:0}
+.crash-btn{background:#a855f7;color:#fff;border:0;padding:10px 16px;border-radius:12px;font-weight:800;cursor:pointer}
+#toast{position:fixed;bottom:90px;left:50%;transform:translate(-50%,20px);background:#fff;color:#111;padding:11px 18px;border-radius:8px;font-size:13px;font-weight:700;z-index:10001;opacity:0;pointer-events:none;transition:all .25s}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
 {% endblock %}
 {% block body %}
-{% if not session.get('user_id') and not session.get('user') and not session.get('username') %}
-<script>location.href='/login';</script>
-{% endif %}
 <div class="home">
-<div class="topbar">
-<button class="icon-btn" onclick="location.href='/menu'">☰</button>
-<button class="icon-btn" onclick="location.href='/notifications'">🔔</button>
-<button class="plus" onclick="location.href='/deposit'">+</button>
-<div class="balance"><small>الرصيد</small><b id="home-balance">0 ج.م</b></div>
-<div class="logo">BLACK<em>LINE</em></div>
+<div class="top-title">
+<div><h2>الألعاب</h2><p>اختر لعبة للعرض أو تابع طلبات حسابك.</p></div>
+<button class="crash-btn" onclick="location.href='/crash'">✈ افتح Crash</button>
 </div>
-<div class="tabs" id="tabs">
-<button class="active" data-filter="all">الكل</button>
-<button data-filter="live">مباشر</button>
-<button data-filter="slots">Slots</button>
-<button data-filter="arcade">أركيد</button>
-<button data-filter="fav">المفضلة</button>
-<button id="searchBtn">🔍</button>
+
+<div class="deposit-row">
+<div style="flex:1"><small>الرصيد الحالي</small><b id="home-balance">0.00 ج.م</b></div>
+<button class="deposit-btn" onclick="location.href='/deposit'">+ إيداع</button>
 </div>
-<div class="search-box" id="searchBox"><input id="searchInput" placeholder="ابحث عن لعبة... مثلا Crash"></div>
-<div class="games" id="games">
-<div class="game-card" data-cat="live arcade" data-name="crash كراش طيارة" onclick="location.href='/crash'"><div class="game-img crash-bg"><div class="emo">✈️</div><b>CRASH</b><span>الطيارة هتفرقع امتى؟</span></div><div class="game-foot"><button class="star" onclick="event.stopPropagation();toggleFav(this,'crash')">☆</button><span class="name">Crash</span></div></div>
-<div class="game-card" data-cat="slots" data-name="apple of fortune تفاحة" onclick="showToast('سيتم التشغيل قريبا')"><div class="game-img apple-bg"><div class="emo">🍎</div><b>APPLE OF FORTUNE</b><span>اربح ما يصل إلى x349</span></div><div class="game-foot"><button class="star" onclick="event.stopPropagation();toggleFav(this,'apple')">☆</button><span class="name">Apple Of Fortune</span></div></div>
-<div class="game-card" data-cat="slots" data-name="brave fire نار" onclick="showToast('سيتم التشغيل قريبا')"><div class="game-img fire-bg"><div class="emo">🔥</div><b>BRAVE FIRE</b></div><div class="game-foot"><button class="star" onclick="event.stopPropagation();toggleFav(this,'brave')">☆</button><span class="name">Brave Fire</span></div></div>
-<div class="game-card" data-cat="live" data-name="aviator طيارة" onclick="showToast('سيتم التشغيل قريبا')"><div class="game-img aviator-bg"><div class="emo">🛩️</div><b>AVIATOR</b></div><div class="game-foot"><button class="star" onclick="event.stopPropagation();toggleFav(this,'aviator')">☆</button><span class="name">Aviator</span></div></div>
-<div class="game-card" data-cat="arcade" data-name="chicken vs zombies فرخة زومبي" onclick="showToast('سيتم التشغيل قريبا')"><div class="game-img zombie-bg"><div class="emo">🐔🧟</div><b>CHICKEN VS ZOMBIES</b></div><div class="game-foot"><button class="star" onclick="event.stopPropagation();toggleFav(this,'zombie')">☆</button><span class="name">Chicken Vs Zombies</span></div></div>
-<div class="game-card" data-cat="arcade" data-name="chicken road classic فرخة طريق" onclick="showToast('سيتم التشغيل قريبا')"><div class="game-img chicken-bg"><div class="emo">🐔</div><b>CHICKEN ROAD CLASSIC</b></div><div class="game-foot"><button class="star" onclick="event.stopPropagation();toggleFav(this,'chicken')">☆</button><span class="name">Chicken Road</span></div></div>
+
+<div class="games">
+<div class="game-card" onclick="location.href='/crash'"><div class="emo">✈️</div><h3>Crash</h3><p>لعبة الطيارة - جولات Crash.</p><button class="btn">فتح اللعبة</button></div>
+<div class="game-card locked" onclick="showToast('سيتم التشغيل قريبا')"><div class="emo">🍎</div><h3>Apple Of Fortune</h3><p>سيتم التشغيل قريباً.</p><button class="btn">قريباً</button></div>
+<div class="game-card locked" onclick="showToast('سيتم التشغيل قريبا')"><div class="emo">🔥</div><h3>Brave Fire</h3><p>سيتم التشغيل قريباً.</p><button class="btn">قريباً</button></div>
+<div class="game-card locked" onclick="showToast('سيتم التشغيل قريبا')"><div class="emo">🛩️</div><h3>Aviator</h3><p>سيتم التشغيل قريباً.</p><button class="btn">قريباً</button></div>
+<div class="game-card locked" onclick="showToast('سيتم التشغيل قريبا')"><div class="emo">🐔🧟</div><h3>Chicken Vs Zombies</h3><p>سيتم التشغيل قريباً.</p><button class="btn">قريباً</button></div>
+<div class="game-card locked" onclick="showToast('سيتم التشغيل قريبا')"><div class="emo">🐔</div><h3>Chicken Road</h3><p>سيتم التشغيل قريباً.</p><button class="btn">قريباً</button></div>
 </div>
-</div>
-<div class="bottom-nav">
-<a href="/" class="active"><i>🎮</i>الرئيسية</a>
-<a href="/deposit"><i>⬇️</i>إيداع</a>
-<a href="/withdraw"><i>⬆️</i>سحب</a>
-<a href="/settings"><i>⚙️</i>الإعدادات</a>
 </div>
 <div id="toast">سيتم التشغيل قريبا</div>
 <script>
 let toastTimer=null;
 function showToast(m){let t=document.getElementById('toast');t.textContent=m;t.classList.add('show');if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2500)}
-let favs=JSON.parse(localStorage.getItem('bl_favs')||'[]');
-function renderFavs(){document.querySelectorAll('.star').forEach(s=>{let id=s.getAttribute('onclick').match(/'([^']+)'/)[1];if(favs.includes(id)){s.textContent='★';s.classList.add('fav')}else{s.textContent='☆';s.classList.remove('fav')}})}
-function toggleFav(btn,id){if(favs.includes(id)){favs=favs.filter(x=>x!==id)}else{favs.push(id);showToast('تمت الإضافة للمفضلة')}localStorage.setItem('bl_favs',JSON.stringify(favs));renderFavs();applyFilter()}
-renderFavs();
-let cur='all';
-function applyFilter(){let q=(document.getElementById('searchInput').value||'').toLowerCase();let vis=0;document.querySelectorAll('.game-card').forEach(c=>{let ok=true;if(cur==='fav'){let id=c.querySelector('.star').getAttribute('onclick').match(/'([^']+)'/)[1];if(!favs.includes(id))ok=false}else if(cur!=='all'&&!c.dataset.cat.includes(cur))ok=false;if(q&&!c.dataset.name.toLowerCase().includes(q))ok=false;c.style.display=ok?'':'none';if(ok)vis++});let e=document.getElementById('empty');if(!e){e=document.createElement('div');e.id='empty';e.className='empty';e.textContent='لا توجد ألعاب';document.getElementById('games').appendChild(e)}e.style.display=vis?'none':''}
-document.querySelectorAll('#tabs button[data-filter]').forEach(b=>{b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active');cur=b.dataset.filter;applyFilter()}});
-document.getElementById('searchBtn').onclick=()=>{let s=document.getElementById('searchBox');s.style.display=s.style.display==='block'?'none':'block';if(s.style.display==='block')document.getElementById('searchInput').focus()};
-document.getElementById('searchInput').oninput=applyFilter;
-async function loadBalance(){try{for(let u of ['/api/wallet','/api/balance','/api/user','/api/me']){try{let r=await fetch(u,{credentials:'same-origin'});if(!r.ok)continue;let d=await r.json();let b=d.balance??d.wallet??d.user?.balance??d.data?.balance;if(b!==undefined&&b!==null){document.getElementById('home-balance').textContent=Number(b).toLocaleString('en-US')+' ج.م';return}}catch(e){}}}catch(e){}}
+async function loadBalance(){try{for(let u of ['/api/wallet','/api/balance','/api/user','/api/me']){try{let r=await fetch(u,{credentials:'same-origin'});if(!r.ok)continue;let d=await r.json();let b=d.balance??d.wallet??d.user?.balance??d.data?.balance;if(b!==undefined&&b!==null){document.getElementById('home-balance').textContent=Number(b).toLocaleString('en-US')+' ج.م';return}}catch(e){}}let el=document.querySelector('#user-balance,.balance-amount');if(el)document.getElementById('home-balance').textContent=el.textContent}catch(e){}}
 loadBalance();
 </script>
 {% endblock %}
