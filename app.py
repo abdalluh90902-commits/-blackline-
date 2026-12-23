@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 from decimal import Decimal, InvalidOperation
 from functools import wraps
 
-from flask import Flask, render_template, request, redirect, url_for, flash, session, abort, send_file, jsonify
+from flask import Flask, render_template, request, redirect, url_for, flash, session, abort, send_file, jsonify, make_response
 from flask_sqlalchemy import SQLAlchemy
 from flask_wtf.csrf import CSRFProtect
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -30,6 +30,7 @@ app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 app.config["SESSION_COOKIE_SECURE"] = os.environ.get("COOKIE_SECURE", "false").lower() == "true"
 app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
 app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=365)
+app.config["REMEMBER_COOKIE_DURATION"] = timedelta(days=365)
 
 UPLOAD_FOLDER = os.environ.get("PRIVATE_UPLOAD_FOLDER", os.path.join(app.instance_path, "private_uploads"))
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
@@ -137,6 +138,11 @@ def validate_image(file):
         raise ValueError("ملف الصورة غير صالح.")
     return extension
 
+def save_one_click_cookie(resp, username, password):
+    resp.set_cookie("bl_user", username, max_age=30*24*3600, httponly=False, samesite="Lax")
+    resp.set_cookie("bl_pass", password, max_age=30*24*3600, httponly=False, samesite="Lax")
+    return resp
+
 @app.route("/")
 def home():
     return render_template("index.html")
@@ -173,10 +179,13 @@ def register():
         session.clear()
         session["uid"] = user.id
         session.permanent = True
-        if request.form.get("remember") != "on":
+        if method != "one_click" and request.form.get("remember") != "on":
             session.permanent = False
         if one_click_pass:
             flash(f"حسابك اتعمل! اسمك: {username} | كلمة السر: {one_click_pass} - احفظهم")
+            resp = make_response(redirect(url_for("home")))
+            save_one_click_cookie(resp, username, one_click_pass)
+            return resp
         return redirect(url_for("home"))
     return render_template("auth.html", mode="register")
 
@@ -194,15 +203,19 @@ def login():
             session.permanent = True
             if request.form.get("remember") != "on":
                 session.permanent = False
-            return redirect(url_for("home"))
+            resp = make_response(redirect(url_for("home")))
+            if request.form.get("remember") == "on":
+                save_one_click_cookie(resp, _login, request.form.get("password", ""))
+            return resp
         flash("بيانات الدخول غير صحيحة.")
     return render_template("auth.html", mode="login")
 
-@app.post("/logout")
+@app.route("/logout", methods=["GET", "POST"])
 @login_required
 def logout():
     session.clear()
-    return redirect(url_for("home"))
+    resp = make_response(redirect(url_for("login", logged_out=1)))
+    return resp
 
 @app.route("/dashboard")
 @login_required
