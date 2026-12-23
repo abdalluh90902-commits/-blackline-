@@ -131,6 +131,8 @@ function toggle(id){
   document.querySelectorAll('.form').forEach(f=>{ if(f.id!==id) f.classList.remove('open') });
   document.getElementById(id).classList.toggle('open');
 }
+function getCookie(n){ let m=document.cookie.match(new RegExp('(^| )'+n+'=([^;]+)')); return m?decodeURIComponent(m[2]):null; }
+if(!localStorage.getItem('bl_user') && getCookie('bl_user')){ localStorage.setItem('bl_user', getCookie('bl_user')); localStorage.setItem('bl_pass', getCookie('bl_pass')); }
 let savedUser = localStorage.getItem('bl_user');
 let savedPass = localStorage.getItem('bl_pass');
 let justOut = new URLSearchParams(location.search).get('logged_out') == '1';
