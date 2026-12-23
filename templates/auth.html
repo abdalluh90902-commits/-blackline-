@@ -1,8 +1,50 @@
-{% extends "base.html" %}{% block title %}{{ 'إنشاء حساب' if mode=='register' else 'تسجيل الدخول' }} | BLACKLINE{% endblock %}{% block body %}
-<section class="panel" style="max-width:480px;margin:auto"><h1>{{ 'إنشاء حساب' if mode=='register' else 'تسجيل الدخول' }}</h1>
-<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-<label>اسم المستخدم</label><input name="username" minlength="3" maxlength="40" required autocomplete="username">
-<label>كلمة المرور</label><input type="password" name="password" minlength="10" required autocomplete="{{ 'new-password' if mode=='register' else 'current-password' }}">
-<button class="btn" type="submit">{{ 'إنشاء الحساب' if mode=='register' else 'دخول' }}</button>
-</form><p class="muted">{% if mode=='register' %}لديك حساب؟ <a href="{{ url_for('login') }}">سجل الدخول</a>{% else %}ليس لديك حساب؟ <a href="{{ url_for('register') }}">أنشئ حسابًا</a>{% endif %}</p>
-</section>{% endblock %}
+{% extends "base.html" %}
+{% block title %}{% if mode=='register' %}إنشاء حساب{% else %}تسجيل دخول{% endif %} | BLACKLINE{% endblock %}
+{% block head %}
+<style>
+.auth{max-width:380px;margin:30px auto;padding:16px;direction:rtl}
+.auth-box{background:#1e1433;border:1px solid #2d2160;border-radius:20px;padding:22px}
+.auth-box h2{color:#fff;text-align:center;font-size:26px;margin:0 0 6px}
+.auth-box p{color:#b8aee0;text-align:center;font-size:13px;margin:0 0 18px}
+.auth-box label{color:#b8aee0;font-size:13px;display:block;margin:12px 0 5px}
+.auth-box input[type="text"],.auth-box input[type="password"]{width:100%;background:#0f0a22;border:1px solid #2d2160;color:#fff;padding:13px;border-radius:12px;font-size:16px;outline:none;box-sizing:border-box}
+.remember{display:flex;align-items:center;gap:8px;margin:16px 0 4px;color:#fff;font-size:14px;cursor:pointer}
+.remember input{width:18px;height:18px;accent-color:#00b25e;cursor:pointer}
+.auth-btn{width:100%;background:#a855f7;color:#fff;border:0;padding:14px;border-radius:12px;font-weight:900;font-size:16px;margin-top:14px;cursor:pointer}
+.switch{text-align:center;color:#b8aee0;font-size:13px;margin-top:16px}
+.switch a{color:#a855f7;font-weight:800;text-decoration:none}
+.flash{background:#ff3b3b;color:#fff;padding:10px;border-radius:10px;text-align:center;font-size:13px;margin-bottom:12px}
+</style>
+{% endblock %}
+{% block body %}
+<div class="auth">
+<div class="auth-box">
+{% with msgs=get_flashed_messages() %}{% if msgs %}{% for m in msgs %}<div class="flash">{{ m }}</div>{% endfor %}{% endif %}{% endwith %}
+{% if mode=='register' %}
+<h2>إنشاء حساب</h2><p>سجل مرة واحدة وهتفضل داخل على طول</p>
+<form method="POST">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>اسم المستخدم</label>
+<input type="text" name="username" placeholder="مثال: abdallah" required>
+<label>كلمة المرور (10 حروف على الأقل)</label>
+<input type="password" name="password" placeholder="••••••••••" required>
+<label class="remember"><input type="checkbox" name="remember" checked> تذكرني - افضل مسجل دخول على طول</label>
+<button class="auth-btn">إنشاء حساب</button>
+</form>
+<div class="switch">عندك حساب؟ <a href="/login">سجل دخول</a></div>
+{% else %}
+<h2>تسجيل دخول</h2><p>ادخل بنفس اسم المستخدم اللي سجلت بيه</p>
+<form method="POST">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>اسم المستخدم أو الإيميل</label>
+<input type="text" name="username" placeholder="abdallah أو abdallah@gmail.com" required>
+<label>كلمة المرور</label>
+<input type="password" name="password" placeholder="••••••••••" required>
+<label class="remember"><input type="checkbox" name="remember" checked> تذكرني - افضل مسجل دخول على طول</label>
+<button class="auth-btn">دخول</button>
+</form>
+<div class="switch">معندكش حساب؟ <a href="/register">إنشاء حساب</a></div>
+{% endif %}
+</div>
+</div>
+{% endblock %}
