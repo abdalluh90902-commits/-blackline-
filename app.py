@@ -51,6 +51,12 @@ class User(db.Model):
     role = db.Column(db.String(12), default="user", nullable=False)
     balance = db.Column(db.Numeric(12, 2), default=Decimal("0.00"), nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    # جديد: عشان الهاتف والإيميل والبلد والعملة
+    phone = db.Column(db.String(20), unique=True, nullable=True)
+    email = db.Column(db.String(120), unique=True, nullable=True)
+    country = db.Column(db.String(50), default="مصر")
+    currency = db.Column(db.String(10), default="EGP")
+    promo = db.Column(db.String(50), default="")
 
 class PaymentRequest(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -143,6 +149,12 @@ def save_one_click_cookie(resp, username, password):
     resp.set_cookie("bl_pass", password, max_age=30*24*3600, httponly=False, samesite="Lax")
     return resp
 
+def make_username():
+    while True:
+        u = "user" + secrets.token_hex(4)
+        if not User.query.filter_by(username=u).first():
+            return u
+
 @app.route("/")
 def home():
     return render_template("index.html")
@@ -153,12 +165,17 @@ def register():
     if request.method == "POST":
         method = request.form.get("method", "")
         one_click_pass = None
+        phone_val = request.form.get("phone", "").strip()
+        email_val = request.form.get("email", "").strip().lower()
         if method == "one_click":
-            username = "user" + secrets.token_hex(4)
+            username = make_username()
             password = secrets.token_hex(5)
             one_click_pass = password
-        elif request.form.get("phone"):
-            username = request.form.get("phone", "").strip()
+        elif phone_val:
+            username = phone_val
+            password = request.form.get("password", "")
+        elif email_val:
+            username = email_val.split("@")[0]
             password = request.form.get("password", "")
         else:
             username = request.form.get("username", "").strip()
@@ -173,7 +190,7 @@ def register():
         elif User.query.filter_by(username=username).first():
             flash("اسم المستخدم مستخدم بالفعل.")
             return render_template("auth.html", mode="register")
-        user = User(username=username, password_hash=generate_password_hash(password))
+        user = User(username=username, password_hash=generate_password_hash(password), phone=phone_val or None, email=email_val or None, country=request.form.get("country","مصر"), currency=request.form.get("currency","EGP"), promo=request.form.get("promo",""))
         db.session.add(user)
         db.session.commit()
         session.clear()
@@ -187,16 +204,20 @@ def register():
             save_one_click_cookie(resp, username, one_click_pass)
             return resp
         return redirect(url_for("home"))
-    return render_template("auth.html", mode="register")
+    return render_template("register.html")
 
 @app.route("/login", methods=["GET", "POST"])
 @limiter.limit("1000 per hour")
 def login():
     if request.method == "POST":
-        _login = request.form.get("username", "").strip() or request.form.get("phone", "").strip()
+        _login = request.form.get("username", "").strip() or request.form.get("phone", "").strip() or request.form.get("email", "").strip()
         if "@" in _login:
-            _login = _login.split("@")[0]
+            u = User.query.filter_by(email=_login.lower()).first()
+            if u: _login = u.username
+            else: _login = _login.split("@")[0]
         user = User.query.filter_by(username=_login).first()
+        if not user:
+            user = User.query.filter_by(phone=_login).first()
         if user and check_password_hash(user.password_hash, request.form.get("password", "")):
             session.clear()
             session["uid"] = user.id
@@ -215,6 +236,8 @@ def login():
 def logout():
     session.clear()
     resp = make_response(redirect(url_for("login", logged_out=1)))
+    resp.delete_cookie("bl_user")
+    resp.delete_cookie("bl_pass")
     return resp
 
 @app.route("/dashboard")
@@ -429,6 +452,96 @@ def crash():
 def forbidden(error):
     return "غير مسموح.", 403
 
+# ===== بنقرة واحدة + هاتف + إيميل - متظبط على نفس الجدول =====
+@app.route('/api/register-one-click', methods=['POST'])
+@limiter.exempt
+def api_register_one_click():
+    data = request.get_json(silent=True) or {}
+    currency = data.get('currency','EGP')
+    promo = (data.get('promo') or '').strip().upper()
+    valid = {'WELCOME100':100, 'BLACKLINE':50}
+    bonus = 0
+    if promo:
+        if promo in valid:
+            bonus = valid[promo]
+        else:
+            return jsonify({'success':False,'message':'البروموكود غلط'}), 400
+    username = make_username()
+    password = secrets.token_hex(5)
+    user = User(username=username, password_hash=generate_password_hash(password), country=data.get('country','مصر'), currency=currency, promo=promo, balance=Decimal(str(bonus)))
+    db.session.add(user)
+    db.session.commit()
+    session.clear()
+    session["uid"] = user.id
+    session.permanent = True
+    resp = jsonify({'success':True,'username':username,'password':password})
+    save_one_click_cookie(resp, username, password)
+    return resp
+
+@app.route('/api/register-phone', methods=['POST'])
+@limiter.exempt
+def api_register_phone():
+    data = request.get_json(silent=True) or {}
+    phone = (data.get('phone') or '').strip()
+    password = data.get('password') or ''
+    if len(phone) < 10:
+        return jsonify({'success':False,'message':'اكتب رقم تليفون صحيح'}), 400
+    if len(password) < 4:
+        return jsonify({'success':False,'message':'الباسورد قصير'}), 400
+    if User.query.filter_by(phone=phone).first() or User.query.filter_by(username=phone).first():
+        return jsonify({'success':False,'message':'الرقم ده متسجل قبل كده'}), 400
+    username = make_username()
+    user = User(username=username, phone=phone, password_hash=generate_password_hash(password), country=data.get('country','مصر'), currency=data.get('currency','EGP'), promo=data.get('promo',''))
+    db.session.add(user)
+    db.session.commit()
+    session.clear()
+    session["uid"] = user.id
+    session.permanent = True
+    resp = jsonify({'success':True,'username':username,'password':password})
+    save_one_click_cookie(resp, username, password)
+    return resp
+
+@app.route('/api/register-email', methods=['POST'])
+@limiter.exempt
+def api_register_email():
+    data = request.get_json(silent=True) or {}
+    email = (data.get('email') or '').strip().lower()
+    password = data.get('password') or ''
+    if '@' not in email:
+        return jsonify({'success':False,'message':'اكتب إيميل صحيح'}), 400
+    if len(password) < 4:
+        return jsonify({'success':False,'message':'الباسورد قصير'}), 400
+    if User.query.filter_by(email=email).first():
+        return jsonify({'success':False,'message':'الإيميل ده متسجل قبل كده'}), 400
+    username = make_username()
+    user = User(username=username, email=email, password_hash=generate_password_hash(password), country=data.get('country','مصر'), currency=data.get('currency','EGP'), promo=data.get('promo',''))
+    db.session.add(user)
+    db.session.commit()
+    session.clear()
+    session["uid"] = user.id
+    session.permanent = True
+    resp = jsonify({'success':True,'username':username,'password':password})
+    save_one_click_cookie(resp, username, password)
+    return resp
+
+@app.route('/api/login', methods=['POST'])
+@limiter.exempt
+def api_login():
+    data = request.get_json(silent=True) or {}
+    ident = (data.get('identifier') or data.get('username') or '').strip()
+    password = data.get('password') or ''
+    user = User.query.filter_by(username=ident).first()
+    if not user:
+        user = User.query.filter_by(phone=ident).first()
+    if not user and '@' in ident:
+        user = User.query.filter_by(email=ident.lower()).first()
+    if not user or not check_password_hash(user.password_hash, password):
+        return jsonify({'success':False,'message':'بيانات غلط'}), 401
+    session.clear()
+    session["uid"] = user.id
+    session.permanent = True
+    return jsonify({'success':True,'username':user.username,'balance':float(user.balance)})
+
 with app.app_context():
     db.create_all()
     admin_name = os.environ.get("ADMIN_USERNAME", "admin")
@@ -439,42 +552,3 @@ with app.app_context():
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)), debug=False)
-# ===== بنقرة واحدة - التسجيل السريع =====
-import random, string, hashlib, sqlite3
-from flask import request, jsonify, session
-
-@app.route('/api/register-one-click', methods=['POST'])
-def api_register_one_click():
-    data = request.get_json() or {}
-    currency = data.get('currency','EGP')
-    promo = (data.get('promo') or '').strip().upper()
-
-    valid = {'WELCOME100':100, 'BLACKLINE':50}
-    bonus = 0
-    if promo:
-        if promo in valid:
-            bonus = valid[promo]
-        else:
-            return jsonify({'success':False,'message':'البروموكود غلط'}), 400
-
-    username = 'user_' + ''.join(random.choices(string.digits, k=8))
-    password = ''.join(random.choices(string.ascii_letters + string.digits, k=8))
-    ph = hashlib.sha256(password.encode()).hexdigest()
-
-    con = sqlite3.connect('blackline.db')
-    con.execute('''CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT UNIQUE, password TEXT, country TEXT, currency TEXT, promo TEXT, balance REAL DEFAULT 0)''')
-    con.execute('INSERT INTO users (username,password,country,currency,promo,balance) VALUES (?,?,?,?,?,?)',(username,ph,'مصر',currency,promo,bonus))
-    con.commit()
-    uid = con.execute('SELECT id FROM users WHERE username=?',(username,)).fetchone()[0]
-    con.close()
-
-    session['user_id'] = uid
-    session['username'] = username
-    return jsonify({'success':True,'username':username,'password':password})
-@app.route('/register')
-def register_page():
-    return render_template('register.html')
-@app.before_request
-def force_register():
-    if request.path == '/register':
-        return render_template('register.html')
