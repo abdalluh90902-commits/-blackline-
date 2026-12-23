@@ -439,3 +439,35 @@ with app.app_context():
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)), debug=False)
+# ===== بنقرة واحدة - التسجيل السريع =====
+import random, string, hashlib, sqlite3
+from flask import request, jsonify, session
+
+@app.route('/api/register-one-click', methods=['POST'])
+def api_register_one_click():
+    data = request.get_json() or {}
+    currency = data.get('currency','EGP')
+    promo = (data.get('promo') or '').strip().upper()
+
+    valid = {'WELCOME100':100, 'BLACKLINE':50}
+    bonus = 0
+    if promo:
+        if promo in valid:
+            bonus = valid[promo]
+        else:
+            return jsonify({'success':False,'message':'البروموكود غلط'}), 400
+
+    username = 'user_' + ''.join(random.choices(string.digits, k=8))
+    password = ''.join(random.choices(string.ascii_letters + string.digits, k=8))
+    ph = hashlib.sha256(password.encode()).hexdigest()
+
+    con = sqlite3.connect('blackline.db')
+    con.execute('''CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT UNIQUE, password TEXT, country TEXT, currency TEXT, promo TEXT, balance REAL DEFAULT 0)''')
+    con.execute('INSERT INTO users (username,password,country,currency,promo,balance) VALUES (?,?,?,?,?,?)',(username,ph,'مصر',currency,promo,bonus))
+    con.commit()
+    uid = con.execute('SELECT id FROM users WHERE username=?',(username,)).fetchone()[0]
+    con.close()
+
+    session['user_id'] = uid
+    session['username'] = username
+    return jsonify({'success':True,'username':username,'password':password})
