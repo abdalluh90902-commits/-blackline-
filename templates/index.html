@@ -10,57 +10,151 @@ body{background:#f1eefc;padding-bottom:95px;color:#160a33}
 .top{background:#0b0b1a;display:flex;align-items:center;gap:10px;padding:12px 14px}
 .logo{font-size:24px;font-weight:900;font-style:italic;color:#fff;flex:1}
 .logo span{color:#a78bfa}
-.icon{width:46px;height:46px;border-radius:50%;background:#1e1e3a;display:flex;align-items:center;justify-content:center;font-size:21px;text-decoration:none}
+.icon{width:46px;height:46px;border:0;border-radius:50%;background:#1e1e3a;display:flex;align-items:center;justify-content:center;font-size:21px;cursor:pointer}
 .bal{display:flex;align-items:center;gap:8px;background:#1e1e3a;border:1px solid #7c5cff;border-radius:30px;padding:5px 14px 5px 5px;color:#fff}
 .bal small{display:block;color:#cfc8e8;font-size:12px}
-.bal b{font-size:17px}
 .plus{width:42px;height:42px;border-radius:50%;background:#7c5cff;color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;text-decoration:none}
 .cats{display:flex;gap:10px;padding:16px 14px 6px;overflow-x:auto}
-.cats a{background:#fff;color:#160a33;text-decoration:none;padding:13px 24px;border-radius:30px;font-weight:900;white-space:nowrap;box-shadow:0 1px 6px #0001}
+.cats button{background:#fff;color:#160a33;border:0;padding:13px 24px;border-radius:30px;font-weight:900;white-space:nowrap;box-shadow:0 1px 6px #0001;font-size:16px}
 .cats .on{background:#7c5cff;color:#fff}
+#search{display:none;width:calc(100% - 28px);margin:12px 14px 0;padding:15px;border:2px solid #7c5cff;border-radius:15px;font-size:17px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:14px}
-.game{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 2px 10px #0001;text-decoration:none;color:#160a33}
+.game{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 2px 10px #0001;color:#160a33;cursor:pointer}
 .art{height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#ffd23f;font-weight:900;font-size:30px;text-align:center;text-shadow:0 3px 0 #5b21b6,0 5px 12px #0008;padding:8px}
 .art span{font-size:44px;text-shadow:none}
 .name{display:flex;justify-content:space-between;align-items:center;padding:14px;font-size:17px}
-.star{color:#7c5cff;font-size:26px}
+.star{color:#7c5cff;font-size:30px;background:none;border:0}
+.star.fav{color:#ffb400}
+.empty{display:none;text-align:center;padding:35px;font-weight:900;color:#665}
 .nav{position:fixed;bottom:0;left:0;right:0;background:#0b0b1a;border-top:1px solid #3b256e;display:flex;padding:8px 0;z-index:5}
-.nav a{flex:1;text-align:center;text-decoration:none;color:#cfc8e8}
+.nav a,.nav button{flex:1;text-align:center;text-decoration:none;color:#cfc8e8;background:none;border:0;font-size:16px}
 .nav span{font-size:26px;display:block}
 .on2{color:#a78bfa!important}
+.sheet{display:none;position:fixed;inset:0;background:#000a;z-index:20;padding:20px}
+.box{background:#fff;border-radius:22px;padding:22px;margin-top:70px;text-align:center}
+.box h2{margin-bottom:15px}
+.box a,.box button{display:block;width:100%;padding:15px;margin-top:10px;border:0;border-radius:14px;background:#f1eefc;color:#160a33;text-decoration:none;font-weight:900;font-size:17px}
+.box .purple{background:#7c5cff;color:#fff}
+#crashPage{display:none;position:fixed;inset:0;background:#0b0b1a;color:#fff;z-index:30;padding:18px;overflow:auto}
+.close{float:left;background:#1e1e3a;color:#fff;border:0;width:45px;height:45px;border-radius:50%;font-size:22px}
+#sky{height:330px;margin-top:20px;border-radius:22px;background:linear-gradient(#160a33,#7c3aed);position:relative;overflow:hidden}
+#plane{position:absolute;right:20px;bottom:25px;font-size:55px;transition:.1s}
+#mult{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:58px;font-weight:900}
+#msg{text-align:center;margin:16px;font-size:19px;font-weight:900;min-height:28px}
+.row{display:flex;gap:10px}
+.row input{flex:1;padding:16px;border-radius:15px;border:2px solid #7c5cff;font-size:18px;text-align:center}
+.row button{flex:1;border:0;border-radius:15px;background:#16c784;color:#fff;font-size:19px;font-weight:900}
+#cashBtn{background:#ffb400;color:#111;display:none}
 </style>
 </head>
 <body>
+
 <div class="top">
 <div class="logo">BLACK<span>LINE</span></div>
 <div class="bal"><div><small>الرصيد</small><b>0 ج.م</b></div><a class="plus" href="/payment/deposit">+</a></div>
-<a class="icon" href="/">🔔</a>
-<a class="icon" href="/">☰</a>
+<button class="icon" onclick="openSheet('bell')">🔔</button>
+<button class="icon" onclick="openSheet('menu')">☰</button>
 </div>
 
 <div class="cats">
-<a class="on" href="/">الكل</a>
-<a href="/">مباشر</a>
-<a href="/">Slots</a>
-<a href="/">أركيد</a>
-<a href="/">المفضلة</a>
-<a href="/">🔍</a>
+<button class="on" onclick="filterGames('all',this)">الكل</button>
+<button onclick="filterGames('live',this)">مباشر</button>
+<button onclick="filterGames('slots',this)">Slots</button>
+<button onclick="filterGames('arcade',this)">أركيد</button>
+<button onclick="filterGames('fav',this)">المفضلة</button>
+<button onclick="toggleSearch()">🔍</button>
 </div>
+<input id="search" placeholder="ابحث عن لعبة..." oninput="searchGames(this.value)">
 
-<div class="grid">
-<a class="game" href="/crash"><div class="art" style="background:linear-gradient(180deg,#2a0a4f,#7c3aed)"><span>✈️</span>CRASH</div><div class="name"><b>Crash</b><span class="star">☆</span></div></a>
-<a class="game" href="/"><div class="art" style="background:linear-gradient(180deg,#160a33,#7c5cff)"><span>🍎</span><small style="font-size:16px;color:#fff">اربح ما يصل إلى x349</small></div><div class="name"><b>Apple Of Fortune</b><span class="star">☆</span></div></a>
-<a class="game" href="/"><div class="art" style="background:linear-gradient(180deg,#0b0b1a,#a855f7)"><span>🔥</span>BRAVE FIRE</div><div class="name"><b>Brave Fire</b><span class="star">☆</span></div></a>
-<a class="game" href="/"><div class="art" style="background:linear-gradient(180deg,#1e1e3a,#7c3aed)"><span>🛩️</span>AVIATOR</div><div class="name"><b>Aviator</b><span class="star">☆</span></div></a>
-<a class="game" href="/"><div class="art" style="background:linear-gradient(180deg,#160a33,#5b21b6)"><span>🐔🧟</span><small>CHICKEN VS ZOMBIES</small></div><div class="name"><b>Chicken Vs Zombies</b><span class="star">☆</span></div></a>
-<a class="game" href="/"><div class="art" style="background:linear-gradient(180deg,#0b0b1a,#8b5cf6)"><span>🐔</span><small>CHICKEN ROAD CLASSIC</small></div><div class="name"><b>Chicken Road</b><span class="star">☆</span></div></a>
-</div>
+<div class="grid" id="grid"></div>
+<div class="empty" id="empty">مفيش ألعاب هنا لسه ⭐</div>
 
 <div class="nav">
 <a class="on2" href="/"><span>🎮</span><b>الرئيسية</b></a>
 <a href="/payment/deposit"><span>⬇</span><b>إيداع</b></a>
 <a href="/payment/deposit?view=withdraw"><span>⬆</span><b>سحب</b></a>
-<a href="/"><span>⚙️</span><b>الإعدادات</b></a>
+<button onclick="openSheet('settings')"><span>⚙️</span><b>الإعدادات</b></button>
 </div>
+
+<div class="sheet" id="sheet" onclick="if(event.target==this)closeSheet()">
+<div class="box" id="sheetBox"></div>
+</div>
+
+<div id="crashPage">
+<button class="close" onclick="closeCrash()">✕</button>
+<h1>✈️ Crash</h1>
+<p style="margin-top:8px;color:#cfc8e8">رصيد اللعب: <b id="demoBal">1000</b> ج.م</p>
+<div id="sky"><div id="mult">1.00x</div><div id="plane">✈️</div></div>
+<div id="msg">حط مبلغك ودوس ابدأ</div>
+<div class="row">
+<input id="bet" type="number" value="50" min="1">
+<button id="startBtn" onclick="startCrash()">ابدأ</button>
+<button id="cashBtn" onclick="cashOut()">اسحب</button>
+</div>
+</div>
+
+<script>
+const games=[
+{name:"Crash",cat:"live arcade",icon:"✈️",title:"CRASH",bg:"linear-gradient(180deg,#2a0a4f,#7c3aed)",action:"crash"},
+{name:"Apple Of Fortune",cat:"slots arcade",icon:"🍎",title:"x349",bg:"linear-gradient(180deg,#160a33,#7c5cff)"},
+{name:"Brave Fire",cat:"slots",icon:"🔥",title:"BRAVE FIRE",bg:"linear-gradient(180deg,#0b0b1a,#a855f7)"},
+{name:"Aviator",cat:"live arcade",icon:"🛩️",title:"AVIATOR",bg:"linear-gradient(180deg,#1e1e3a,#7c3aed)"},
+{name:"Chicken Vs Zombies",cat:"arcade",icon:"🐔🧟",title:"CHICKEN VS ZOMBIES",bg:"linear-gradient(180deg,#160a33,#5b21b6)"},
+{name:"Chicken Road",cat:"arcade",icon:"🐔",title:"CHICKEN ROAD",bg:"linear-gradient(180deg,#0b0b1a,#8b5cf6)"}
+];
+let favs=JSON.parse(localStorage.getItem("favs")||"[]");
+let current="all",word="";
+
+function draw(){
+ let list=games.filter(g=>(current=="all"||g.cat.includes(current)||(current=="fav"&&favs.includes(g.name)))&&g.name.toLowerCase().includes(word));
+ grid.innerHTML=list.map(g=>`
+ <div class="game" onclick="openGame('${g.name}')">
+  <div class="art" style="background:${g.bg}"><span>${g.icon}</span><small>${g.title}</small></div>
+  <div class="name"><b>${g.name}</b>
+  <button class="star ${favs.includes(g.name)?'fav':''}" onclick="event.stopPropagation();toggleFav('${g.name}')">${favs.includes(g.name)?'★':'☆'}</button></div>
+ </div>`).join("");
+ empty.style.display=list.length?"none":"block";
+}
+function filterGames(c,btn){current=c;document.querySelectorAll(".cats button").forEach(b=>b.classList.remove("on"));btn.classList.add("on");draw()}
+function toggleSearch(){search.style.display=search.style.display=="block"?"none":"block";search.focus()}
+function searchGames(v){word=v.toLowerCase();draw()}
+function toggleFav(n){favs=favs.includes(n)?favs.filter(x=>x!=n):[...favs,n];localStorage.setItem("favs",JSON.stringify(favs));draw()}
+function openGame(n){if(n=="Crash")crashPage.style.display="block";else alert(n+" هتشتغل قريباً 🚀")}
+function closeCrash(){if(!playing)crashPage.style.display="none"}
+
+function openSheet(type){
+ let h="";
+ if(type=="bell")h=`<h2>🔔 الإشعارات</h2><p>مفيش إشعارات جديدة دلوقتي</p>`;
+ if(type=="menu")h=`<h2>☰ القائمة</h2><a href="/">🎮 الرئيسية</a><a href="/payment/deposit">⬇ إيداع</a><a href="/payment/deposit?view=withdraw">⬆ سحب</a>`;
+ if(type=="settings")h=`<h2>⚙️ الإعدادات</h2><a href="/payment/deposit">💰 الإيداع</a><a href="/payment/deposit?view=withdraw">💸 السحب</a><button onclick="localStorage.removeItem('favs');favs=[];draw();closeSheet()">⭐ مسح المفضلة</button>`;
+ sheetBox.innerHTML=h+`<button class="purple" onclick="closeSheet()">إغلاق</button>`;
+ sheet.style.display="block";
+}
+function closeSheet(){sheet.style.display="none"}
+
+let balance=1000,playing=false,mult=1,crashAt=2,timer,betAmount=0;
+function startCrash(){
+ betAmount=+bet.value;
+ if(betAmount<=0||betAmount>balance)return msg.textContent="المبلغ مش صح أو أكبر من رصيدك";
+ balance-=betAmount;demoBal.textContent=balance;
+ playing=true;mult=1;crashAt=1+Math.random()*4;
+ startBtn.style.display="none";cashBtn.style.display="block";
+ msg.textContent="الطيارة طارت... اسحب قبل ما تقع!";
+ timer=setInterval(()=>{
+  mult+=.02+mult*.008;
+  multEl();plane.style.bottom=25+mult*28+"px";plane.style.right=20+mult*22+"px";
+  if(mult>=crashAt){clearInterval(timer);playing=false;msg.textContent="💥 وقعت عند "+crashAt.toFixed(2)+"x";resetBtn()}
+ },90);
+}
+function multEl(){document.getElementById("mult").textContent=mult.toFixed(2)+"x"}
+function cashOut(){
+ if(!playing)return;
+ clearInterval(timer);playing=false;
+ let win=Math.floor(betAmount*mult);balance+=win;demoBal.textContent=balance;
+ msg.textContent="🎉 كسبت "+win+" ج.م عند "+mult.toFixed(2)+"x";resetBtn();
+}
+function resetBtn(){startBtn.style.display="block";cashBtn.style.display="none";plane.style.bottom="25px";plane.style.right="20px"}
+draw();
+</script>
 </body>
 </html>
