@@ -97,7 +97,7 @@ body{background:#0b0b1a;color:#fff;min-height:100vh;padding-bottom:80px}
 <div class="bottom-nav">
   <a class="nav-item active" href="/"><span class="nav-ic">🎮</span><b>الرئيسية</b></a>
   <a class="nav-item" href="/payment/deposit"><span class="nav-ic">⬇</span><b>إيداع</b></a>
-  <a class="nav-item" href="/payment/withdraw"><span class="nav-ic">⬆</span><b>سحب</b></a>
+  <a class="nav-item" href="/payment/deposit?view=withdraw"><span class="nav-ic">⬆</span><b>سحب</b></a>
   <button class="nav-item" onclick="openSet()"><span class="nav-ic">⚙️</span><b>الإعدادات</b></button>
 </div>
 
@@ -105,7 +105,7 @@ body{background:#0b0b1a;color:#fff;min-height:100vh;padding-bottom:80px}
   <div class="set-sheet">
     <div class="set-head">الإعدادات <span onclick="closeSet()">←</span></div>
     <div class="profile-card"><div class="avatar">👤</div><div><b>لاعب</b><br><span class="id-pill">ID: {% if me %}{{ me.username }}{% else %}-{% endif %}</span><br><span class="vip">VIP 1</span></div></div>
-    <div class="two-btns"><a href="/payment/deposit"><b>⬇ إيداع</b><small>اشحن رصيدك</small></a><a href="/payment/withdraw"><b>⬆ سحب</b><small>اسحب أرباحك</small></a></div>
+    <div class="two-btns"><a href="/payment/deposit"><b>⬇ إيداع</b><small>اشحن رصيدك</small></a><a href="/payment/deposit?view=withdraw"><b>⬆ سحب</b><small>اسحب أرباحك</small></a></div>
     <div id="main-set">
       <div class="set-item" onclick="openSub('sub-profile')"><div class="ic">👤</div><div><b>الملف الشخصي</b><small>المعرف والاسم ومكان السكن</small></div><span class="arrow">‹</span></div>
       <div class="set-item" onclick="openSub('sub-wallet')"><div class="ic">👛</div><div><b>المحفظة</b><small>رصيدك وسجل المعاملات</small></div><span class="arrow">‹</span></div>
@@ -113,7 +113,7 @@ body{background:#0b0b1a;color:#fff;min-height:100vh;padding-bottom:80px}
       <div class="set-item" onclick="openSub('sub-sec')"><div class="ic">🛡</div><div><b>الأمان</b><small>تغيير كلمة المرور</small></div><span class="arrow">‹</span></div>
     </div>
     <div id="sub-profile" class="sub"><span class="back" onclick="backSet()">→ رجوع</span><h3>الملف الشخصي</h3><div class="row-line"><span>معرف اللاعب</span><b>{% if me %}{{ me.username }}{% else %}-{% endif %}</b></div><div class="row-line"><span>الاسم</span><b>لاعب</b></div><div class="row-line"><span>البلد</span><b>مصر</b></div><div class="row-line"><span>العملة</span><b>ج.م</b></div><div class="row-line"><span>المستوى</span><b>VIP 1</b></div></div>
-    <div id="sub-wallet" class="sub"><span class="back" onclick="backSet()">→ رجوع</span><h3>المحفظة</h3><div class="row-line"><span>الرصيد الحالي</span><b>{% if me %}{{ me.balance }}{% else %}0.00{% endif %} ج.م</b></div><div class="row-line"><span>آخر عملية</span><b>لا توجد عمليات بعد</b></div><button onclick="window.location.href='/payment/deposit'">+ إيداع</button><button style="background:#fff;color:#111;border:1px solid #ddd" onclick="window.location.href='/payment/withdraw'">سحب أرباح</button></div>
+    <div id="sub-wallet" class="sub"><span class="back" onclick="backSet()">→ رجوع</span><h3>المحفظة</h3><div class="row-line"><span>الرصيد الحالي</span><b>{% if me %}{{ me.balance }}{% else %}0.00{% endif %} ج.م</b></div><div class="row-line"><span>آخر عملية</span><b>لا توجد عمليات بعد</b></div><button onclick="window.location.href='/payment/deposit'">+ إيداع</button><button style="background:#fff;color:#111;border:1px solid #ddd" onclick="window.location.href='/payment/deposit?view=withdraw'">سحب أرباح</button></div>
     <div id="sub-notif" class="sub"><span class="back" onclick="backSet()">→ رجوع</span><h3>الإشعارات</h3><label class="toggle"><span>إشعارات الإيداع والسحب</span><input type="checkbox" checked></label><label class="toggle"><span>إشعارات الألعاب والبونص</span><input type="checkbox" checked></label><label class="toggle"><span>إشعارات العروض</span><input type="checkbox"></label><p style="margin-top:10px">🎉 أهلاً بيك في BLACKLINE!</p></div>
     <div id="sub-sec" class="sub"><span class="back" onclick="backSet()">→ رجوع</span><h3>الأمان</h3><p>غير كلمة المرور بتاعتك:</p><input id="old-pw" type="password" placeholder="كلمة المرور القديمة"><input id="new-pw" type="password" placeholder="كلمة المرور الجديدة"><div id="sec-msg" style="font-size:13px;text-align:center;margin-top:8px;color:#c00;display:none"></div><button onclick="changePw()">تغيير كلمة المرور</button></div>
     <button class="btn-logout" onclick="doLogout()">تسجيل الخروج [→</button>
