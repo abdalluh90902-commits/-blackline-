@@ -7,49 +7,70 @@ Crash | BLACKLINE
 .crash-page {
   max-width: 520px;
   margin: 0 auto;
-  background: #0f1230;
+  background: #0a0e2e;
   padding: 10px;
   border-radius: 18px;
   direction: rtl;
 }
 .crash-top-btns {
   display: flex;
-  gap: 8px;
+  gap: 10px;
 }
 .crash-top-btns button {
   flex: 1;
   text-align: center;
-  padding: 10px;
+  padding: 12px;
   border-radius: 10px;
   font-weight: 900;
-  font-size: 15px;
+  font-size: 16px;
   cursor: pointer;
 }
 .btn-log {
-  background: linear-gradient(90deg, #ff4d2e, #ff8a00);
+  background: linear-gradient(90deg, #ff4d5e, #ff6a00);
   color: #fff;
   border: 0;
 }
 .btn-rules {
-  background: #151a3a;
-  color: #ff8a00;
-  border: 1px solid #ff8a00;
+  background: #0a1230;
+  color: #ff6a00;
+  border: 2px solid #ff6a00;
 }
 .crash-arena {
   position: relative;
-  height: 230px;
+  height: 210px;
   margin-top: 10px;
-  border-radius: 14px;
+  border-radius: 12px;
   overflow: hidden;
-  background: linear-gradient(180deg, #1a1f4a, #0f1230);
-  border: 1px solid #2a3060;
+  background: #0a1230;
+  background-image: radial-gradient(#ffffff18 1px, transparent 1px);
+  background-size: 28px 22px;
+  border: 1px solid #1a2450;
 }
-.stars {
+.axis-y {
   position: absolute;
-  inset: 0;
-  background-image: radial-gradient(#fff 1px, transparent 1px);
-  background-size: 30px 30px;
-  opacity: 0.4;
+  left: 12px;
+  top: 10px;
+  bottom: 24px;
+  width: 1px;
+  background: #ffffff30;
+  z-index: 1;
+}
+.axis-x {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 24px;
+  height: 1px;
+  background: #ffffff30;
+  z-index: 1;
+}
+.axis-dot {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #8a93b8;
+  z-index: 1;
 }
 .flight-svg {
   position: absolute;
@@ -57,135 +78,171 @@ Crash | BLACKLINE
   width: 100%;
   height: 100%;
   z-index: 2;
-  transform: scaleX(-1);
-}
-.city {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 45px;
-  background: linear-gradient(180deg, transparent, #050816);
-  border-top: 1px solid #ffffff22;
-  z-index: 1;
 }
 .crash-target-box {
   position: absolute;
   top: 10px;
-  right: 10px;
+  left: 22px;
   z-index: 5;
-  background: #1a1700;
-  border: 1px solid #ffb300;
+  background: #000;
+  border: 1.5px solid #ffcc00;
   border-radius: 10px;
-  padding: 8px 12px;
+  padding: 8px 14px;
   text-align: center;
   color: #fff;
-  min-width: 140px;
+  min-width: 145px;
 }
 .crash-target-box small {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   color: #ddd;
 }
 .crash-target-box strong {
   display: block;
-  font-size: 26px;
+  font-size: 28px;
   color: #ffcc00;
+  line-height: 1.1;
 }
 .crash-target-box span {
-  font-size: 11px;
-  color: #ddd;
+  font-size: 12px;
+  color: #fff;
 }
 .crash-multi-big {
   position: absolute;
   right: 16px;
-  bottom: 45px;
-  left: auto;
-  top: auto;
-  text-align: right;
-  font-size: 54px;
+  bottom: 32px;
+  font-size: 56px;
   font-weight: 950;
   color: #fff;
   z-index: 4;
-}
-.countdown-dial {
-  position: absolute;
-  right: 12px;
-  top: 28%;
-  width: 120px;
-  height: 120px;
-  z-index: 5;
-}
-.countdown-dial svg {
-  width: 100%;
-  height: 100%;
-  overflow: visible;
+  letter-spacing: 1px;
 }
 .crash-count-big {
   position: absolute;
-  right: -6px;
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: 54px;
+  right: 16px;
+  top: 32%;
+  font-size: 60px;
   font-weight: 950;
   color: #fff;
-  z-index: 6;
+  z-index: 5;
 }
-#plane {
+#plane-wrap {
   position: absolute;
   z-index: 6;
-  font-size: 52px;
-  line-height: 1;
   left: 5%;
-  bottom: 8%;
-  transform: rotate(15deg);
-  filter: drop-shadow(0 0 8px #ffcc00) drop-shadow(0 0 18px #ff8a00);
-  transition: left 0.15s linear, bottom 0.15s linear, transform 0.2s linear;
+  bottom: 10%;
+  width: 78px;
+  height: 50px;
+  transition: left 0.12s linear, bottom 0.12s linear, transform 0.2s linear, opacity 0.2s;
   will-change: left, bottom;
+}
+#plane {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 0 10px #ffcc00);
+  transform: rotate(8deg);
+}
+#explosion {
+  display: none;
+  position: absolute;
+  z-index: 8;
+  font-size: 80px;
+  left: 73%;
+  bottom: 68%;
+  transform: translate(-50%, 50%) scale(0.5);
+  filter: drop-shadow(0 0 20px #ff6a00) drop-shadow(0 0 40px #ff0000);
+}
+#explosion.show {
+  display: block;
+  animation: boom 0.8s ease-out forwards;
+}
+@keyframes boom {
+  0% {
+    transform: translate(-50%, 50%) scale(0.5);
+    opacity: 1;
+  }
+  30% {
+    transform: translate(-50%, 50%) scale(1.4);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, 50%) scale(1.8);
+    opacity: 0;
+  }
+}
+#flash {
+  display: none;
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, #ffcc00 0%, #ff4d00 40%, transparent 70%);
+  opacity: 0.6;
+  z-index: 7;
+  pointer-events: none;
+}
+#flash.show {
+  display: block;
+  animation: flashOut 0.6s ease-out forwards;
+}
+@keyframes flashOut {
+  0% { opacity: 0.8; }
+  100% { opacity: 0; }
 }
 .crash-state {
   position: absolute;
-  bottom: 8px;
+  bottom: 6px;
   left: 0;
   right: 0;
   text-align: center;
   color: #fff;
   font-weight: 800;
-  font-size: 13px;
+  font-size: 12px;
   z-index: 5;
 }
 .crash-state div {
-  line-height: 1.5;
+  line-height: 1.4;
 }
 .bet-box {
   margin-top: 12px;
-  background: #171b42;
+  background: #131839;
   border-radius: 14px;
   padding: 10px;
-  border: 1px solid #2a3060;
-}
-.bet-row {
   display: flex;
+  gap: 8px;
+  direction: rtl;
+}
+.bet-right {
+  flex: 1.3;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.bet-left {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
   gap: 8px;
 }
 .bet-auto {
-  flex: 1;
   background: #1a0f2e;
   border: 1px solid #ff6a00;
   color: #ff8a00;
   border-radius: 10px;
-  padding: 10px;
+  padding: 10px 6px;
   text-align: center;
   font-weight: 900;
   font-size: 13px;
   cursor: pointer;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 .bet-auto.on {
   background: #ff6a00;
   color: #fff;
 }
 .bet-amount-box {
-  flex: 0 0 120px;
   height: 42px;
   display: flex;
   align-items: center;
@@ -197,7 +254,7 @@ Crash | BLACKLINE
   overflow: hidden;
 }
 .bet-amount-box input {
-  width: 70px;
+  width: 100%;
   border: 0;
   outline: none;
   font-size: 20px;
@@ -221,27 +278,28 @@ Crash | BLACKLINE
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
   gap: 8px;
-  margin-top: 8px;
 }
 .bet-grid button {
   background: #2a3060;
   color: #fff;
   border: 0;
   border-radius: 10px;
-  padding: 10px;
+  padding: 11px 4px;
   font-size: 15px;
   font-weight: 800;
 }
 .bet-place {
-  margin-top: 8px;
-  width: 100%;
+  flex: 1;
   background: linear-gradient(90deg, #ff6a00, #ff4d00);
   color: #fff;
   border: 0;
   border-radius: 10px;
-  padding: 14px;
+  padding: 14px 6px;
   font-weight: 950;
-  font-size: 17px;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 .online-box {
   display: flex;
@@ -250,19 +308,52 @@ Crash | BLACKLINE
   background: #171b42;
   border: 1px solid #2a3060;
   border-radius: 10px;
-  padding: 10px;
+  padding: 9px 12px;
   margin-top: 12px;
-  color: #fff;
-  font-weight: 900;
+  color: #cdd0e4;
+  font-weight: 600;
+  font-size: 13px;
 }
-.online-box span:last-child {
-  color: #00ff88;
+.online-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #00c853;
+  display: inline-block;
+  margin-left: 6px;
+  box-shadow: 0 0 6px #00c853;
+}
+.online-num {
+  color: #00e676;
+  font-weight: 800;
+  font-size: 14px;
+}
+.pulse {
+  animation: numPulse 0.6s ease;
+}
+@keyframes numPulse {
+  0% { color: #ffcc00; transform: scale(1.15); }
+  100% { color: #00e676; transform: scale(1); }
+}
+.stats-bar strong span.pulse {
+  animation: numPulse2 0.6s ease;
+}
+@keyframes numPulse2 {
+  0% { color: #ffcc00; }
+  100% { color: #fff; }
+}
+.player-row.new-player {
+  animation: slideIn 0.5s ease;
+}
+@keyframes slideIn {
+  0% { opacity: 0; transform: translateY(-8px); background: rgba(0,230,118,0.15); }
+  100% { opacity: 1; transform: translateY(0); }
 }
 .stats-bar {
   display: flex;
-  background: linear-gradient(90deg, #ff4d2e, #ff8a00);
+  background: linear-gradient(90deg, #ff2e2e, #ff6a00);
   margin: 12px -10px 0;
-  padding: 12px 6px;
+  padding: 10px 6px;
   color: #fff;
   text-align: center;
 }
@@ -271,35 +362,79 @@ Crash | BLACKLINE
 }
 .stats-bar small {
   display: block;
-  font-size: 13px;
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.95;
 }
 .stats-bar strong {
   display: block;
-  font-size: 16px;
-  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 800;
+  margin-top: 3px;
+  letter-spacing: 0.3px;
 }
 .stats-bar span {
   display: block;
-  font-size: 12px;
+  font-size: 10px;
+  opacity: 0.9;
 }
 .players-table {
   width: 100%;
-  color: #fff;
-  font-size: 14px;
+  color: #e8eaf5;
+  font-size: 12.5px;
   border-collapse: collapse;
   margin-top: 4px;
 }
 .players-table th {
-  color: #9aa0c5;
-  font-weight: 800;
-  padding: 10px 4px;
+  color: #8a93b8;
+  font-weight: 600;
+  font-size: 11.5px;
+  padding: 9px 4px;
   text-align: center;
-  border-bottom: 1px solid #ffffff20;
+  border-bottom: 1px solid #ffffff15;
 }
 .players-table td {
-  padding: 10px 4px;
+  padding: 8px 4px;
   text-align: center;
-  border-bottom: 1px solid #ffffff10;
+  border-bottom: 1px solid #ffffff0d;
+  transition: background 0.3s;
+}
+.player-name {
+  font-weight: 700;
+  color: #fff;
+  font-size: 12.5px;
+}
+.player-online {
+  display: block;
+  font-size: 10px;
+  color: #7a81a8;
+  font-weight: 400;
+  margin-top: 2px;
+}
+.player-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #00e676;
+  display: inline-block;
+  margin-left: 5px;
+}
+.win-cell {
+  color: #00e676;
+  font-weight: 700;
+}
+.lose-cell {
+  color: #ff5252;
+  font-weight: 700;
+}
+.wait-cell {
+  color: #9aa0c5;
+}
+.player-row.cashed {
+  background: rgba(0,230,118,0.07);
+}
+.player-row.lost {
+  background: rgba(255,82,82,0.05);
 }
 .modal-overlay {
   display: none;
@@ -379,36 +514,29 @@ Crash | BLACKLINE
   </div>
 
   <div class="crash-arena">
-    <div class="stars"></div>
-    <svg class="flight-svg" viewBox="0 0 520 230" preserveAspectRatio="none">
-      <path id="flight-path" d="M 10 210 Q 130 205 230 150 T 500 20" fill="none" stroke="#ffcc00" stroke-width="4" stroke-linecap="round" opacity="0.95" />
+    <div class="axis-y"></div>
+    <div class="axis-x"></div>
+    <div class="axis-dot" style="left:10px;top:35%"></div>
+    <div class="axis-dot" style="left:10px;top:55%"></div>
+    <div class="axis-dot" style="left:10px;top:75%"></div>
+    <div class="axis-dot" style="left:30%;bottom:21px"></div>
+    <div class="axis-dot" style="left:50%;bottom:21px"></div>
+    <div class="axis-dot" style="left:70%;bottom:21px"></div>
+    <svg class="flight-svg" viewBox="0 0 520 210" preserveAspectRatio="none">
+      <path id="flight-trail" d="M 12 185 Q 180 180 260 110 T 505 12" fill="none" stroke="#ffcc00" stroke-width="5" stroke-linecap="round" />
     </svg>
-    <div class="city"></div>
     <div class="crash-target-box">
-      <small>هنفرقع عند</small>
+      <small>هتفرقع عند</small>
       <strong id="crash-target">—</strong>
       <span id="crash-after">بعد 7.0 ث من الإقلاع</span>
     </div>
     <div class="crash-multi-big" id="multiplier">1.00x</div>
-    <div class="countdown-dial" id="countdown-dial">
-      <svg viewBox="0 0 120 120">
-        <circle cx="60" cy="60" r="52" fill="none" stroke="#ffffff22" stroke-width="3" />
-        <circle id="countdown-arc" cx="60" cy="60" r="52" fill="none" stroke="#00ff9d" stroke-width="5" stroke-linecap="round" stroke-dasharray="326" stroke-dashoffset="0" transform="rotate(-90 60 60)" />
-        <g fill="#fff">
-          <circle cx="60" cy="12" r="4" fill="#ff6a00" />
-          <circle cx="88" cy="20" r="4" />
-          <circle cx="105" cy="42" r="4" />
-          <circle cx="105" cy="72" r="4" />
-          <circle cx="88" cy="96" r="4" />
-          <circle cx="60" cy="106" r="4" />
-          <circle cx="32" cy="96" r="4" />
-          <circle cx="15" cy="72" r="4" />
-        </g>
-        <circle cx="60" cy="60" r="7" fill="#fff" />
-      </svg>
-      <div class="crash-count-big" id="countdown-big">10</div>
+    <div class="crash-count-big" id="countdown-big">10</div>
+    <div id="plane-wrap">
+      <img id="plane" src="https://cdn-icons-png.flaticon.com/512/3125/3125843.png" alt="plane">
     </div>
-    <div id="plane">🛩️</div>
+    <div id="explosion">💥</div>
+    <div id="flash"></div>
     <div class="crash-state">
       <div id="connection-status">متصل بالخادم</div>
       <div id="round-message">جارٍ تحميل بيانات الجولة...</div>
@@ -416,61 +544,65 @@ Crash | BLACKLINE
   </div>
 
   <div class="bet-box">
-    <div class="bet-row">
-      <div class="bet-auto" id="auto-btn-1">تمكين التشغيل التلقائي</div>
+    <div class="bet-right">
       <div class="bet-amount-box">
         <input id="bet-amount" type="number" value="20" min="1">
         <b>X</b>
       </div>
+      <div class="bet-grid">
+        <button type="button" onclick="document.getElementById('bet-amount').value=10">10</button>
+        <button type="button" onclick="document.getElementById('bet-amount').value=50">50</button>
+        <button type="button" onclick="document.getElementById('bet-amount').value=100">100</button>
+        <button type="button" onclick="document.getElementById('bet-amount').value=400">400</button>
+        <button type="button" onclick="document.getElementById('bet-amount').value=1000">1000</button>
+        <button type="button" onclick="document.getElementById('bet-amount').value=5000">5000</button>
+      </div>
     </div>
-    <div class="bet-grid">
-      <button type="button" onclick="document.getElementById('bet-amount').value=10">10</button>
-      <button type="button" onclick="document.getElementById('bet-amount').value=50">50</button>
-      <button type="button" onclick="document.getElementById('bet-amount').value=100">100</button>
-      <button type="button" onclick="document.getElementById('bet-amount').value=400">400</button>
-      <button type="button" onclick="document.getElementById('bet-amount').value=1000">1000</button>
-      <button type="button" onclick="document.getElementById('bet-amount').value=5000">5000</button>
+    <div class="bet-left">
+      <div class="bet-auto" id="auto-btn-1">تمكين التشغيل التلقائي</div>
+      <button class="bet-place" id="place-bet-button">وضع الرهان</button>
     </div>
-    <button class="bet-place" id="place-bet-button">وضع الرهان</button>
   </div>
 
   <div class="bet-box">
-    <div class="bet-row">
-      <div class="bet-auto" id="auto-btn-2">تمكين التشغيل التلقائي</div>
+    <div class="bet-right">
       <div class="bet-amount-box">
         <input id="bet-amount2" type="number" value="20" min="1">
         <b>X</b>
       </div>
+      <div class="bet-grid">
+        <button type="button" onclick="document.getElementById('bet-amount2').value=10">10</button>
+        <button type="button" onclick="document.getElementById('bet-amount2').value=50">50</button>
+        <button type="button" onclick="document.getElementById('bet-amount2').value=100">100</button>
+        <button type="button" onclick="document.getElementById('bet-amount2').value=400">400</button>
+        <button type="button" onclick="document.getElementById('bet-amount2').value=1000">1000</button>
+        <button type="button" onclick="document.getElementById('bet-amount2').value=5000">5000</button>
+      </div>
     </div>
-    <div class="bet-grid">
-      <button type="button" onclick="document.getElementById('bet-amount2').value=10">10</button>
-      <button type="button" onclick="document.getElementById('bet-amount2').value=50">50</button>
-      <button type="button" onclick="document.getElementById('bet-amount2').value=100">100</button>
-      <button type="button" onclick="document.getElementById('bet-amount2').value=400">400</button>
-      <button type="button" onclick="document.getElementById('bet-amount2').value=1000">1000</button>
-      <button type="button" onclick="document.getElementById('bet-amount2').value=5000">5000</button>
+    <div class="bet-left">
+      <div class="bet-auto" id="auto-btn-2">تمكين التشغيل التلقائي</div>
+      <button class="bet-place" id="cashout-button">وضع الرهان</button>
     </div>
-    <button class="bet-place" id="cashout-button">وضع الرهان</button>
   </div>
 
   <div class="online-box">
-    <span>👥 الموجودين الآن</span>
-    <span><span id="online-count">5432</span> موجود</span>
+    <span style="letter-spacing:0.5px;font-weight:800;font-size:14px">Online</span>
+    <span><span class="online-dot"></span><span class="online-num" id="online-count">5,463</span> online</span>
   </div>
 
   <div class="stats-bar">
     <div>
       <small>عدد الرهانات</small>
-      <strong>👤 <span id="bets-count">6219</span></strong>
+      <strong><span id="bets-count">7,889</span></strong>
     </div>
     <div>
       <small>مجموع الرهانات</small>
-      <strong>🪙 <span id="total-bets">468171</span></strong>
+      <strong><span id="total-bets">487,846</span></strong>
       <span>ج.م</span>
     </div>
     <div>
       <small>مجموع الربح</small>
-      <strong>💰 <span id="total-win">203864</span></strong>
+      <strong><span id="total-win">234,838</span></strong>
       <span>ج.م</span>
     </div>
   </div>
@@ -498,7 +630,7 @@ Crash | BLACKLINE
 <div class="modal-overlay" id="history-modal">
   <div class="modal-box">
     <div class="modal-head">
-      <h3>📋 سجل الجولات</h3>
+      <h3>سجل الجولات</h3>
       <button class="modal-close" onclick="document.getElementById('history-modal').classList.remove('open')">×</button>
     </div>
     <table>
@@ -519,7 +651,7 @@ Crash | BLACKLINE
 <div class="modal-overlay" id="rules-modal">
   <div class="modal-box">
     <div class="modal-head">
-      <h3>📜 الأحكام و الشروط</h3>
+      <h3>الأحكام و الشروط</h3>
       <button class="modal-close" onclick="document.getElementById('rules-modal').classList.remove('open')">×</button>
     </div>
     <div class="rules-list">
@@ -549,6 +681,8 @@ Crash | BLACKLINE
   let retryDelay = 1000;
   let retryTimer = null;
   let historyList = [];
+  let players = [];
+  let liveStats = {bets: 7889, totalBets: 487846, totalWin: 234838, online: 5463};
 
   function setText(id, v) {
     const el = byId(id);
@@ -579,6 +713,10 @@ Crash | BLACKLINE
     return Math.floor(Math.random() * (max - min + 1)) + min;
   }
 
+  function fmt(n, d) {
+    return Number(n).toLocaleString('en-US', {minimumFractionDigits: d || 0, maximumFractionDigits: d || 0});
+  }
+
   function renderHistory() {
     const box = byId('history-rows');
     if (!historyList.length) {
@@ -586,32 +724,122 @@ Crash | BLACKLINE
       return;
     }
     box.innerHTML = historyList.map(h => {
-      const color = h.crash >= 2 ? '#00ff88' : '#ff4d00';
-      return '<tr><td>#' + h.round + '</td><td style="color:' + color + ';font-weight:900">x' + h.crash.toFixed(2) + '</td><td>انتهت</td></tr>';
+      const color = h.crash >= 2 ? '#00e676' : '#ff5252';
+      return '<tr><td>#' + h.round + '</td><td style="color:' + color + ';font-weight:800">x' + h.crash.toFixed(2) + '</td><td>انتهت</td></tr>';
     }).join('');
   }
 
   function makeFakePlayers() {
-    const box = byId('players-rows');
-    box.innerHTML = '';
+    players = [];
     for (let i = 0; i < 10; i++) {
       const first2 = String(rand(10, 99));
-      const masked = first2 + '********';
-      const chance = 'x' + rand(0, 9);
-      const bet = (Math.random() * 3000 + 100).toFixed(2);
-      const win = Math.random() > 0.5 ? (Math.random() * 5000).toFixed(0) : '0';
-      const tr = document.createElement('tr');
-      tr.innerHTML =
-        '<td><span style="color:#00ff88">●</span> ' + masked + '<br><span style="font-size:11px;color:#9aa0c5">موجود الآن</span></td>' +
-        '<td>' + chance + '</td>' +
-        '<td>' + Number(bet).toLocaleString() + ' ج.م</td>' +
-        '<td>' + Number(win).toLocaleString() + ' ج.م</td>';
-      box.appendChild(tr);
+      const bet = Math.random() < 0.5 ? rand(80, 800) + Math.random() : rand(800, 3200) + Math.random();
+      const target = (Math.random() * 6 + 1.2).toFixed(1);
+      players.push({
+        name: first2 + '********',
+        bet: Math.round(bet * 100) / 100,
+        target: parseFloat(target),
+        status: 'waiting',
+        win: 0
+      });
     }
-    setText('bets-count', rand(5200, 8900).toLocaleString());
-    setText('total-bets', rand(380000, 520000).toLocaleString());
-    setText('total-win', rand(150000, 280000).toLocaleString());
-    setText('online-count', rand(5100, 8900).toLocaleString());
+    renderPlayers(1);
+  }
+
+  function renderPlayers(currentMulti) {
+    const box = byId('players-rows');
+    box.innerHTML = players.map(p => {
+      let winText = '-';
+      let winClass = 'wait-cell';
+      let rowClass = '';
+      if (p.status === 'cashed') {
+        winText = fmt(p.win, 2) + ' ج.م';
+        winClass = 'win-cell';
+        rowClass = 'cashed';
+      } else if (p.status === 'lost') {
+        winText = '0 ج.م';
+        winClass = 'lose-cell';
+        rowClass = 'lost';
+      } else if (currentPhase === 'live') {
+        winText = fmt(p.bet * currentMulti, 2) + ' ج.م';
+        winClass = 'wait-cell';
+      }
+      return '<tr class="player-row ' + rowClass + '">' +
+        '<td style="text-align:right"><span class="player-dot"></span><span class="player-name">' + p.name + '</span><span class="player-online">موجود الآن</span></td>' +
+        '<td>x' + p.target.toFixed(0) + '</td>' +
+        '<td>' + fmt(p.bet, 2) + ' ج.م</td>' +
+        '<td class="' + winClass + '">' + winText + '</td>' +
+        '</tr>';
+    }).join('');
+  }
+
+  function updateLivePlayers(multi) {
+    let changed = false;
+    players.forEach(p => {
+      if (p.status === 'waiting' && multi >= p.target) {
+        p.status = 'cashed';
+        p.win = Math.round(p.bet * p.target * 100) / 100;
+        changed = true;
+      }
+    });
+    if (changed) renderPlayers(multi);
+    else if (currentPhase === 'live') renderPlayers(multi);
+  }
+
+  function finishPlayers() {
+    players.forEach(p => {
+      if (p.status === 'waiting') {
+        p.status = 'lost';
+        p.win = 0;
+      }
+    });
+    renderPlayers(crashAt);
+  }
+
+  function pulseEl(id) {
+    const el = byId(id);
+    if (!el) return;
+    el.classList.remove('pulse');
+    void el.offsetWidth;
+    el.classList.add('pulse');
+  }
+
+  function tickStats() {
+    liveStats.online = Math.max(5100, Math.min(6400, liveStats.online + rand(-32, 38)));
+    liveStats.bets += rand(2, 9);
+    liveStats.totalBets += rand(250, 1400);
+    liveStats.totalWin += rand(80, 900);
+    setText('online-count', fmt(liveStats.online));
+    setText('bets-count', fmt(liveStats.bets));
+    setText('total-bets', fmt(liveStats.totalBets));
+    setText('total-win', fmt(liveStats.totalWin));
+    pulseEl('online-count');
+    pulseEl('bets-count');
+    pulseEl('total-bets');
+    pulseEl('total-win');
+    if (Math.random() < 0.4 && players.length > 0) {
+      const idx = rand(0, players.length - 1);
+      const first2 = String(rand(10, 99));
+      const bet = rand(80, 3200) + Math.random();
+      players[idx] = {
+        name: first2 + '********',
+        bet: Math.round(bet * 100) / 100,
+        target: parseFloat((Math.random() * 6 + 1.2).toFixed(1)),
+        status: 'waiting',
+        win: 0
+      };
+      renderPlayers(currentPhase === 'live' ? parseFloat(byId('multiplier').textContent) || 1 : 1);
+      const rows = document.querySelectorAll('#players-rows tr');
+      if (rows[idx]) rows[idx].classList.add('new-player');
+    }
+  }
+
+  function updateTrail(p) {
+    const trail = byId('flight-trail');
+    if (!trail) return;
+    const len = 700;
+    trail.style.strokeDasharray = String(len);
+    trail.style.strokeDashoffset = String(len * (1 - p));
   }
 
   async function refreshState() {
@@ -672,54 +900,75 @@ Crash | BLACKLINE
   function renderRound() {
     if (currentRound === null) return;
     const age = getAge();
-    const plane = byId('plane');
+    const wrap = byId('plane-wrap');
     if (currentPhase === 'countdown') {
       const rem = Math.max(0, 10 - age);
-      const num = Math.ceil(rem);
-      setText('countdown-big', num);
-      const arc = document.getElementById('countdown-arc');
-      const dial = document.getElementById('countdown-dial');
-      if (arc) {
-        const pct = rem / 10;
-        arc.style.strokeDashoffset = String(326 * (1 - pct));
-      }
-      if (dial) dial.style.display = 'block';
+      setText('countdown-big', Math.ceil(rem));
+      byId('countdown-big').style.display = 'block';
       setText('phase-label', 'استعداد');
       setText('multiplier', '1.00x');
       setText('round-message', 'الجولة على وشك البدء');
-      plane.style.left = '5%';
-      plane.style.bottom = '8%';
-      plane.style.transform = 'rotate(15deg)';
+      const boomHide = byId('explosion');
+      if (boomHide) boomHide.classList.remove('show');
+      const flashHide = byId('flash');
+      if (flashHide) flashHide.classList.remove('show');
+      if (wrap) wrap.style.opacity = '1';
+      wrap.style.left = '5%';
+      wrap.style.bottom = '10%';
+      wrap.style.transform = 'rotate(0deg)';
+      updateTrail(0);
+      renderPlayers(1);
       return;
     }
     if (currentPhase === 'live') {
-      const dialLive = document.getElementById('countdown-dial');
-      if (dialLive) dialLive.style.display = 'none';
       const elapsed = Math.max(0, age - 10);
       const calc = Math.min(crashAt, Math.exp(elapsed * 0.16));
-      setText('countdown-big', '');
+      byId('countdown-big').style.display = 'none';
       setText('multiplier', calc.toFixed(2) + 'x');
       setText('phase-label', 'الجولة جارية');
       setText('round-message', 'الجولة جارية الآن');
+      const boomHide2 = byId('explosion');
+      if (boomHide2) boomHide2.classList.remove('show');
+      const flashHide2 = byId('flash');
+      if (flashHide2) flashHide2.classList.remove('show');
+      if (wrap) wrap.style.opacity = '1';
       const p = Math.min(1, Math.log(Math.max(1, calc)) / Math.log(10));
-      const left = 5 + p * 70;
-      const bottom = 8 + (p * p * 68) + (p * 12);
-      const angle = 15 - (p * 25);
-      plane.style.left = left + '%';
-      plane.style.bottom = bottom + '%';
-      plane.style.transform = 'rotate(' + angle + 'deg)';
+      const left = 5 + p * 68;
+      const bottom = 10 + (p * p * 58) + (p * 10);
+      const angle = 8 - (p * 18);
+      wrap.style.left = left + '%';
+      wrap.style.bottom = bottom + '%';
+      wrap.style.transform = 'rotate(' + angle + 'deg)';
+      updateTrail(p);
+      updateLivePlayers(calc);
       return;
     }
-    const dialEnd = document.getElementById('countdown-dial');
-    if (dialEnd) dialEnd.style.display = 'none';
-    setText('countdown-big', '');
+    byId('countdown-big').style.display = 'none';
     setText('phase-label', 'انتهت الجولة');
     setText('multiplier', crashAt.toFixed(2) + 'x');
     setText('last-result', crashAt.toFixed(2) + 'x');
-    setText('round-message', 'انتهت الجولة عند ' + crashAt.toFixed(2) + 'x');
-    plane.style.left = '75%';
-    plane.style.bottom = '76%';
-    plane.style.transform = 'rotate(-10deg)';
+    setText('round-message', 'فرقعت عند ' + crashAt.toFixed(2) + 'x');
+    finishPlayers();
+    const boom = byId('explosion');
+    const flash = byId('flash');
+    if (wrap) {
+      wrap.style.left = '73%';
+      wrap.style.bottom = '68%';
+      wrap.style.opacity = '0';
+    }
+    if (boom) {
+      boom.classList.remove('show');
+      void boom.offsetWidth;
+      boom.style.left = '73%';
+      boom.style.bottom = '68%';
+      boom.classList.add('show');
+    }
+    if (flash) {
+      flash.classList.remove('show');
+      void flash.offsetWidth;
+      flash.classList.add('show');
+    }
+    updateTrail(1);
   }
 
   byId('open-history').addEventListener('click', () => {
@@ -783,6 +1032,10 @@ Crash | BLACKLINE
   setInterval(() => {
     if (currentPhase === 'countdown' || currentPhase === 'live') renderRound();
   }, 100);
+
+  setInterval(() => {
+    tickStats();
+  }, 900);
 })();
 </script>
 {% endblock %}
