@@ -3,6 +3,8 @@
 {% block head %}
 <style>
 *{box-sizing:border-box}
+header, nav, .navbar, .header, .top-header, .site-header, .main-header{display:none !important}
+body{padding-top:0 !important;margin-top:0 !important}
 .home{max-width:420px;margin:0 auto;background:#f5f6fa;min-height:100vh;padding-bottom:80px;direction:rtl;font-family:inherit}
 .topbar{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#fff;position:sticky;top:0;z-index:10}
 .topbar .icon-btn{width:38px;height:38px;border-radius:50%;background:#f0f3fa;display:flex;align-items:center;justify-content:center;font-size:18px;border:0;cursor:pointer;color:#5b8def}
@@ -17,7 +19,6 @@
 .tabs::-webkit-scrollbar{display:none}
 .tabs button{white-space:nowrap;border:0;background:#fff;padding:9px 18px;border-radius:999px;font-size:14px;font-weight:700;color:#333;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.06);position:relative}
 .tabs button.active{background:#3aa0e8;color:#fff}
-.tabs button .dot{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);width:6px;height:6px;border-radius:50%;background:#00e676}
 .games{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:4px 12px}
 .game-card{background:#fff;border-radius:16px;overflow:hidden;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.06)}
 .game-img{height:150px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
@@ -46,6 +47,9 @@
 </style>
 {% endblock %}
 {% block body %}
+{% if not session.get('user_id') and not session.get('user') and not session.get('username') %}
+<script>location.href='/login';</script>
+{% endif %}
 <div class="home">
 <div class="topbar">
 <button class="icon-btn" onclick="location.href='/menu'">☰</button>
@@ -53,7 +57,6 @@
 <div class="balance-pill"><button class="plus" onclick="location.href='/deposit'">+</button><div class="balance-info"><small>الرصيد</small><b id="home-balance">0 ج.م</b></div></div>
 <div class="logo">BLACK<span>LINE</span></div>
 </div>
-
 <div class="tabs">
 <button class="active">الكل</button>
 <button onclick="showToast('سيتم التشغيل قريبا')">مباشر</button>
@@ -62,52 +65,44 @@
 <button onclick="showToast('سيتم التشغيل قريبا')">المفضلة</button>
 <button onclick="showToast('سيتم التشغيل قريبا')">🔍</button>
 </div>
-
 <div class="games">
 <div class="game-card" onclick="location.href='/crash'">
 <div class="game-img crash-bg"><div class="cover-title"><div class="plane-emoji">✈️</div><b>CRASH</b><span>الطيارة هتفرقع امتى؟</span></div></div>
 <div class="game-foot"><span class="star">☆</span><span>Crash</span></div>
 </div>
-
 <div class="game-card locked" onclick="showToast('سيتم التشغيل قريبا')">
 <div class="game-img apple-bg"><div class="cover-title"><div style="font-size:44px">🍎</div><b style="font-size:18px">APPLE OF<br>FORTUNE</b><span>اربح ما يصل إلى x349</span></div></div>
 <div class="game-foot"><span class="star">☆</span><span>Apple Of Fortune</span></div>
 </div>
-
 <div class="game-card locked" onclick="showToast('سيتم التشغيل قريبا')">
 <div class="game-img fire-bg"><div class="cover-title"><div style="font-size:40px">🔥</div><b>BRAVE<br>FIRE</b></div></div>
 <div class="game-foot"><span class="star">☆</span><span>Brave Fire</span></div>
 </div>
-
 <div class="game-card locked" onclick="showToast('سيتم التشغيل قريبا')">
 <div class="game-img aviator-bg"><div class="cover-title"><div style="font-size:44px">🛩️</div><b>AVIATOR</b></div></div>
 <div class="game-foot"><span class="star">☆</span><span>Aviator</span></div>
 </div>
-
 <div class="game-card locked" onclick="showToast('سيتم التشغيل قريبا')">
 <div class="game-img zombie-bg"><div class="cover-title"><div style="font-size:40px">🐔🧟</div><b style="font-size:19px">CHICKEN<br>VS ZOMBIES</b></div></div>
 <div class="game-foot"><span class="star">☆</span><span>Chicken Vs Zombies</span></div>
 </div>
-
 <div class="game-card locked" onclick="showToast('سيتم التشغيل قريبا')">
 <div class="game-img chicken-bg"><div class="cover-title"><div style="font-size:40px">🐔</div><b style="font-size:17px">CHICKEN ROAD<br>CLASSIC</b></div></div>
 <div class="game-foot"><span class="star">☆</span><span>Chicken Road</span></div>
 </div>
 </div>
 </div>
-
 <div class="bottom-nav">
 <a href="/" class="active"><i>🎮</i>الرئيسية</a>
 <a href="/deposit"><i>⬇️</i>إيداع</a>
 <a href="/withdraw"><i>⬆️</i>سحب</a>
 <a href="/settings"><i>⚙️</i>الإعدادات</a>
 </div>
-
 <div id="toast">سيتم التشغيل قريبا</div>
 <script>
 let toastTimer=null;
 function showToast(msg){let t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2500)}
-async function loadBalance(){try{let urls=['/api/wallet','/api/balance','/api/user','/api/me'];for(let u of urls){try{let r=await fetch(u,{credentials:'same-origin'});if(!r.ok)continue;let d=await r.json();let b=d.balance??d.wallet??d.user?.balance??d.data?.balance;if(b!==undefined&&b!==null){document.getElementById('home-balance').textContent=Number(b).toLocaleString('en-US')+' ج.م';return}}catch(e){}} }catch(e){}let el=document.querySelector('#user-balance, .balance-amount');if(el)document.getElementById('home-balance').textContent=el.textContent}
+async function loadBalance(){try{let urls=['/api/wallet','/api/balance','/api/user','/api/me'];for(let u of urls){try{let r=await fetch(u,{credentials:'same-origin'});if(!r.ok)continue;let d=await r.json();let b=d.balance??d.wallet??d.user?.balance??d.data?.balance;if(b!==undefined&&b!==null){document.getElementById('home-balance').textContent=Number(b).toLocaleString('en-US')+' ج.م';return}}catch(e){}} }catch(e){}}
 loadBalance();
 document.querySelectorAll('.tabs button').forEach(b=>{b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active');if(b.textContent.includes('الكل'))return;if(!b.textContent.includes('🔍'))showToast('سيتم التشغيل قريبا')}});
 </script>
