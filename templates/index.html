@@ -7,44 +7,50 @@
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Tahoma}
 body{background:#f3f4f8;padding-bottom:90px;color:#111}
-.top{background:#0b0b1a;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:23px;font-weight:900}.logo span{color:#a78bfa}
-.bal{background:#1e1e3a;border:1px solid #7c5cff;border-radius:20px;padding:7px 14px;font-weight:900}
+.top{background:#0b0b1a;color:#fff;text-align:center;padding:15px;font-size:23px;font-weight:900}
+.top span{color:#a78bfa}
 .w{max-width:480px;margin:auto;padding:16px}
-.banner{background:linear-gradient(135deg,#0b0b1a,#7c5cff);color:#fff;border-radius:18px;padding:22px;text-align:center}
-.banner h1{font-size:27px;margin-bottom:8px}
-.banner p{opacity:.9;line-height:1.7}
-.btns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.balance{background:linear-gradient(135deg,#0b0b1a,#7c5cff);color:#fff;border-radius:18px;padding:20px;text-align:center}
+.balance h1{font-size:34px;margin:8px 0}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
 .btns a{text-decoration:none;text-align:center;padding:14px;border-radius:12px;font-weight:900;font-size:17px;background:#fff;color:#7c5cff}
-.btns a:last-child{background:#a78bfa;color:#0b0b1a}
 h2{margin:22px 0 12px;font-size:21px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.game{border-radius:16px;padding:26px 8px 16px;text-align:center;text-decoration:none;color:#fff;box-shadow:0 2px 10px #0002}
+.game{background:#fff;border-radius:16px;padding:26px 8px 16px;text-align:center;box-shadow:0 2px 10px #0001;text-decoration:none;color:#111}
 .game span{font-size:46px;display:block}
-.game b{display:block;margin-top:10px;font-size:17px}
-.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #ddd;display:flex;padding:8px 0;z-index:5}
+.game b{display:block;margin-top:10px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #ddd;display:flex;padding:8px 0}
 .nav a{flex:1;text-align:center;text-decoration:none;color:#555}
 .nav span{font-size:25px;display:block}
 .on{color:#7c5cff!important}
 </style>
 </head>
 <body>
-<div class="top">
-<div class="logo">BLACK<span>LINE</span></div>
-<div class="bal">💰 0 ج.م</div>
-</div>
+<div class="top">BLACK<span>LINE</span></div>
 <div class="w">
-<div class="banner">
-<h1>BLACKLINE 🎮</h1>
-<p>العب واكسب، إيداع وسحب سريع على محفظتك</p>
+<div class="balance">
+<small>الرصيد المتاح</small>
+<h1>0 ج.م</h1>
 <div class="btns">
 <a href="/payment/deposit">⬇ إيداع</a>
-<a href="/payment/deposit?view=withdraw">⬆ سحب</a>
+<a href="/payment/withdraw">⬆ سحب</a>
 </div>
 </div>
-
 <h2>🎮 الألعاب</h2>
 <div class="grid">
-<a class="game" style="background:linear-gradient(135deg,#7c5cff,#0b0b1a)" href="/"><span>🎰</span><b>Slots</b></a>
-<a class="game" style="background:linear-gradient(135deg,#2f7df6,#0b0b1a)" href="/"><span>🎲</span><b>Dice</b></a>
-<a class="game" style="background:linear-gradient(135deg,#e60000,#0b0b1a)" href="/"><span
+<a class="game" href="/"><span>🎰</span><b>Slots</b></a>
+<a class="game" href="/"><span>🎲</span><b>Dice</b></a>
+<a class="game" href="/"><span>🃏</span><b>Cards</b></a>
+<a class="game" href="/"><span>🎡</span><b>Wheel</b></a>
+<a class="game" href="/"><span>💣</span><b>Mines</b></a>
+<a class="game" href="/"><span>🚀</span><b>Crash</b></a>
+</div>
+</div>
+<div class="nav">
+<a class="on" href="/"><span>🎮</span><b>الرئيسية</b></a>
+<a href="/payment/deposit"><span>⬇</span><b>الإيداع</b></a>
+<a href="/payment/withdraw"><span>⬆</span><b>السحب</b></a>
+<a href="/"><span>⚙️</span><b>الإعدادات</b></a>
+</div>
+</body>
+</html>
