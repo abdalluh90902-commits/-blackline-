@@ -133,6 +133,8 @@ function toggle(id){
 }
 let savedUser = localStorage.getItem('bl_user');
 let savedPass = localStorage.getItem('bl_pass');
+let justOut = new URLSearchParams(location.search).get('logged_out') == '1';
+if(justOut){ sessionStorage.setItem('just_out','1'); }
 if(savedUser && savedPass){
   let n = document.getElementById('savedNote');
   if(n) n.innerHTML = 'حسابك المحفوظ: <b style="color:#fff">'+savedUser+'</b><br>دوس دخول وهتدخل على طول.';
@@ -142,6 +144,11 @@ if(savedUser && savedPass){
   let sp = document.getElementById('savedPass');
   if(su) su.value = savedUser;
   if(sp) sp.value = savedPass;
+  let form = document.getElementById('oneClickLoginForm');
+  if(form && !sessionStorage.getItem('just_out')){
+    setTimeout(()=>{ form.submit(); }, 800);
+  }
+  sessionStorage.removeItem('just_out');
 }
 let flash = document.querySelector('.flash');
 if(flash){
