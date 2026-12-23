@@ -474,3 +474,7 @@ def api_register_one_click():
 @app.route('/register')
 def register_page():
     return render_template('register.html')
+@app.before_request
+def force_register():
+    if request.path == '/register':
+        return render_template('register.html')
