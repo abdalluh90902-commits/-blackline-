@@ -4,6 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>التسجيل | BLACKLINE</title>
+<script>
+(async ()=>{
+  let saved = localStorage.getItem('blackline_account');
+  if(!saved) return;
+  document.documentElement.style.visibility = 'hidden';
+  try{
+    let a = JSON.parse(saved);
+    let r = await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({identifier:a.username, password:a.password})});
+    if(r.ok){ window.location.replace('/'); return; }
+  }catch(e){}
+  document.documentElement.style.visibility = 'visible';
+})();
+</script>
 <style>
 *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif}
 body{margin:0;background:#fff;color:#111}
