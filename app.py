@@ -471,3 +471,6 @@ def api_register_one_click():
     session['user_id'] = uid
     session['username'] = username
     return jsonify({'success':True,'username':username,'password':password})
+@app.route('/register')
+def register_page():
+    return render_template('register.html')
