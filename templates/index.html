@@ -45,7 +45,7 @@
 </div>
 <div id="toast">سجل دخول الأول عشان تلعب</div>
 <script>
-{% if session.get('user_id') or session.get('user') or session.get('username') %}
+{% if me %}
 let IS_LOGIN = true;
 {% else %}
 let IS_LOGIN = false;
@@ -55,7 +55,7 @@ function showToast(m){let t=document.getElementById('toast');t.textContent=m;t.c
 function goCrash(){if(!IS_LOGIN){location.href='/login';return}location.href='/crash'}
 function goDeposit(){if(!IS_LOGIN){location.href='/login';return}location.href='/deposit'}
 function goLoginToast(){if(!IS_LOGIN){location.href='/login';return}showToast('سيتم التشغيل قريبا')}
-async function loadBalance(){if(!IS_LOGIN)return;try{for(let u of ['/api/wallet','/api/balance','/api/user','/api/me']){try{let r=await fetch(u,{credentials:'same-origin'});if(!r.ok)continue;let d=await r.json();let b=d.balance??d.wallet??d.user?.balance??d.data?.balance;if(b!==undefined&&b!==null){document.getElementById('home-balance').textContent=Number(b).toLocaleString('en-US')+' ج.م';return}}catch(e){}}let el=document.querySelector('#user-balance,.balance-amount');if(el)document.getElementById('home-balance').textContent=el.textContent}catch(e){}}
+async function loadBalance(){if(!IS_LOGIN)return;try{let r=await fetch('/api/wallet',{credentials:'same-origin'});if(!r.ok)return;let d=await r.json();if(d.balance!==undefined)document.getElementById('home-balance').textContent=Number(d.balance).toLocaleString('en-US')+' ج.م'}catch(e){}}
 loadBalance();
 </script>
 {% endblock %}
