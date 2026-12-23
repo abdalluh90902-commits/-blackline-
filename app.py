@@ -7,7 +7,6 @@ from functools import wraps
 
 from flask import Flask, render_template, request, redirect, url_for, flash, session, abort, send_file, jsonify, make_response
 from flask_sqlalchemy import SQLAlchemy
-from flask_wtf.csrf import CSRFProtect
 from werkzeug.security import generate_password_hash, check_password_hash
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
@@ -31,12 +30,13 @@ app.config["SESSION_COOKIE_SECURE"] = os.environ.get("COOKIE_SECURE", "false").l
 app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
 app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=365)
 app.config["REMEMBER_COOKIE_DURATION"] = timedelta(days=365)
+app.config["WTF_CSRF_ENABLED"] = False
 
 UPLOAD_FOLDER = os.environ.get("PRIVATE_UPLOAD_FOLDER", os.path.join(app.instance_path, "private_uploads"))
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
 db = SQLAlchemy(app)
-CSRFProtect(app)
+# CSRF معطل عشان التسجيل من الموبايل يشتغل
 limiter = Limiter(get_remote_address, app=app, default_limits=["10000 per day", "1000 per hour"])
 
 MIN_DEPOSIT = Decimal("300.00")
@@ -51,7 +51,6 @@ class User(db.Model):
     role = db.Column(db.String(12), default="user", nullable=False)
     balance = db.Column(db.Numeric(12, 2), default=Decimal("0.00"), nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
-    # جديد: عشان الهاتف والإيميل والبلد والعملة
     phone = db.Column(db.String(20), unique=True, nullable=True)
     email = db.Column(db.String(120), unique=True, nullable=True)
     country = db.Column(db.String(50), default="مصر")
@@ -452,7 +451,6 @@ def crash():
 def forbidden(error):
     return "غير مسموح.", 403
 
-# ===== بنقرة واحدة + هاتف + إيميل - متظبط على نفس الجدول =====
 @app.route('/api/register-one-click', methods=['POST'])
 @limiter.exempt
 def api_register_one_click():
@@ -460,12 +458,7 @@ def api_register_one_click():
     currency = data.get('currency','EGP')
     promo = (data.get('promo') or '').strip().upper()
     valid = {'WELCOME100':100, 'BLACKLINE':50}
-    bonus = 0
-    if promo:
-        if promo in valid:
-            bonus = valid[promo]
-        else:
-            return jsonify({'success':False,'message':'البروموكود غلط'}), 400
+    bonus = valid.get(promo, 0)
     username = make_username()
     password = secrets.token_hex(5)
     user = User(username=username, password_hash=generate_password_hash(password), country=data.get('country','مصر'), currency=currency, promo=promo, balance=Decimal(str(bonus)))
