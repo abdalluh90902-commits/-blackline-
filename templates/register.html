@@ -1,96 +1,155 @@
-{% extends "base.html" %}
-{% block title %}التسجيل | BLACKLINE{% endblock %}
-{% block head %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>التسجيل | BLACKLINE</title>
 <style>
-*{box-sizing:border-box}
-.reg-page{max-width:420px;margin:0 auto;background:#fff;min-height:100vh;padding:16px 16px;direction:rtl}
-.back{color:#2f7df6;font-weight:700;font-size:14px}
-.page-title{text-align:center;font-size:19px;font-weight:800;color:#111;margin:8px 0 10px}
-.one-label{display:block;text-align:right;font-size:14px;font-weight:800;color:#111;margin:10px 0 5px}
-.one-input,.one-select{width:100%;background:#fff;border:1.5px solid #dfe3e8;border-radius:12px;padding:12px 14px;font-size:16px;font-weight:700;color:#111;outline:none;text-align:right}
+*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif}
+body{margin:0;background:#fff;color:#111}
+.home-reg{max-width:420px;margin:0 auto;background:#fff;min-height:100vh;padding:0 0 20px}
+.top{padding:12px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee}
+.top b{font-size:22px}.top b span{color:#a78bfa}
+.top a{color:#2f7df6;text-decoration:none;font-weight:700;font-size:14px}
+.sports{width:100%;height:130px;background:linear-gradient(180deg,#dbeafe,#eef6ff);display:flex;align-items:center;justify-content:center;font-size:62px}
+.opt-list{padding:14px 16px 0}
+.opt-btn{width:100%;background:#f8f9fb;border:1px solid #e8eaef;border-radius:14px;padding:14px;font-size:16px;font-weight:800;color:#111;cursor:pointer;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between}
+.opt-btn .ic{width:36px;height:36px;border-radius:50%;background:#eaf2ff;display:flex;align-items:center;justify-content:center;font-size:18px}
+.have-acc{text-align:center;margin-top:14px;font-size:14px}
+.have-acc a{color:#2f7df6;font-weight:800;text-decoration:none}
+.resp{text-align:center;color:#888;font-size:12px;margin-top:8px}
+.form-page{display:none;padding:12px 16px 0}
+.form-page.open{display:block}
+.back-link{color:#2f7df6;font-size:14px;font-weight:700;cursor:pointer}
+.page-title{text-align:center;font-size:19px;font-weight:800;margin:6px 0 10px}
+.one-label{display:block;text-align:right;font-size:14px;font-weight:800;margin:10px 0 5px}
+.one-hint{text-align:right;color:#666;font-size:12px;line-height:1.5;margin:4px 0 0}
+.one-input,.one-select{width:100%;background:#fff;border:1.5px solid #dfe3e8;border-radius:12px;padding:12px 14px;font-size:16px;font-weight:700;outline:none;text-align:right}
 .one-input::placeholder{color:#999;font-weight:600}
 .one-input.promo{background:#dbeafe;border-color:#dbeafe}
-.one-input.promo::placeholder{color:#555}
-.one-hint{text-align:center;color:#555;font-size:13px;margin:8px 0 0}
 .terms-row{display:flex;gap:10px;align-items:flex-start;justify-content:flex-end;text-align:right;margin:12px 0}
-.terms-row input{width:22px;height:22px;accent-color:#2f7df6;margin-top:2px}
-.terms-row p{margin:0;font-size:13px;line-height:1.6;color:#111}
+.terms-row input{width:22px;height:22px;accent-color:#2f7df6;margin-top:2px;cursor:pointer;flex-shrink:0}
+.terms-row p{margin:0;font-size:13px;line-height:1.6}
 .terms-row a{color:#2f7df6;font-weight:700}
 .btn-reg{width:100%;background:#0a8a2a;color:#fff;border:0;border-radius:12px;padding:13px;font-size:18px;font-weight:800;cursor:pointer;margin-top:10px}
-.btn-reg:disabled{background:#ccc;color:#888}
-#one-error{background:#ffecec;color:#c00;padding:10px;border-radius:10px;font-size:13px;text-align:center;display:none;margin-top:10px}
+.btn-reg:disabled{background:#ccc;color:#888;cursor:not-allowed}
+#one-error,#phone-error,#email-error{background:#ffecec;color:#c00;padding:10px;border-radius:10px;font-size:13px;text-align:center;display:none;margin-top:10px}
+.google-btn{width:100%;background:#fff;border:1px solid #e0e3e8;border-radius:12px;padding:13px;font-size:16px;font-weight:700;cursor:pointer}
 #success-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:10000;align-items:flex-end;justify-content:center}
 #success-modal.open{display:flex}
 .success-sheet{background:#fff;width:100%;max-width:420px;border-radius:28px 28px 0 0;padding:8px 20px 22px;text-align:center}
-.success-sheet h3,.success-sheet p{color:#111}
 .check-circle{width:72px;height:72px;border-radius:50%;background:#eaf5ff;display:flex;align-items:center;justify-content:center;margin:6px auto 10px}
 .check-circle span{width:52px;height:52px;border-radius:50%;background:#2f7df6;color:#fff;font-size:30px;display:flex;align-items:center;justify-content:center}
-.cred-label{text-align:right;font-size:14px;font-weight:700;color:#111;margin:10px 0 5px}
+.cred-label{text-align:right;font-size:14px;font-weight:700;margin:10px 0 5px}
 .cred-row{display:flex;background:#fff;border:1px solid #e0e3e8;border-radius:12px;overflow:hidden}
-.cred-row input{flex:1;border:0;outline:none;padding:12px;font-size:18px;font-weight:800;text-align:left;direction:ltr;color:#111}
-.cred-row button{background:#2f7df6;color:#fff;border:0;width:52px;font-size:20px}
+.cred-row input{flex:1;border:0;outline:none;padding:12px;font-size:18px;font-weight:800;text-align:left;direction:ltr}
+.cred-row button{background:#2f7df6;color:#fff;border:0;width:52px;font-size:20px;cursor:pointer}
 .mini-btns{display:flex;gap:10px;margin-top:14px}
-.mini-btns button{flex:1;background:#fff;border:1px solid #e0e3e8;border-radius:99px;padding:11px;font-size:15px;font-weight:700;color:#111}
-.btn-next{width:100%;background:#2f7df6;color:#fff;border:0;border-radius:12px;padding:13px;font-size:18px;font-weight:800;margin-top:12px}
+.mini-btns button{flex:1;background:#fff;border:1px solid #e0e3e8;border-radius:99px;padding:11px;font-size:15px;font-weight:700;cursor:pointer}
+.btn-next{width:100%;background:#2f7df6;color:#fff;border:0;border-radius:12px;padding:13px;font-size:18px;font-weight:800;cursor:pointer;margin-top:12px}
 #copy-toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 18px;border-radius:99px;font-size:13px;display:none;z-index:10001}
 </style>
-{% endblock %}
-{% block body %}
-<div class="reg-page">
-  <a class="back" href="/">→ بنقرة واحدة</a>
-  <div class="page-title">بنقرة واحدة</div>
-  <label class="one-label">البلد</label>
-  <select class="one-select" id="country"><option value="مصر" selected>🇪🇬 مصر</option><option value="السعودية">🇸🇦 السعودية</option><option value="الإمارات">🇦🇪 الإمارات</option><option value="الكويت">🇰🇼 الكويت</option><option value="قطر">🇶🇦 قطر</option><option value="الأردن">🇯🇴 الأردن</option><option value="المغرب">🇲🇦 المغرب</option><option value="الجزائر">🇩🇿 الجزائر</option><option value="تونس">🇹🇳 تونس</option><option value="أمريكا">🇺🇸 أمريكا</option></select>
-  <label class="one-label">العملة</label>
-  <select class="one-select" id="currency"><option value="EGP" selected>ج مصري</option><option value="SAR">ر سعودي</option><option value="AED">د إماراتي</option><option value="KWD">د كويتي</option><option value="QAR">ر قطري</option><option value="JOD">د أردني</option><option value="MAD">د مغربي</option><option value="DZD">د جزائري</option><option value="TND">د تونسي</option><option value="USD">دولار أمريكي</option></select>
-  <label class="one-label">بروموكود</label>
-  <input class="one-input promo" id="promo" placeholder="أدخل البروموكود (الاختياري)">
-  <p class="one-hint">يمكنك ترك هذه الخانة فارغة وإكمال التسجيل.</p>
-  <div class="terms-row"><p><a href="/terms">الشروط والأحكام</a> <a href="/privacy">سياسة الخصوصية</a><br>أؤكد أنني أبلغ 18 عامًا أو أكثر، وقرأت ووافقت على الشروط والأحكام وسياسة الخصوصية.</p><input type="checkbox" id="agree"></div>
-  <div id="one-error"></div>
-  <button class="btn-reg" id="reg-btn" disabled>التسجيل</button>
-  <p style="text-align:center;color:#888;font-size:12px;margin-top:8px">علم على الموافقة عشان زرار التسجيل يفتح</p>
+</head>
+<body>
+<div class="home-reg">
+<div class="top"><b>BLACK<span>LINE</span></b><a href="/">الرئيسية</a></div>
+<div class="sports"><span>🏀 ⚾ 🏐</span></div>
+<div id="main-list" class="opt-list">
+  <button class="opt-btn" onclick="openForm('one')"><span>بنقرة واحدة</span><span class="ic">⚡</span></button>
+  <button class="opt-btn" onclick="openForm('phone')"><span>عن طريق الهاتف</span><span class="ic">📱</span></button>
+  <button class="opt-btn" onclick="openForm('email')"><span>عبر البريد الإلكتروني</span><span class="ic">✉️</span></button>
+  <button class="opt-btn" onclick="openForm('social')"><span>من خلال وسائل التواصل</span><span class="ic">G</span></button>
+  <div class="have-acc">لديك حساب؟ <a href="/login">تسجيل الدخول</a></div>
+  <div class="resp">18+ العب بمسؤولية</div>
 </div>
-<div id="success-modal">
-  <div class="success-sheet">
-    <div class="check-circle"><span>✓</span></div>
-    <h3>تم التسجيل بنجاح</h3>
-    <p style="line-height:1.7">احتفظ ببياناتك في مكان آمن. لن تظهر مرة أخرى بعد إغلاق هذه النافذة.</p>
-    <div class="cred-label">معرف اللاعب</div>
-    <div class="cred-row"><input id="show-id" readonly><button data-copy="show-id">⧉</button></div>
-    <div class="cred-label">كلمة المرور</div>
-    <div class="cred-row"><input id="show-pass" readonly><button data-copy="show-pass">⧉</button></div>
-    <div class="mini-btns"><button id="save-img">حفظ كصورة ⬇</button><button id="copy-all">نسخ البيانات ⧉</button></div>
-    <button class="btn-next" id="go-next">التالي</button>
-  </div>
+<div id="form-one" class="form-page">
+  <span class="back-link" onclick="backToList()">→ رجوع</span><div class="page-title">بنقرة واحدة</div>
+  <label class="one-label">البلد</label><select class="one-select" id="c1"><option value="مصر" selected>🇪🇬 مصر</option><option value="السعودية">🇸🇦 السعودية</option><option value="الإمارات">🇦🇪 الإمارات</option><option value="الكويت">🇰🇼 الكويت</option><option value="قطر">🇶🇦 قطر</option><option value="الأردن">🇯🇴 الأردن</option><option value="المغرب">🇲🇦 المغرب</option><option value="الجزائر">🇩🇿 الجزائر</option><option value="تونس">🇹🇳 تونس</option><option value="أمريكا">🇺🇸 أمريكا</option></select>
+  <label class="one-label">العملة</label><select class="one-select" id="cur1"><option value="EGP" selected>ج مصري</option><option value="SAR">ر سعودي</option><option value="AED">د إماراتي</option><option value="KWD">د كويتي</option><option value="QAR">ر قطري</option><option value="JOD">د أردني</option><option value="MAD">د مغربي</option><option value="DZD">د جزائري</option><option value="TND">د تونسي</option><option value="USD">دولار أمريكي</option></select>
+  <label class="one-label">بروموكود</label><input class="one-input promo" id="p1" placeholder="أدخل البروموكود (الاختياري)">
+  <p class="one-hint">لو معاك كود خصم اكتبه هنا وهتاخد بونص. لو معكش سيبه فاضي.</p>
+  <div class="terms-row"><p>أؤكد أنني أبلغ 18 عامًا أو أكثر، وقرأت ووافقت على <a href="/terms">الشروط والأحكام</a> و <a href="/privacy">سياسة الخصوصية</a>.</p><input type="checkbox" id="agree1"></div>
+  <div id="one-error"></div><button class="btn-reg" id="reg1" disabled>التسجيل</button>
 </div>
+<div id="form-phone" class="form-page">
+  <span class="back-link" onclick="backToList()">→ رجوع</span><div class="page-title">عن طريق الهاتف</div>
+  <label class="one-label">البلد</label><select class="one-select" id="c2"><option value="مصر" selected>🇪🇬 مصر</option><option value="السعودية">🇸🇦 السعودية</option><option value="الإمارات">🇦🇪 الإمارات</option><option value="الكويت">🇰🇼 الكويت</option></select>
+  <label class="one-label">العملة</label><select class="one-select" id="cur2"><option value="EGP" selected>ج مصري</option><option value="SAR">ر سعودي</option><option value="AED">د إماراتي</option><option value="KWD">د كويتي</option></select>
+  <label class="one-label">رقم الهاتف</label><input class="one-input" id="phone" placeholder="01000000000" inputmode="numeric">
+  <label class="one-label">كلمة المرور</label><input class="one-input" id="phone-pass" type="password" placeholder="اختار كلمة سر قوية">
+  <label class="one-label">بروموكود</label><input class="one-input promo" id="p2" placeholder="أدخل البروموكود (الاختياري)">
+  <div class="terms-row"><p>أؤكد أنني أبلغ 18 عامًا أو أكثر، وقرأت ووافقت على الشروط والأحكام وسياسة الخصوصية.</p><input type="checkbox" id="agree2"></div>
+  <div id="phone-error"></div><button class="btn-reg" id="reg2" disabled>التسجيل</button>
+</div>
+<div id="form-email" class="form-page">
+  <span class="back-link" onclick="backToList()">→ رجوع</span><div class="page-title">عبر البريد الإلكتروني</div>
+  <label class="one-label">البلد</label><select class="one-select" id="c3"><option value="مصر" selected>🇪🇬 مصر</option><option value="السعودية">🇸🇦 السعودية</option><option value="الإمارات">🇦🇪 الإمارات</option><option value="الكويت">🇰🇼 الكويت</option></select>
+  <label class="one-label">العملة</label><select class="one-select" id="cur3"><option value="EGP" selected>ج مصري</option><option value="SAR">ر سعودي</option><option value="AED">د إماراتي</option><option value="KWD">د كويتي</option></select>
+  <label class="one-label">البريد الإلكتروني</label><input class="one-input" id="email" type="email" placeholder="example@gmail.com">
+  <label class="one-label">كلمة المرور</label><input class="one-input" id="email-pass" type="password" placeholder="اختار كلمة سر قوية">
+  <label class="one-label">بروموكود</label><input class="one-input promo" id="p3" placeholder="أدخل البروموكود (الاختياري)">
+  <div class="terms-row"><p>أؤكد أنني أبلغ 18 عامًا أو أكثر، وقرأت ووافقت على الشروط والأحكام وسياسة الخصوصية.</p><input type="checkbox" id="agree3"></div>
+  <div id="email-error"></div><button class="btn-reg" id="reg3" disabled>التسجيل</button>
+</div>
+<div id="form-social" class="form-page">
+  <span class="back-link" onclick="backToList()">→ رجوع</span><div class="page-title">من خلال وسائل التواصل</div>
+  <div class="terms-row"><p>أؤكد أنني أبلغ 18 عامًا أو أكثر، وقرأت ووافقت على الشروط والأحكام وسياسة الخصوصية.</p><input type="checkbox" id="agree4"></div>
+  <button class="google-btn" onclick="alert('تسجيل الدخول بـ Google قريباً')">G &nbsp; المتابعة باستخدام Google</button>
+</div>
+</div>
+<div id="success-modal"><div class="success-sheet"><div class="check-circle"><span>✓</span></div><h3>تم التسجيل بنجاح 🎉</h3><p style="line-height:1.7">احتفظ ببياناتك في مكان آمن.<br><b>لن تظهر مرة أخرى بعد إغلاق هذه النافذة.</b></p><div class="cred-label">معرف اللاعب</div><div class="cred-row"><input id="show-id" readonly><button data-copy="show-id">⧉</button></div><div class="cred-label">كلمة المرور</div><div class="cred-row"><input id="show-pass" readonly><button data-copy="show-pass">⧉</button></div><div class="mini-btns"><button id="save-img">حفظ كصورة ⬇</button><button id="copy-all">نسخ البيانات ⧉</button></div><button class="btn-next" id="go-next">التالي</button></div></div>
 <div id="copy-toast">تم النسخ ✅</div>
 <script>
 let savedId='', savedPass='';
-const m={'مصر':'EGP','السعودية':'SAR','الإمارات':'AED','الكويت':'KWD','قطر':'QAR','الأردن':'JOD','المغرب':'MAD','الجزائر':'DZD','تونس':'TND','أمريكا':'USD'};
-document.getElementById('country').onchange=function(){let v=m[this.value]; if(v) document.getElementById('currency').value=v;};
-document.getElementById('agree').onchange=function(){document.getElementById('reg-btn').disabled=!this.checked;};
-function toast(ms){let t=document.getElementById('copy-toast');t.textContent=ms;t.style.display='block';setTimeout(()=>t.style.display='none',1800)}
-async function copyText(tx){try{await navigator.clipboard.writeText(tx)}catch(e){let ta=document.createElement('textarea');ta.value=tx;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()} toast('تم النسخ ✅')}
+function saveAccount(id, pass){ localStorage.setItem('blackline_account', JSON.stringify({username:id, password:pass})); }
+function openForm(which){document.getElementById('main-list').style.display='none';document.querySelectorAll('.form-page').forEach(e=>e.classList.remove('open'));document.getElementById('form-'+which).classList.add('open');window.scrollTo(0,0);}
+function backToList(){document.querySelectorAll('.form-page').forEach(e=>e.classList.remove('open'));document.getElementById('main-list').style.display='block';}
+const map={'مصر':'EGP','السعودية':'SAR','الإمارات':'AED','الكويت':'KWD','قطر':'QAR','الأردن':'JOD','المغرب':'MAD','الجزائر':'DZD','تونس':'TND','أمريكا':'USD'};
+[['c1','cur1'],['c2','cur2'],['c3','cur3']].forEach(pair=>{document.getElementById(pair[0]).onchange=function(){let v=map[this.value]; if(v) document.getElementById(pair[1]).value=v;}});
+[['agree1','reg1'],['agree2','reg2'],['agree3','reg3']].forEach(pair=>{document.getElementById(pair[0]).onchange=function(){document.getElementById(pair[1]).disabled=!this.checked;}});
+function toast(m){let t=document.getElementById('copy-toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',1800)}
+async function copyText(txt){try{await navigator.clipboard.writeText(txt)}catch(e){let ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()} toast('تم النسخ ✅')}
 document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copyText(document.getElementById(b.dataset.copy).value));
 document.getElementById('copy-all').onclick=()=>copyText('معرف اللاعب: '+savedId+'\nكلمة المرور: '+savedPass);
 document.getElementById('save-img').onclick=()=>{let c=document.createElement('canvas');c.width=600;c.height=340;let x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,600,340);x.fillStyle='#111';x.font='bold 32px Arial';x.textAlign='center';x.fillText('BLACKLINE',300,60);x.font='bold 24px Arial';x.fillText('معرف اللاعب',300,120);x.fillStyle='#2f7df6';x.font='bold 30px Arial';x.fillText(savedId,300,160);x.fillStyle='#111';x.font='bold 24px Arial';x.fillText('كلمة المرور',300,215);x.fillStyle='#2f7df6';x.font='bold 30px Arial';x.fillText(savedPass,300,255);let a=document.createElement('a');a.download='blackline-account.png';a.href=c.toDataURL();a.click();toast('تم حفظ الصورة ✅');};
-document.getElementById('go-next').onclick=()=>window.location.href='/crash';
-document.getElementById('reg-btn').onclick=async()=>{
-  let err=document.getElementById('one-error'), btn=document.getElementById('reg-btn');
-  err.style.display='none';
-  if(!document.getElementById('agree').checked){err.textContent='لازم توافق على الشروط الأول';err.style.display='block';return}
-  btn.disabled=true; btn.textContent='جارٍ الإنشاء...';
+document.getElementById('go-next').onclick=()=>window.location.href='/';
+async function doOneClick(btnId, errId, countryId, curId, promoId){
+  let err=document.getElementById(errId), btn=document.getElementById(btnId);
+  err.style.display='none'; btn.disabled=true; btn.textContent='جارٍ الإنشاء...';
   try{
-    let r=await fetch('/api/register-one-click',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({country:document.getElementById('country').value,currency:document.getElementById('currency').value,promo:document.getElementById('promo').value.trim()})});
+    let r=await fetch('/api/register-one-click',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({country:document.getElementById(countryId).value,currency:document.getElementById(curId).value,promo:document.getElementById(promoId).value.trim()})});
     let d=await r.json(); if(!r.ok||!d.success) throw new Error(d.message||'حصل خطأ');
-    savedId=d.username; savedPass=d.password;
-    localStorage.setItem('blackline_account', JSON.stringify({username:savedId, password:savedPass}));
+    savedId=d.username; savedPass=d.password; saveAccount(savedId, savedPass);
     document.getElementById('show-id').value=savedId; document.getElementById('show-pass').value=savedPass;
     document.getElementById('success-modal').classList.add('open');
-  }catch(e){err.textContent=e.message; err.style.display='block';}
+  }catch(e){err.textContent=e.message;err.style.display='block';}
   btn.disabled=false; btn.textContent='التسجيل';
-  if(!document.getElementById('agree').checked) btn.disabled=true;
+}
+document.getElementById('reg1').onclick=()=>doOneClick('reg1','one-error','c1','cur1','p1');
+document.getElementById('reg2').onclick=async()=>{
+  let ph=document.getElementById('phone').value.trim(), pw=document.getElementById('phone-pass').value;
+  let err=document.getElementById('phone-error');
+  if(ph.length<10){err.textContent='اكتب رقم تليفون صحيح';err.style.display='block';return;}
+  if(!pw){err.textContent='اكتب كلمة المرور';err.style.display='block';return;}
+  let r=await fetch('/api/register-phone',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone:ph,password:pw,country:document.getElementById('c2').value,currency:document.getElementById('cur2').value,promo:document.getElementById('p2').value.trim()})});
+  let d=await r.json();
+  if(!d.success){err.textContent=d.message;err.style.display='block';return;}
+  savedId=d.username; savedPass=pw; saveAccount(savedId, savedPass);
+  document.getElementById('show-id').value=savedId; document.getElementById('show-pass').value=savedPass;
+  document.getElementById('success-modal').classList.add('open');
+};
+document.getElementById('reg3').onclick=async()=>{
+  let em=document.getElementById('email').value.trim(), pw=document.getElementById('email-pass').value;
+  let err=document.getElementById('email-error');
+  if(!em.includes('@')){err.textContent='اكتب إيميل صحيح';err.style.display='block';return;}
+  if(!pw){err.textContent='اكتب كلمة المرور';err.style.display='block';return;}
+  let r=await fetch('/api/register-email',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:em,password:pw,country:document.getElementById('c3').value,currency:document.getElementById('cur3').value,promo:document.getElementById('p3').value.trim()})});
+  let d=await r.json();
+  if(!d.success){err.textContent=d.message;err.style.display='block';return;}
+  savedId=d.username; savedPass=pw; saveAccount(savedId, savedPass);
+  document.getElementById('show-id').value=savedId; document.getElementById('show-pass').value=savedPass;
+  document.getElementById('success-modal').classList.add('open');
 };
 </script>
-{% endblock %}
+</body>
+</html>
