@@ -1,7 +1,7 @@
 import os
 import secrets
 import math
-from datetime import datetime
+from datetime import datetime, timedelta
 from decimal import Decimal, InvalidOperation
 from functools import wraps
 
@@ -29,6 +29,7 @@ app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 app.config["SESSION_COOKIE_SECURE"] = os.environ.get("COOKIE_SECURE", "false").lower() == "true"
 app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
+app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=365)
 
 UPLOAD_FOLDER = os.environ.get(
     "PRIVATE_UPLOAD_FOLDER",
@@ -60,11 +61,7 @@ class User(db.Model):
     username = db.Column(db.String(40), unique=True, nullable=False)
     password_hash = db.Column(db.String(255), nullable=False)
     role = db.Column(db.String(12), default="user", nullable=False)
-    balance = db.Column(
-        db.Numeric(12, 2),
-        default=Decimal("0.00"),
-        nullable=False
-    )
+    balance = db.Column(db.Numeric(12, 2), default=Decimal("0.00"), nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
 class PaymentRequest(db.Model):
@@ -82,12 +79,7 @@ class PaymentRequest(db.Model):
 
 class PaymentProof(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    request_id = db.Column(
-        db.Integer,
-        db.ForeignKey("payment_request.id"),
-        unique=True,
-        nullable=False
-    )
+    request_id = db.Column(db.Integer, db.ForeignKey("payment_request.id"), unique=True, nullable=False)
     filename = db.Column(db.String(255), nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
@@ -104,11 +96,7 @@ class CrashRound(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     round_no = db.Column(db.Integer, unique=True, nullable=False)
     crash_at = db.Column(db.Numeric(6, 2), nullable=False)
-    created_at = db.Column(
-        db.DateTime,
-        default=datetime.utcnow,
-        nullable=False
-    )
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
 
 def current_user():
     uid = session.get("uid")
@@ -116,10 +104,7 @@ def current_user():
 
 @app.context_processor
 def inject_user():
-    return {
-        "me": current_user(),
-        "agent_number": os.environ.get("AGENT_NUMBER", "01141699820")
-    }
+    return {"me": current_user(), "agent_number": os.environ.get("AGENT_NUMBER", "01141699820")}
 
 def login_required(fn):
     @wraps(fn)
@@ -144,11 +129,7 @@ def admin_required(fn):
 def money(raw):
     try:
         value = Decimal(raw).quantize(Decimal("0.01"))
-        if (
-            not value.is_finite()
-            or value <= 0
-            or value > Decimal("1000000")
-        ):
+        if not value.is_finite() or value <= 0 or value > Decimal("1000000"):
             raise InvalidOperation()
         return value
     except Exception:
@@ -178,20 +159,22 @@ def home():
 def register():
     if request.method == "POST":
         username = request.form.get("username", "").strip()
+        if "@" in username:
+            username = username.split("@")[0]
         password = request.form.get("password", "")
         if len(username) < 3 or len(username) > 40 or len(password) < 10:
             flash("اسم المستخدم 3–40 حرفًا وكلمة المرور 10 أحرف على الأقل.")
         elif User.query.filter_by(username=username).first():
             flash("اسم المستخدم مستخدم بالفعل.")
         else:
-            user = User(
-                username=username,
-                password_hash=generate_password_hash(password)
-            )
+            user = User(username=username, password_hash=generate_password_hash(password))
             db.session.add(user)
             db.session.commit()
             session.clear()
             session["uid"] = user.id
+            session.permanent = True
+            if request.form.get("remember") != "on":
+                session.permanent = False
             return redirect(url_for("home"))
     return render_template("auth.html", mode="register")
 
@@ -199,15 +182,16 @@ def register():
 @limiter.limit("1000 per hour")
 def login():
     if request.method == "POST":
-        user = User.query.filter_by(
-            username=request.form.get("username", "").strip()
-        ).first()
-        if user and check_password_hash(
-            user.password_hash,
-            request.form.get("password", "")
-        ):
+        _login = request.form.get("username", "").strip()
+        if "@" in _login:
+            _login = _login.split("@")[0]
+        user = User.query.filter_by(username=_login).first()
+        if user and check_password_hash(user.password_hash, request.form.get("password", "")):
             session.clear()
             session["uid"] = user.id
+            session.permanent = True
+            if request.form.get("remember") != "on":
+                session.permanent = False
             return redirect(url_for("home"))
         flash("بيانات الدخول غير صحيحة.")
     return render_template("auth.html", mode="login")
@@ -222,21 +206,9 @@ def logout():
 @login_required
 def dashboard():
     user = current_user()
-    requests_list = PaymentRequest.query.filter_by(
-        user_id=user.id
-    ).order_by(
-        PaymentRequest.created_at.desc()
-    ).limit(20).all()
-    ledger = Ledger.query.filter_by(
-        user_id=user.id
-    ).order_by(
-        Ledger.created_at.desc()
-    ).limit(20).all()
-    return render_template(
-        "dashboard.html",
-        requests=requests_list,
-        ledger=ledger
-    )
+    requests_list = PaymentRequest.query.filter_by(user_id=user.id).order_by(PaymentRequest.created_at.desc()).limit(20).all()
+    ledger = Ledger.query.filter_by(user_id=user.id).order_by(Ledger.created_at.desc()).limit(20).all()
+    return render_template("dashboard.html", requests=requests_list, ledger=ledger)
 
 @app.route("/payment/<kind>", methods=["GET", "POST"])
 @login_required
@@ -266,22 +238,10 @@ def payment(kind):
                 return redirect(url_for("payment", kind=kind))
             filename = secrets.token_hex(24) + "." + extension
             image.save(os.path.join(UPLOAD_FOLDER, filename))
-            payment_request = PaymentRequest(
-                user_id=user.id,
-                kind="deposit",
-                amount=amount,
-                method=method,
-                reference=request.form.get("reference", "")[:100],
-                proof_note=request.form.get("proof_note", "")[:300]
-            )
+            payment_request = PaymentRequest(user_id=user.id, kind="deposit", amount=amount, method=method, reference=request.form.get("reference", "")[:100], proof_note=request.form.get("proof_note", "")[:300])
             db.session.add(payment_request)
             db.session.flush()
-            db.session.add(
-                PaymentProof(
-                    request_id=payment_request.id,
-                    filename=filename
-                )
-            )
+            db.session.add(PaymentProof(request_id=payment_request.id, filename=filename))
             db.session.commit()
             flash("تم تسجيل طلب الإيداع للمراجعة.")
         else:
@@ -289,33 +249,16 @@ def payment(kind):
                 flash("الحد الأقصى للسحب 50,000 جنيه.")
                 return redirect(url_for("payment", kind=kind))
             try:
-                user = User.query.filter_by(
-                    id=user.id
-                ).with_for_update().one()
+                user = User.query.filter_by(id=user.id).with_for_update().one()
                 if Decimal(user.balance) < amount:
                     db.session.rollback()
                     flash("الرصيد المتاح غير كافٍ.")
                     return redirect(url_for("payment", kind=kind))
                 user.balance = Decimal(user.balance) - amount
-                payment_request = PaymentRequest(
-                    user_id=user.id,
-                    kind="withdrawal",
-                    amount=amount,
-                    method=method,
-                    reference=request.form.get("reference", "")[:100],
-                    proof_note=request.form.get("proof_note", "")[:300]
-                )
+                payment_request = PaymentRequest(user_id=user.id, kind="withdrawal", amount=amount, method=method, reference=request.form.get("reference", "")[:100], proof_note=request.form.get("proof_note", "")[:300])
                 db.session.add(payment_request)
                 db.session.flush()
-                db.session.add(
-                    Ledger(
-                        user_id=user.id,
-                        request_id=payment_request.id,
-                        kind="withdrawal_hold",
-                        amount=-amount,
-                        balance_after=user.balance
-                    )
-                )
+                db.session.add(Ledger(user_id=user.id, request_id=payment_request.id, kind="withdrawal_hold", amount=-amount, balance_after=user.balance))
                 db.session.commit()
                 flash("تم تسجيل طلب السحب.")
             except Exception:
@@ -374,27 +317,15 @@ def api_user():
 @login_required
 @admin_required
 def admin():
-    pending = PaymentRequest.query.filter_by(
-        status="pending"
-    ).order_by(
-        PaymentRequest.created_at.asc()
-    ).all()
-    users = User.query.order_by(
-        User.created_at.desc()
-    ).limit(100).all()
-    return render_template(
-        "admin.html",
-        pending=pending,
-        users=users
-    )
+    pending = PaymentRequest.query.filter_by(status="pending").order_by(PaymentRequest.created_at.asc()).all()
+    users = User.query.order_by(User.created_at.desc()).limit(100).all()
+    return render_template("admin.html", pending=pending, users=users)
 
 @app.route("/admin/proof/<int:req_id>")
 @login_required
 @admin_required
 def admin_proof(req_id):
-    proof = PaymentProof.query.filter_by(
-        request_id=req_id
-    ).first_or_404()
+    proof = PaymentProof.query.filter_by(request_id=req_id).first_or_404()
     filepath = os.path.join(UPLOAD_FOLDER, proof.filename)
     if not os.path.isfile(filepath):
         abort(404)
@@ -405,55 +336,26 @@ def admin_proof(req_id):
 @admin_required
 def review(req_id):
     try:
-        payment_request = PaymentRequest.query.filter_by(
-            id=req_id,
-            status="pending"
-        ).with_for_update().one_or_none()
+        payment_request = PaymentRequest.query.filter_by(id=req_id, status="pending").with_for_update().one_or_none()
         if not payment_request:
             abort(404)
         action = request.form.get("action")
         if action not in ("approve", "reject"):
             abort(400)
-        user = User.query.filter_by(
-            id=payment_request.user_id
-        ).with_for_update().one()
+        user = User.query.filter_by(id=payment_request.user_id).with_for_update().one()
         if action == "approve":
             if payment_request.kind == "deposit":
-                proof = PaymentProof.query.filter_by(
-                    request_id=payment_request.id
-                ).first()
+                proof = PaymentProof.query.filter_by(request_id=payment_request.id).first()
                 if not proof:
                     flash("لا يوجد إيصال مرفق.")
                     return redirect(url_for("admin"))
-                user.balance = (
-                    Decimal(user.balance) +
-                    Decimal(payment_request.amount)
-                )
-                db.session.add(
-                    Ledger(
-                        user_id=user.id,
-                        request_id=payment_request.id,
-                        kind="deposit",
-                        amount=payment_request.amount,
-                        balance_after=user.balance
-                    )
-                )
+                user.balance = Decimal(user.balance) + Decimal(payment_request.amount)
+                db.session.add(Ledger(user_id=user.id, request_id=payment_request.id, kind="deposit", amount=payment_request.amount, balance_after=user.balance))
             payment_request.status = "approved"
         else:
             if payment_request.kind == "withdrawal":
-                user.balance = (
-                    Decimal(user.balance) +
-                    Decimal(payment_request.amount)
-                )
-                db.session.add(
-                    Ledger(
-                        user_id=user.id,
-                        request_id=payment_request.id,
-                        kind="withdrawal_refund",
-                        amount=payment_request.amount,
-                        balance_after=user.balance
-                    )
-                )
+                user.balance = Decimal(user.balance) + Decimal(payment_request.amount)
+                db.session.add(Ledger(user_id=user.id, request_id=payment_request.id, kind="withdrawal_refund", amount=payment_request.amount, balance_after=user.balance))
             payment_request.status = "rejected"
         payment_request.reviewed_at = datetime.utcnow()
         db.session.commit()
@@ -465,63 +367,31 @@ def review(req_id):
 
 def get_current_round():
     now = datetime.utcnow()
-    round_row = CrashRound.query.order_by(
-        CrashRound.round_no.desc()
-    ).first()
+    round_row = CrashRound.query.order_by(CrashRound.round_no.desc()).first()
     if round_row is None:
-        new_round = CrashRound(
-            round_no=1,
-            crash_at=Decimal(
-                str(round(
-                    secrets.SystemRandom().uniform(1.15, 5.00), 2
-                ))
-            )
-        )
+        new_round = CrashRound(round_no=1, crash_at=Decimal(str(round(secrets.SystemRandom().uniform(1.15, 5.00), 2))))
         db.session.add(new_round)
         try:
             db.session.commit()
             round_row = new_round
         except IntegrityError:
             db.session.rollback()
-            round_row = CrashRound.query.order_by(
-                CrashRound.round_no.desc()
-            ).first()
-    duration = max(
-        1.0,
-        math.log(float(round_row.crash_at)) / 0.16
-    )
+            round_row = CrashRound.query.order_by(CrashRound.round_no.desc()).first()
+    duration = max(1.0, math.log(float(round_row.crash_at)) / 0.16)
     total_life = 10.0 + duration + 5.0
-    age = max(
-        0.0,
-        (now - round_row.created_at).total_seconds()
-    )
+    age = max(0.0, (now - round_row.created_at).total_seconds())
     if age >= total_life:
-        new_round = CrashRound(
-            round_no=round_row.round_no + 1,
-            crash_at=Decimal(
-                str(round(
-                    secrets.SystemRandom().uniform(1.15, 5.00), 2
-                ))
-            )
-        )
+        new_round = CrashRound(round_no=round_row.round_no + 1, crash_at=Decimal(str(round(secrets.SystemRandom().uniform(1.15, 5.00), 2))))
         db.session.add(new_round)
         try:
             db.session.commit()
             round_row = new_round
         except IntegrityError:
             db.session.rollback()
-            round_row = CrashRound.query.order_by(
-                CrashRound.round_no.desc()
-            ).first()
+            round_row = CrashRound.query.order_by(CrashRound.round_no.desc()).first()
         now = datetime.utcnow()
-    duration = max(
-        1.0,
-        math.log(float(round_row.crash_at)) / 0.16
-    )
-    age = max(
-        0.0,
-        (now - round_row.created_at).total_seconds()
-    )
+    duration = max(1.0, math.log(float(round_row.crash_at)) / 0.16)
+    age = max(0.0, (now - round_row.created_at).total_seconds())
     return round_row, age, duration
 
 @app.route("/api/crash/state")
@@ -532,24 +402,8 @@ def crash_state():
     countdown = max(0, 10 - int(age)) if age < 10 else 0
     elapsed = max(0.0, age - 10)
     crashed = age >= 10 + duration
-    multiplier = (
-        min(
-            float(round_row.crash_at),
-            math.exp(elapsed * 0.16)
-        )
-        if age >= 10 else 1.0
-    )
-    return jsonify({
-        "round": round_row.round_no,
-        "phase": (
-            "countdown" if age < 10
-            else ("crashed" if crashed else "live")
-        ),
-        "countdown": countdown,
-        "multiplier": round(multiplier, 2),
-        "crash_at": float(round_row.crash_at),
-        "age": round(age, 2)
-    })
+    multiplier = min(float(round_row.crash_at), math.exp(elapsed * 0.16)) if age >= 10 else 1.0
+    return jsonify({"round": round_row.round_no, "phase": ("countdown" if age < 10 else ("crashed" if crashed else "live")), "countdown": countdown, "multiplier": round(multiplier, 2), "crash_at": float(round_row.crash_at), "age": round(age, 2)})
 
 @app.route("/crash")
 @login_required
@@ -564,21 +418,9 @@ with app.app_context():
     db.create_all()
     admin_name = os.environ.get("ADMIN_USERNAME", "admin")
     admin_hash = os.environ.get("ADMIN_PASSWORD_HASH", "")
-    if admin_hash and not User.query.filter_by(
-        username=admin_name
-    ).first():
-        db.session.add(
-            User(
-                username=admin_name,
-                password_hash=admin_hash,
-                role="admin"
-            )
-        )
+    if admin_hash and not User.query.filter_by(username=admin_name).first():
+        db.session.add(User(username=admin_name, password_hash=admin_hash, role="admin"))
         db.session.commit()
 
 if __name__ == "__main__":
-    app.run(
-        host="0.0.0.0",
-        port=int(os.environ.get("PORT", 5000)),
-        debug=False
-    )
+    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)), debug=False)
