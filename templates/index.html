@@ -6,7 +6,16 @@
 <title>BLACKLINE | الألعاب</title>
 {% if not me %}
 <script>
-if(!localStorage.getItem('blackline_account')){ window.location.href='/register'; }
+(async ()=>{
+  let saved = localStorage.getItem('blackline_account');
+  if(!saved){ window.location.href='/register'; return; }
+  try{
+    let a = JSON.parse(saved);
+    let r = await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({identifier:a.username, password:a.password})});
+    if(r.ok){ location.reload(); }
+    else{ window.location.href='/register'; }
+  }catch(e){ window.location.href='/register'; }
+})();
 </script>
 {% endif %}
 <style>
@@ -44,7 +53,6 @@ body{background:#0b0b1a;color:#fff;min-height:100vh}
     <a href="/dashboard">حسابي</a>
     <a href="/logout">خروج</a>
     {% else %}
-    <a href="/login">دخول</a>
     <a href="/register">إنشاء حساب</a>
     {% endif %}
   </div>
