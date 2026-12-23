@@ -12,7 +12,6 @@ body{background:#0b0b1a;color:#fff;min-height:100vh}
 .topbar b span{color:#a78bfa}
 .topbar .links{display:flex;gap:12px;font-size:13px;color:#bbb}
 .topbar .links a{color:#bbb;text-decoration:none}
-.topbar .links a:hover{color:#fff}
 .wrap{max-width:480px;margin:0 auto;padding:16px}
 .games-head{display:flex;align-items:center;justify-content:space-between;margin:10px 0 6px}
 .games-head h1{font-size:30px;font-weight:900}
@@ -52,7 +51,7 @@ body{background:#0b0b1a;color:#fff;min-height:100vh}
   </div>
   <p class="games-sub">اختر لعبة للعرض أو تابع طلبات حسابك.</p>
   <div class="balance-card">
-    <div><small>الرصيد الحالي</small><br><b>{{ "%.2f"|format(me.balance if me else 0) }} ج.م</b></div>
+    <div><small>الرصيد الحالي</small><br><b>{% if me %}{{ me.balance }}{% else %}0.00{% endif %} ج.م</b></div>
     <a class="btn-deposit" href="/payment/deposit">+ إيداع</a>
   </div>
   <div class="grid">
