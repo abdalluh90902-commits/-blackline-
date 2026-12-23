@@ -59,8 +59,18 @@ body{margin:0;background:#fff;color:#111}
   <button class="opt-btn" onclick="openForm('phone')"><span>عن طريق الهاتف</span><span class="ic">📱</span></button>
   <button class="opt-btn" onclick="openForm('email')"><span>عبر البريد الإلكتروني</span><span class="ic">✉️</span></button>
   <button class="opt-btn" onclick="openForm('social')"><span>من خلال وسائل التواصل</span><span class="ic">G</span></button>
-  <div class="have-acc">لديك حساب؟ <a href="/login">تسجيل الدخول</a></div>
+  <div class="have-acc">لديك حساب؟ <a href="#" onclick="showLogin();return false;">تسجيل الدخول</a></div>
   <div class="resp">18+ العب بمسؤولية</div>
+</div>
+<div id="login-box" style="display:none;padding:14px 16px 0">
+  <div class="page-title">تسجيل الدخول</div>
+  <label class="one-label">معرف اللاعب أو الإيميل أو الهاتف</label>
+  <input class="one-input" id="login-id" placeholder="مثال: BL123456">
+  <label class="one-label">كلمة المرور</label>
+  <input class="one-input" id="login-pw" type="password" placeholder="كلمة المرور">
+  <div id="login-error" style="background:#ffecec;color:#c00;padding:10px;border-radius:10px;font-size:13px;text-align:center;display:none;margin-top:10px"></div>
+  <button class="btn-reg" id="login-btn" style="background:#2f7df6">دخول</button>
+  <p style="text-align:center;font-size:13px;color:#666;margin-top:10px;cursor:pointer" onclick="hideLogin()">→ رجوع للتسجيل</p>
 </div>
 <div id="form-one" class="form-page">
   <span class="back-link" onclick="backToList()">→ رجوع</span><div class="page-title">بنقرة واحدة</div>
@@ -102,8 +112,10 @@ body{margin:0;background:#fff;color:#111}
 <script>
 let savedId='', savedPass='';
 function saveAccount(id, pass){ localStorage.setItem('blackline_account', JSON.stringify({username:id, password:pass})); }
-function openForm(which){document.getElementById('main-list').style.display='none';document.querySelectorAll('.form-page').forEach(e=>e.classList.remove('open'));document.getElementById('form-'+which).classList.add('open');window.scrollTo(0,0);}
-function backToList(){document.querySelectorAll('.form-page').forEach(e=>e.classList.remove('open'));document.getElementById('main-list').style.display='block';}
+function openForm(which){document.getElementById('main-list').style.display='none';document.getElementById('login-box').style.display='none';document.querySelectorAll('.form-page').forEach(e=>e.classList.remove('open'));document.getElementById('form-'+which).classList.add('open');window.scrollTo(0,0);}
+function backToList(){document.querySelectorAll('.form-page').forEach(e=>e.classList.remove('open'));document.getElementById('login-box').style.display='none';document.getElementById('main-list').style.display='block';}
+function showLogin(){ document.getElementById('main-list').style.display='none'; document.querySelectorAll('.form-page').forEach(e=>e.classList.remove('open')); document.getElementById('login-box').style.display='block'; }
+function hideLogin(){ document.getElementById('login-box').style.display='none'; document.getElementById('main-list').style.display='block'; }
 const map={'مصر':'EGP','السعودية':'SAR','الإمارات':'AED','الكويت':'KWD','قطر':'QAR','الأردن':'JOD','المغرب':'MAD','الجزائر':'DZD','تونس':'TND','أمريكا':'USD'};
 [['c1','cur1'],['c2','cur2'],['c3','cur3']].forEach(pair=>{document.getElementById(pair[0]).onchange=function(){let v=map[this.value]; if(v) document.getElementById(pair[1]).value=v;}});
 [['agree1','reg1'],['agree2','reg2'],['agree3','reg3']].forEach(pair=>{document.getElementById(pair[0]).onchange=function(){document.getElementById(pair[1]).disabled=!this.checked;}});
@@ -113,6 +125,20 @@ document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copyText(docum
 document.getElementById('copy-all').onclick=()=>copyText('معرف اللاعب: '+savedId+'\nكلمة المرور: '+savedPass);
 document.getElementById('save-img').onclick=()=>{let c=document.createElement('canvas');c.width=600;c.height=340;let x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,600,340);x.fillStyle='#111';x.font='bold 32px Arial';x.textAlign='center';x.fillText('BLACKLINE',300,60);x.font='bold 24px Arial';x.fillText('معرف اللاعب',300,120);x.fillStyle='#2f7df6';x.font='bold 30px Arial';x.fillText(savedId,300,160);x.fillStyle='#111';x.font='bold 24px Arial';x.fillText('كلمة المرور',300,215);x.fillStyle='#2f7df6';x.font='bold 30px Arial';x.fillText(savedPass,300,255);let a=document.createElement('a');a.download='blackline-account.png';a.href=c.toDataURL();a.click();toast('تم حفظ الصورة ✅');};
 document.getElementById('go-next').onclick=()=>window.location.href='/';
+document.getElementById('login-btn').onclick = async () => {
+  let id = document.getElementById('login-id').value.trim();
+  let pw = document.getElementById('login-pw').value;
+  let err = document.getElementById('login-error');
+  if(!id || !pw){ err.textContent='اكتب معرف اللاعب وكلمة المرور'; err.style.display='block'; return; }
+  err.style.display='none';
+  try{
+    let r = await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({identifier:id, password:pw})});
+    let d = await r.json();
+    if(!r.ok || !d.success) throw new Error(d.message || 'بيانات غلط');
+    localStorage.setItem('blackline_account', JSON.stringify({username:id, password:pw}));
+    window.location.href = '/';
+  }catch(e){ err.textContent = e.message; err.style.display='block'; }
+};
 async function doOneClick(btnId, errId, countryId, curId, promoId){
   let err=document.getElementById(errId), btn=document.getElementById(btnId);
   err.style.display='none'; btn.disabled=true; btn.textContent='جارٍ الإنشاء...';
