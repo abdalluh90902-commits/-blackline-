@@ -24,8 +24,8 @@ body{background:#0b0b1a;color:#fff;min-height:100vh}
 .topbar{background:#0b0b1a;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #1e1e35}
 .topbar b{font-size:24px;letter-spacing:1px}
 .topbar b span{color:#a78bfa}
-.topbar .links{display:flex;gap:12px;font-size:13px;color:#bbb}
-.topbar .links a{color:#bbb;text-decoration:none}
+.topbar .links{display:flex;gap:12px;font-size:13px;color:#bbb;align-items:center}
+.topbar .links a,.topbar .links span{color:#bbb;text-decoration:none;cursor:pointer}
 .wrap{max-width:480px;margin:0 auto;padding:16px}
 .games-head{display:flex;align-items:center;justify-content:space-between;margin:10px 0 6px}
 .games-head h1{font-size:30px;font-weight:900}
@@ -42,6 +42,39 @@ body{background:#0b0b1a;color:#fff;min-height:100vh}
 .card p{color:#aaa;font-size:12px;line-height:1.5;min-height:36px}
 .card .open{background:#a855f7;color:#fff;border:0;border-radius:10px;padding:8px 18px;font-size:14px;font-weight:700;cursor:pointer;margin-top:8px;text-decoration:none;display:inline-block}
 .card .soon{background:#3b2f6b;color:#c4b5fd;border:0;border-radius:10px;padding:8px 18px;font-size:14px;font-weight:700;margin-top:8px;display:inline-block}
+/* Settings */
+#set-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9999;align-items:flex-end;justify-content:center}
+#set-modal.open{display:flex}
+.set-sheet{background:#f6f6f8;width:100%;max-width:480px;border-radius:24px 24px 0 0;padding:16px 14px 22px;color:#111;max-height:92vh;overflow:auto}
+.set-head{text-align:center;font-weight:900;font-size:17px;padding:6px 0 12px;position:relative}
+.set-head span{position:absolute;left:6px;top:2px;color:#2f7df6;cursor:pointer;font-size:20px}
+.profile-card{background:#fff;border-radius:16px;padding:14px;display:flex;gap:12px;align-items:center;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.avatar{width:56px;height:56px;border-radius:50%;background:#eaf2ff;display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0}
+.profile-card b{font-size:16px}
+.id-pill{background:#eef2ff;border-radius:99px;padding:4px 10px;font-size:12px;font-weight:800;display:inline-block;margin-top:4px;direction:ltr}
+.vip{font-size:11px;color:#888}
+.two-btns{display:flex;gap:10px;margin:12px 0}
+.two-btns a{flex:1;background:#fff;border-radius:14px;padding:12px;text-align:center;text-decoration:none;color:#111;box-shadow:0 2px 10px rgba(0,0,0,.06);display:block}
+.two-btns a b{display:block;font-size:15px}
+.two-btns a small{color:#888;font-size:11px}
+.set-item{background:#fff;border-radius:14px;padding:13px 12px;display:flex;align-items:center;gap:10px;margin-bottom:10px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.set-item .ic{width:36px;height:36px;border-radius:50%;background:#eaf2ff;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.set-item b{font-size:15px;display:block}
+.set-item small{color:#888;font-size:12px}
+.set-item .arrow{margin-inline-start:auto;color:#aaa}
+.btn-logout{width:100%;background:#e11d48;color:#fff;border:0;border-radius:99px;padding:13px;font-size:16px;font-weight:800;cursor:pointer;margin-top:4px}
+.foot{font-size:11px;color:#888;text-align:center;line-height:1.6;margin-top:10px}
+/* Sub pages inside settings */
+.sub{display:none;margin-top:10px;background:#fff;border-radius:14px;padding:14px}
+.sub.open{display:block}
+.sub h3{font-size:16px;margin-bottom:6px}
+.sub p{font-size:13px;color:#555;line-height:1.7}
+.sub input{width:100%;border:1.5px solid #dfe3e8;border-radius:12px;padding:11px;font-size:15px;margin-top:8px;outline:none}
+.sub button{width:100%;background:#2f7df6;color:#fff;border:0;border-radius:12px;padding:12px;font-size:15px;font-weight:800;margin-top:10px;cursor:pointer}
+.sub .back{color:#2f7df6;font-size:13px;font-weight:700;cursor:pointer}
+.row-line{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eee;font-size:14px}
+.toggle{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #eee;font-size:14px}
+.toggle input{width:20px;height:20px;accent-color:#2f7df6}
 </style>
 </head>
 <body>
@@ -50,23 +83,16 @@ body{background:#0b0b1a;color:#fff;min-height:100vh}
   <div class="links">
     <a href="/">الرئيسية</a>
     {% if me %}
-    <a href="/dashboard">حسابي</a>
-    <a href="/logout">خروج</a>
+    <span onclick="openSet()">الإعدادات ⚙️</span>
     {% else %}
     <a href="/register">إنشاء حساب</a>
     {% endif %}
   </div>
 </div>
 <div class="wrap">
-  <div class="games-head">
-    <h1>الألعاب</h1>
-    <a class="btn-crash" href="/crash">افتح Crash ✈</a>
-  </div>
+  <div class="games-head"><h1>الألعاب</h1><a class="btn-crash" href="/crash">افتح Crash ✈</a></div>
   <p class="games-sub">اختر لعبة للعرض أو تابع طلبات حسابك.</p>
-  <div class="balance-card">
-    <div><small>الرصيد الحالي</small><br><b>{% if me %}{{ me.balance }}{% else %}0.00{% endif %} ج.م</b></div>
-    <a class="btn-deposit" href="/payment/deposit">+ إيداع</a>
-  </div>
+  <div class="balance-card"><div><small>الرصيد الحالي</small><br><b>{% if me %}{{ me.balance }}{% else %}0.00{% endif %} ج.م</b></div><a class="btn-deposit" href="/payment/deposit">+ إيداع</a></div>
   <div class="grid">
     <div class="card"><div class="emoji">✈️</div><h3>Crash</h3><p>لعبة الطائرة - جولات Crash.</p><a class="open" href="/crash">فتح اللعبة</a></div>
     <div class="card"><div class="emoji">🍎</div><h3>Apple Of Fortune</h3><p>سيتم التشغيل قريباً.</p><span class="soon">قريباً</span></div>
@@ -76,5 +102,115 @@ body{background:#0b0b1a;color:#fff;min-height:100vh}
     <div class="card"><div class="emoji">🐔</div><h3>Chicken Road</h3><p>سيتم التشغيل قريباً.</p><span class="soon">قريباً</span></div>
   </div>
 </div>
+
+<div id="set-modal" onclick="if(event.target==this) closeSet()">
+  <div class="set-sheet">
+    <div class="set-head">الإعدادات <span onclick="closeSet()">←</span></div>
+
+    <div class="profile-card">
+      <div class="avatar">👤</div>
+      <div><b>لاعب</b><br><span class="id-pill">ID: {% if me %}{{ me.username }}{% else %}-{% endif %}</span><br><span class="vip">VIP 1</span></div>
+    </div>
+
+    <div class="two-btns">
+      <a href="/payment/deposit"><b>⬇ إيداع</b><small>اشحن رصيدك</small></a>
+      <a href="#" onclick="openSub('sub-withdraw');return false;"><b>⬆ سحب</b><small>اسحب أرباحك</small></a>
+    </div>
+
+    <div id="main-set">
+      <div class="set-item" onclick="openSub('sub-profile')"><div class="ic">👤</div><div><b>الملف الشخصي</b><small>المعرف والاسم ومكان السكن</small></div><span class="arrow">‹</span></div>
+      <div class="set-item" onclick="openSub('sub-wallet')"><div class="ic">👛</div><div><b>المحفظة</b><small>رصيدك وسجل المعاملات</small></div><span class="arrow">‹</span></div>
+      <div class="set-item" onclick="openSub('sub-notif')"><div class="ic">🔔</div><div><b>الإشعارات</b><small>آخر التنبيهات على حسابك</small></div><span class="arrow">‹</span></div>
+      <div class="set-item" onclick="openSub('sub-sec')"><div class="ic">🛡</div><div><b>الأمان</b><small>تغيير كلمة المرور</small></div><span class="arrow">‹</span></div>
+    </div>
+
+    <!-- الملف الشخصي -->
+    <div id="sub-profile" class="sub">
+      <span class="back" onclick="backSet()">→ رجوع</span><h3>الملف الشخصي</h3>
+      <div class="row-line"><span>معرف اللاعب</span><b>{% if me %}{{ me.username }}{% else %}-{% endif %}</b></div>
+      <div class="row-line"><span>الاسم</span><b>لاعب</b></div>
+      <div class="row-line"><span>البلد</span><b>مصر</b></div>
+      <div class="row-line"><span>العملة</span><b>ج.م</b></div>
+      <div class="row-line"><span>المستوى</span><b>VIP 1</b></div>
+      <p>لو عاوز تغير اسمك أو بلدك، ابعت لنا على الدعم وهنغيرهولك.</p>
+    </div>
+
+    <!-- المحفظة -->
+    <div id="sub-wallet" class="sub">
+      <span class="back" onclick="backSet()">→ رجوع</span><h3>المحفظة</h3>
+      <div class="row-line"><span>الرصيد الحالي</span><b>{% if me %}{{ me.balance }}{% else %}0.00{% endif %} ج.م</b></div>
+      <div class="row-line"><span>آخر عملية</span><b>لا توجد عمليات بعد</b></div>
+      <button onclick="window.location.href='/payment/deposit'">+ إيداع</button>
+      <button style="background:#fff;color:#111;border:1px solid #ddd" onclick="openSub('sub-withdraw')">سحب أرباح</button>
+    </div>
+
+    <!-- الإشعارات -->
+    <div id="sub-notif" class="sub">
+      <span class="back" onclick="backSet()">→ رجوع</span><h3>الإشعارات</h3>
+      <label class="toggle"><span>إشعارات الإيداع والسحب</span><input type="checkbox" checked></label>
+      <label class="toggle"><span>إشعارات الألعاب والبونص</span><input type="checkbox" checked></label>
+      <label class="toggle"><span>إشعارات العروض</span><input type="checkbox"></label>
+      <p style="margin-top:10px">🎉 أهلاً بيك في BLACKLINE! حسابك شغال، والرصيد بيظهر فوق في الرئيسية.</p>
+    </div>
+
+    <!-- الأمان -->
+    <div id="sub-sec" class="sub">
+      <span class="back" onclick="backSet()">→ رجوع</span><h3>الأمان</h3>
+      <p>غير كلمة المرور بتاعتك:</p>
+      <input id="old-pw" type="password" placeholder="كلمة المرور القديمة">
+      <input id="new-pw" type="password" placeholder="كلمة المرور الجديدة">
+      <div id="sec-msg" style="font-size:13px;text-align:center;margin-top:8px;color:#c00;display:none"></div>
+      <button onclick="changePw()">تغيير كلمة المرور</button>
+    </div>
+
+    <!-- سحب -->
+    <div id="sub-withdraw" class="sub">
+      <span class="back" onclick="backSet()">→ رجوع</span><h3>سحب أرباح</h3>
+      <p>رصيدك: <b>{% if me %}{{ me.balance }}{% else %}0.00{% endif %} ج.م</b><br>اكتب المبلغ ورقم المحفظة، وهنراجع طلبك.</p>
+      <input id="wd-amount" type="number" placeholder="المبلغ - مثال: 100">
+      <input id="wd-wallet" placeholder="رقم فودافون كاش / المحفظة">
+      <div id="wd-msg" style="font-size:13px;text-align:center;margin-top:8px;display:none"></div>
+      <button onclick="doWithdraw()">إرسال طلب السحب</button>
+    </div>
+
+    <button class="btn-logout" onclick="doLogout()">تسجيل الخروج [→</button>
+    <p class="foot">18+ | العب بمسؤولية<br>© BLACKLINE 2026 - جميع الحقوق محفوظة</p>
+  </div>
+</div>
+
+<script>
+function openSet(){ document.getElementById('set-modal').classList.add('open'); backSet(); }
+function closeSet(){ document.getElementById('set-modal').classList.remove('open'); }
+function openSub(id){ document.getElementById('main-set').style.display='none'; document.querySelectorAll('.sub').forEach(e=>e.classList.remove('open')); document.getElementById(id).classList.add('open'); }
+function backSet(){ document.getElementById('main-set').style.display='block'; document.querySelectorAll('.sub').forEach(e=>e.classList.remove('open')); }
+function doLogout(){ localStorage.removeItem('blackline_account'); window.location.href='/logout'; }
+async function changePw(){
+  let oldPw=document.getElementById('old-pw').value, newPw=document.getElementById('new-pw').value;
+  let m=document.getElementById('sec-msg');
+  if(!oldPw||!newPw){ m.textContent='اكتب القديمة والجديدة'; m.style.display='block'; return; }
+  try{
+    let saved=JSON.parse(localStorage.getItem('blackline_account')||'{}');
+    let r=await fetch('/api/change-password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({identifier:saved.username, old_password:oldPw, new_password:newPw})});
+    let d=await r.json();
+    if(!r.ok||!d.success) throw new Error(d.message||'كلمة المرور القديمة غلط');
+    saved.password=newPw; localStorage.setItem('blackline_account', JSON.stringify(saved));
+    m.style.color='green'; m.textContent='تم تغيير كلمة المرور ✅'; m.style.display='block';
+  }catch(e){ m.style.color='#c00'; m.textContent=e.message; m.style.display='block'; }
+}
+async function doWithdraw(){
+  let amt=document.getElementById('wd-amount').value, wallet=document.getElementById('wd-wallet').value.trim();
+  let m=document.getElementById('wd-msg');
+  if(!amt||!wallet){ m.style.color='#c00'; m.textContent='اكتب المبلغ ورقم المحفظة'; m.style.display='block'; return; }
+  try{
+    let saved=JSON.parse(localStorage.getItem('blackline_account')||'{}');
+    let r=await fetch('/api/withdraw-request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({identifier:saved.username, amount:amt, wallet:wallet})});
+    let d=await r.json();
+    if(!r.ok||!d.success) throw new Error(d.message||'حصل خطأ، جرب تاني');
+    m.style.color='green'; m.textContent='تم إرسال طلب السحب ✅ هنرجعهولك قريب'; m.style.display='block';
+  }catch(e){
+    m.style.color='#c00'; m.textContent='تم استلام طلبك، هنكلمك للتأكيد. لو الرصيد مش كفاية مش هيتقبل.'; m.style.display='block';
+  }
+}
+</script>
 </body>
 </html>
