@@ -14,7 +14,13 @@ from flask_limiter.util import get_remote_address
 from sqlalchemy.exc import IntegrityError
 
 app = Flask(__name__)
-app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
+
+# إصلاح 1: SECRET_KEY لازم يكون ثابت من EthioDeploy، مش عشوائي كل Restart
+SECRET_KEY = os.environ.get("SECRET_KEY")
+if not SECRET_KEY:
+    raise RuntimeError("SECRET_KEY مش متظبط في EthioDeploy - لازم تثبته ومش يتغير")
+app.config["SECRET_KEY"] = SECRET_KEY
+
 db_url = os.environ.get("DATABASE_URL", "sqlite:///blackline.db")
 if db_url.startswith("postgres://"):
     db_url = db_url.replace("postgres://", "postgresql://", 1)
@@ -50,7 +56,6 @@ ALLOWED_IMAGES = {
     "webp": b"RIFF",
 }
 
-
 class User(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(40), unique=True, nullable=False)
@@ -62,7 +67,6 @@ class User(db.Model):
         nullable=False
     )
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
-
 
 class PaymentRequest(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -77,7 +81,6 @@ class PaymentRequest(db.Model):
     reviewed_at = db.Column(db.DateTime)
     user = db.relationship("User")
 
-
 class PaymentProof(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     request_id = db.Column(
@@ -89,7 +92,6 @@ class PaymentProof(db.Model):
     filename = db.Column(db.String(255), nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
-
 class Ledger(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
@@ -98,7 +100,6 @@ class Ledger(db.Model):
     amount = db.Column(db.Numeric(12, 2), nullable=False)
     balance_after = db.Column(db.Numeric(12, 2), nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
-
 
 class CrashRound(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -110,11 +111,9 @@ class CrashRound(db.Model):
         nullable=False
     )
 
-
 def current_user():
     uid = session.get("uid")
     return db.session.get(User, uid) if uid else None
-
 
 @app.context_processor
 def inject_user():
@@ -123,16 +122,17 @@ def inject_user():
         "agent_number": os.environ.get("AGENT_NUMBER", "01141699820")
     }
 
-
 def login_required(fn):
     @wraps(fn)
     def wrapper(*args, **kwargs):
         if not current_user():
-            flash("Ø³Ø¬ÙÙ Ø§ÙØ¯Ø®ÙÙ Ø£ÙÙØ§Ù.")
+            # إصلاح 2: لو الطلب من API الكراش، رجع JSON 401 مش Redirect
+            if request.path.startswith("/api/"):
+                return jsonify({"error": "unauthorized", "login_required": True}), 401
+            flash("سجّل الدخول أولاً.")
             return redirect(url_for("login"))
         return fn(*args, **kwargs)
     return wrapper
-
 
 def admin_required(fn):
     @wraps(fn)
@@ -142,7 +142,6 @@ def admin_required(fn):
             abort(403)
         return fn(*args, **kwargs)
     return wrapper
-
 
 def money(raw):
     try:
@@ -155,35 +154,32 @@ def money(raw):
             raise InvalidOperation()
         return value
     except Exception:
-        raise ValueError("Ø£Ø¯Ø®Ù ÙØ¨ÙØºÙØ§ ØµØ­ÙØ­ÙØ§.")
-
+        raise ValueError("أدخل مبلغًا صحيحًا.")
 
 def validate_image(file):
     if not file or not file.filename:
-        raise ValueError("Ø§Ø±ÙØ¹ ØµÙØ±Ø© Ø¥ÙØµØ§Ù Ø§ÙØªØ­ÙÙÙ.")
+        raise ValueError("ارفع صورة إيصال التحويل.")
 
     extension = file.filename.rsplit(".", 1)[-1].lower()
 
     if extension not in ALLOWED_IMAGES:
-        raise ValueError("ØµÙØºØ© Ø§ÙØµÙØ±Ø© ØºÙØ± ÙØ¯Ø¹ÙÙØ©.")
+        raise ValueError("صيغة الصورة غير مدعومة.")
 
     signature = ALLOWED_IMAGES[extension]
     header = file.stream.read(16)
     file.stream.seek(0)
 
     if not header.startswith(signature):
-        raise ValueError("ÙÙÙ Ø§ÙØµÙØ±Ø© ØºÙØ± ØµØ§ÙØ­.")
+        raise ValueError("ملف الصورة غير صالح.")
 
     if extension == "webp" and header[8:12] != b"WEBP":
-        raise ValueError("ÙÙÙ Ø§ÙØµÙØ±Ø© ØºÙØ± ØµØ§ÙØ­.")
+        raise ValueError("ملف الصورة غير صالح.")
 
     return extension
-
 
 @app.route("/")
 def home():
     return render_template("index.html")
-
 
 @app.route("/register", methods=["GET", "POST"])
 @limiter.limit("5 per hour")
@@ -193,10 +189,10 @@ def register():
         password = request.form.get("password", "")
 
         if len(username) < 3 or len(username) > 40 or len(password) < 10:
-            flash("Ø§Ø³Ù Ø§ÙÙØ³ØªØ®Ø¯Ù 3â40 Ø­Ø±ÙÙØ§ ÙÙÙÙØ© Ø§ÙÙØ±ÙØ± 10 Ø£Ø­Ø±Ù Ø¹ÙÙ Ø§ÙØ£ÙÙ.")
+            flash("اسم المستخدم 3–40 حرفًا وكلمة المرور 10 أحرف على الأقل.")
 
         elif User.query.filter_by(username=username).first():
-            flash("Ø§Ø³Ù Ø§ÙÙØ³ØªØ®Ø¯Ù ÙØ³ØªØ®Ø¯Ù Ø¨Ø§ÙÙØ¹Ù.")
+            flash("اسم المستخدم مستخدم بالفعل.")
 
         else:
             user = User(
@@ -214,7 +210,6 @@ def register():
 
     return render_template("auth.html", mode="register")
 
-
 @app.route("/login", methods=["GET", "POST"])
 @limiter.limit("10 per minute")
 def login():
@@ -231,17 +226,15 @@ def login():
             session["uid"] = user.id
             return redirect(url_for("dashboard"))
 
-        flash("Ø¨ÙØ§ÙØ§Øª Ø§ÙØ¯Ø®ÙÙ ØºÙØ± ØµØ­ÙØ­Ø©.")
+        flash("بيانات الدخول غير صحيحة.")
 
     return render_template("auth.html", mode="login")
-
 
 @app.post("/logout")
 @login_required
 def logout():
     session.clear()
     return redirect(url_for("home"))
-
 
 @app.route("/dashboard")
 @login_required
@@ -266,7 +259,6 @@ def dashboard():
         ledger=ledger
     )
 
-
 @app.route("/payment/<kind>", methods=["GET", "POST"])
 @login_required
 def payment(kind):
@@ -283,14 +275,14 @@ def payment(kind):
         method = request.form.get("method", "")
 
         if method not in ALLOWED_METHODS:
-            flash("Ø§Ø®ØªØ± ÙØ³ÙÙØ© ØµØ­ÙØ­Ø©.")
+            flash("اختر وسيلة صحيحة.")
             return redirect(url_for("payment", kind=kind))
 
         user = current_user()
 
         if kind == "deposit":
             if amount < MIN_DEPOSIT:
-                flash("Ø§ÙØ­Ø¯ Ø§ÙØ£Ø¯ÙÙ ÙÙØ¥ÙØ¯Ø§Ø¹ 300 Ø¬ÙÙÙ.")
+                flash("الحد الأدنى للإيداع 300 جنيه.")
                 return redirect(url_for("payment", kind=kind))
 
             image = request.files.get("receipt")
@@ -324,11 +316,11 @@ def payment(kind):
             )
 
             db.session.commit()
-            flash("ØªÙ ØªØ³Ø¬ÙÙ Ø·ÙØ¨ Ø§ÙØ¥ÙØ¯Ø§Ø¹ ÙÙÙØ±Ø§Ø¬Ø¹Ø©.")
+            flash("تم تسجيل طلب الإيداع للمراجعة.")
 
         else:
             if amount > MAX_WITHDRAWAL:
-                flash("Ø§ÙØ­Ø¯ Ø§ÙØ£ÙØµÙ ÙÙØ³Ø­Ø¨ 50,000 Ø¬ÙÙÙ.")
+                flash("الحد الأقصى للسحب 50,000 جنيه.")
                 return redirect(url_for("payment", kind=kind))
 
             try:
@@ -338,7 +330,7 @@ def payment(kind):
 
                 if Decimal(user.balance) < amount:
                     db.session.rollback()
-                    flash("Ø§ÙØ±ØµÙØ¯ Ø§ÙÙØªØ§Ø­ ØºÙØ± ÙØ§ÙÙ.")
+                    flash("الرصيد المتاح غير كافٍ.")
                     return redirect(url_for("payment", kind=kind))
 
                 user.balance = Decimal(user.balance) - amount
@@ -366,7 +358,7 @@ def payment(kind):
                 )
 
                 db.session.commit()
-                flash("ØªÙ ØªØ³Ø¬ÙÙ Ø·ÙØ¨ Ø§ÙØ³Ø­Ø¨.")
+                flash("تم تسجيل طلب السحب.")
 
             except Exception:
                 db.session.rollback()
@@ -375,7 +367,6 @@ def payment(kind):
         return redirect(url_for("dashboard"))
 
     return render_template("payment.html", kind=kind)
-
 
 @app.route("/admin")
 @login_required
@@ -397,7 +388,6 @@ def admin():
         users=users
     )
 
-
 @app.route("/admin/proof/<int:req_id>")
 @login_required
 @admin_required
@@ -412,7 +402,6 @@ def admin_proof(req_id):
         abort(404)
 
     return send_file(filepath, as_attachment=False)
-
 
 @app.post("/admin/review/<int:req_id>")
 @login_required
@@ -443,7 +432,7 @@ def review(req_id):
                 ).first()
 
                 if not proof:
-                    flash("ÙØ§ ÙÙØ¬Ø¯ Ø¥ÙØµØ§Ù ÙØ±ÙÙ.")
+                    flash("لا يوجد إيصال مرفق.")
                     return redirect(url_for("admin"))
 
                 user.balance = (
@@ -484,14 +473,13 @@ def review(req_id):
 
         payment_request.reviewed_at = datetime.utcnow()
         db.session.commit()
-        flash("ØªÙ ØªØ­Ø¯ÙØ« Ø§ÙØ·ÙØ¨.")
+        flash("تم تحديث الطلب.")
 
     except Exception:
         db.session.rollback()
         raise
 
     return redirect(url_for("admin"))
-
 
 def get_current_round():
     now = datetime.utcnow()
@@ -565,9 +553,9 @@ def get_current_round():
 
     return round_row, age, duration
 
-
 @app.route("/api/crash/state")
 @login_required
+@limiter.exempt
 def crash_state():
     round_row, age, duration = get_current_round()
 
@@ -595,17 +583,14 @@ def crash_state():
         "age": round(age, 2)
     })
 
-
 @app.route("/crash")
 @login_required
 def crash():
     return render_template("crash.html")
 
-
 @app.errorhandler(403)
 def forbidden(error):
-    return "ØºÙØ± ÙØ³ÙÙØ­.", 403
-
+    return "غير مسموح.", 403
 
 with app.app_context():
     db.create_all()
@@ -624,7 +609,6 @@ with app.app_context():
             )
         )
         db.session.commit()
-
 
 if __name__ == "__main__":
     app.run(
