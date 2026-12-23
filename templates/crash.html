@@ -57,6 +57,7 @@ Crash | BLACKLINE
   width: 100%;
   height: 100%;
   z-index: 2;
+  transform: scaleX(-1);
 }
 .city {
   position: absolute;
@@ -97,47 +98,50 @@ Crash | BLACKLINE
 }
 .crash-multi-big {
   position: absolute;
-  left: 0;
-  right: 0;
-  top: 36%;
-  text-align: center;
+  right: 16px;
+  bottom: 45px;
+  left: auto;
+  top: auto;
+  text-align: right;
   font-size: 54px;
   font-weight: 950;
   color: #fff;
   z-index: 4;
 }
+.countdown-dial {
+  position: absolute;
+  right: 12px;
+  top: 28%;
+  width: 120px;
+  height: 120px;
+  z-index: 5;
+}
+.countdown-dial svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
 .crash-count-big {
   position: absolute;
-  left: 16px;
-  top: 30%;
-  font-size: 60px;
+  right: -6px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 54px;
   font-weight: 950;
   color: #fff;
-  z-index: 5;
+  z-index: 6;
 }
 #plane {
   position: absolute;
   z-index: 6;
-  font-size: 38px;
-  color: #ffcc00;
+  font-size: 52px;
   line-height: 1;
-  right: 5%;
+  left: 5%;
   bottom: 8%;
-  transform: rotate(-15deg) scaleX(-1);
+  transform: rotate(15deg);
   filter: drop-shadow(0 0 8px #ffcc00) drop-shadow(0 0 18px #ff8a00);
-  transition: right 0.1s linear, bottom 0.1s linear, transform 0.2s linear;
-  text-shadow: 0 0 12px #ffcc00;
-}
-#plane::after {
-  content: "";
-  position: absolute;
-  left: -22px;
-  top: 50%;
-  width: 22px;
-  height: 3px;
-  background: linear-gradient(90deg, transparent, #ffcc00);
-  border-radius: 10px;
-  box-shadow: 0 0 8px #ffcc00;
+  transition: left 0.15s linear, bottom 0.15s linear, transform 0.2s linear;
+  will-change: left, bottom;
 }
 .crash-state {
   position: absolute;
@@ -377,7 +381,7 @@ Crash | BLACKLINE
   <div class="crash-arena">
     <div class="stars"></div>
     <svg class="flight-svg" viewBox="0 0 520 230" preserveAspectRatio="none">
-      <path id="flight-path" d="M 10 210 Q 130 205 230 150 T 500 20" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="6 8" opacity="0.7" />
+      <path id="flight-path" d="M 10 210 Q 130 205 230 150 T 500 20" fill="none" stroke="#ffcc00" stroke-width="4" stroke-linecap="round" opacity="0.95" />
     </svg>
     <div class="city"></div>
     <div class="crash-target-box">
@@ -386,8 +390,25 @@ Crash | BLACKLINE
       <span id="crash-after">بعد 7.0 ث من الإقلاع</span>
     </div>
     <div class="crash-multi-big" id="multiplier">1.00x</div>
-    <div class="crash-count-big" id="countdown-big">10</div>
-    <div id="plane">✈</div>
+    <div class="countdown-dial" id="countdown-dial">
+      <svg viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="52" fill="none" stroke="#ffffff22" stroke-width="3" />
+        <circle id="countdown-arc" cx="60" cy="60" r="52" fill="none" stroke="#00ff9d" stroke-width="5" stroke-linecap="round" stroke-dasharray="326" stroke-dashoffset="0" transform="rotate(-90 60 60)" />
+        <g fill="#fff">
+          <circle cx="60" cy="12" r="4" fill="#ff6a00" />
+          <circle cx="88" cy="20" r="4" />
+          <circle cx="105" cy="42" r="4" />
+          <circle cx="105" cy="72" r="4" />
+          <circle cx="88" cy="96" r="4" />
+          <circle cx="60" cy="106" r="4" />
+          <circle cx="32" cy="96" r="4" />
+          <circle cx="15" cy="72" r="4" />
+        </g>
+        <circle cx="60" cy="60" r="7" fill="#fff" />
+      </svg>
+      <div class="crash-count-big" id="countdown-big">10</div>
+    </div>
+    <div id="plane">🛩️</div>
     <div class="crash-state">
       <div id="connection-status">متصل بالخادم</div>
       <div id="round-message">جارٍ تحميل بيانات الجولة...</div>
@@ -654,16 +675,26 @@ Crash | BLACKLINE
     const plane = byId('plane');
     if (currentPhase === 'countdown') {
       const rem = Math.max(0, 10 - age);
-      setText('countdown-big', Math.ceil(rem));
+      const num = Math.ceil(rem);
+      setText('countdown-big', num);
+      const arc = document.getElementById('countdown-arc');
+      const dial = document.getElementById('countdown-dial');
+      if (arc) {
+        const pct = rem / 10;
+        arc.style.strokeDashoffset = String(326 * (1 - pct));
+      }
+      if (dial) dial.style.display = 'block';
       setText('phase-label', 'استعداد');
       setText('multiplier', '1.00x');
       setText('round-message', 'الجولة على وشك البدء');
-      plane.style.right = '5%';
+      plane.style.left = '5%';
       plane.style.bottom = '8%';
-      plane.style.transform = 'rotate(-15deg) scaleX(-1)';
+      plane.style.transform = 'rotate(15deg)';
       return;
     }
     if (currentPhase === 'live') {
+      const dialLive = document.getElementById('countdown-dial');
+      if (dialLive) dialLive.style.display = 'none';
       const elapsed = Math.max(0, age - 10);
       const calc = Math.min(crashAt, Math.exp(elapsed * 0.16));
       setText('countdown-big', '');
@@ -671,22 +702,24 @@ Crash | BLACKLINE
       setText('phase-label', 'الجولة جارية');
       setText('round-message', 'الجولة جارية الآن');
       const p = Math.min(1, Math.log(Math.max(1, calc)) / Math.log(10));
-      const right = 5 + p * 75;
+      const left = 5 + p * 70;
       const bottom = 8 + (p * p * 68) + (p * 12);
-      const angle = -15 - (p * 30);
-      plane.style.right = right + '%';
+      const angle = 15 - (p * 25);
+      plane.style.left = left + '%';
       plane.style.bottom = bottom + '%';
-      plane.style.transform = 'rotate(' + angle + 'deg) scaleX(-1)';
+      plane.style.transform = 'rotate(' + angle + 'deg)';
       return;
     }
+    const dialEnd = document.getElementById('countdown-dial');
+    if (dialEnd) dialEnd.style.display = 'none';
     setText('countdown-big', '');
     setText('phase-label', 'انتهت الجولة');
     setText('multiplier', crashAt.toFixed(2) + 'x');
     setText('last-result', crashAt.toFixed(2) + 'x');
     setText('round-message', 'انتهت الجولة عند ' + crashAt.toFixed(2) + 'x');
-    plane.style.right = '80%';
+    plane.style.left = '75%';
     plane.style.bottom = '76%';
-    plane.style.transform = 'rotate(-45deg) scaleX(-1)';
+    plane.style.transform = 'rotate(-10deg)';
   }
 
   byId('open-history').addEventListener('click', () => {
