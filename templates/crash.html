@@ -155,16 +155,17 @@ function tick(){
   st.online=Math.max(5100,Math.min(6400,st.online+rnd(-32,38)));
   txt('online-count',fmt(st.online)); pulse('online-count');
   if(phase==='live'){
-    st.totalWin+=rnd(80,900);
+    // مجموع الربح كبير وبيزيد مع المضاعف
+    let mult = parseFloat(($('multiplier').textContent||'1').replace('x','')) || 1;
+    let gain = Math.round((rnd(2500,8500) + mult * rnd(1800,4200)) / 100) * 100;
+    st.totalWin += gain;
     txt('total-win',fmt(st.totalWin)); pulse('total-win');
   } else if(phase==='countdown'){
-    // بين الجولات: مجموع الربح صفر - والاتنين التانيين يتحركوا بين الجولات بس
     st.totalWin=0; txt('total-win','0');
     st.bets+=rnd(2,9); st.totalBets+=rnd(250,1400);
     txt('bets-count',fmt(st.bets)); txt('total-bets',fmt(st.totalBets));
     ['bets-count','total-bets'].forEach(pulse);
   } else {
-    // فرقعت: صفر بردو
     st.totalWin=0; txt('total-win','0');
   }
   if(Math.random()<.4){let i=rnd(0,players.length-1);players[i]={name:String(rnd(10,99))+'********',bet:Math.round((rnd(80,3200)+Math.random())*100)/100,target:parseFloat((Math.random()*6+1.2).toFixed(1)),status:'waiting',win:0};renderPlayers(phase=='live'?parseFloat($('multiplier').textContent)||1:1);let rows=document.querySelectorAll('#players-rows tr');if(rows[i])rows[i].classList.add('new-player')}
