@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>إيداعات الحساب | BLACKLINE</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif}
+body{background:#eef2f5;color:#111;min-height:100vh;padding-bottom:90px}
+.head{background:#fff;padding:14px 16px;text-align:center;font-weight:900;font-size:18px;position:relative;border-bottom:1px solid #e5e7eb}
+.head a{position:absolute;right:14px;top:13px;text-decoration:none;font-size:20px;color:#111}
+.id-box{text-align:center;padding:14px 10px;font-size:15px;font-weight:800}
+.id-box span{color:#111;cursor:pointer}
+.section-title{text-align:center;color:#555;font-size:14px;margin:4px 0 10px}
+.wrap{max-width:480px;margin:0 auto;padding:0 12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pay-card{background:#fff;border-radius:10px;overflow:hidden;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.06);position:relative}
+.pay-card .logo{height:90px;display:flex;align-items:center;justify-content:center}
+.pay-card .logo span{font-size:28px;font-weight:900}
+.pay-card .name{background:#2f8ff0;color:#fff;text-align:center;padding:10px;font-size:14px;font-weight:700}
+.fast{position:absolute;top:8px;left:8px;background:#e11d48;color:#fff;font-size:10px;font-weight:900;padding:3px 8px;border-radius:4px}
+.history{background:#fff;border-radius:16px;padding:22px;text-align:center;margin-top:16px;color:#555;font-size:14px}
+.foot{font-size:11px;color:#888;text-align:center;line-height:1.6;margin-top:16px;padding:0 12px}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e5e7eb;display:flex;z-index:1000;padding:8px 0 calc(8px + env(safe-area-inset-bottom))}
+.nav-item{flex:1;text-align:center;text-decoration:none;color:#5b6b82;background:none;border:0;font-family:inherit}
+.nav-item .nav-ic{font-size:26px;display:block;line-height:1}
+.nav-item b{display:block;font-size:14px;font-weight:800;margin-top:4px}
+.nav-item.active{color:#2f7df6}
+#sheet{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;align-items:flex-start;justify-content:center;overflow:auto;padding:12px}
+#sheet.open{display:flex}
+.sheet{background:#fff;width:100%;max-width:440px;border-radius:18px;padding:18px 14px 16px;margin-top:10px;position:relative}
+.sheet .x{position:absolute;top:10px;left:10px;width:26px;height:26px;border-radius:50%;border:1px solid #2f7df6;color:#2f7df6;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;background:#fff}
+.sheet .big-logo{text-align:center;font-size:32px;font-weight:900;margin:6px 0 12px}
+.info{background:#3b9eff;color:#fff;border-radius:8px;padding:14px;font-size:13px;line-height:1.8;text-align:center}
+.copy-row{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px 0;font-weight:900;font-size:17px}
+.copy-row b{direction:ltr}
+.copy-row span{cursor:pointer;font-size:18px}
+.amount-row{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.amount-row label{white-space:nowrap;font-size:13px;font-weight:700}
+.amount-row input{flex:1;border:1.5px solid #dfe3e8;border-radius:6px;padding:10px;font-size:18px;font-weight:900;text-align:center;color:#2f7df6;outline:none}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.quick button{border:1.5px solid #ccc;background:#fff;border-radius:6px;padding:10px 4px;font-size:15px;font-weight:700;cursor:pointer}
+.quick button.active{border-color:#2f7df6;color:#2f7df6;background:#f0f7ff}
+.sender-row{display:flex;gap:8px;align-items:center;margin-bottom:2px}
+.sender-row label{white-space:nowrap;font-size:13px;font-weight:700}
+.sender-row input{flex:1;border:1.5px solid #dfe3e8;border-radius:6px;padding:10px;font-size:16px;outline:none;direction:ltr;text-align:left}
+.counter{font-size:11px;color:#888;margin:4px 0 12px;text-align:left}
+.upload-row{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}
+.upload-box{width:110px;height:110px;background:#a8a8a8;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:40px;cursor:pointer;flex-shrink:0;overflow:hidden;position:relative}
+.upload-box img{width:100%;height:100%;object-fit:cover}
+.upload-text{font-size:13px;line-height:1.8;color:#333}
+.upload-text small{color:#666}
+.go{width:100%;background:#00b800;color:#fff;border:0;border-radius:6px;padding:14px;font-size:18px;font-weight:900;cursor:pointer}
+#msg{font-size:13px;text-align:center;margin:8px 0;display:none}
+</style>
+</head>
+<body>
+<div class="head"><a href="/">→</a> إيداعات الحساب</div>
+<div class="wrap">
+  <div class="id-box">إعادة تعبئة الحساب <span onclick="copyId()">📋 {% if me %}{{ me.username }}{% else %}-{% endif %}</span></div>
+  <div class="section-title">موصى به</div>
+  <div class="grid">
+    <div class="pay-card" onclick="openPay('Etisalat Cash','01141699822','etisalat')"><span class="fast">FAST</span><div class="logo"><span style="color:#d11a2a">etisalat</span></div><div class="name">Etisalat Cash</div></div>
+    <div class="pay-card" onclick="openPay('Vodafone Cash','01141699822','vodafone')"><span class="fast">FAST</span><div class="logo"><span style="color:#e60000">vodafone</span></div><div class="name">Vodafone Cash</div></div>
+    <div class="pay-card" onclick="openPay('WE Pay','01141699822','we')"><div class="logo"><span style="color:#5b2d8e">we</span></div><div class="name">WE Pay</div></div>
+    <div class="pay-card" onclick="openPay('Orange Cash','01141699822','orange')"><div class="logo"><span style="color:#ff7a00">orange</span></div><div class="name">Orange Cash</div></div>
+    <div class="pay-card" onclick="openPay('InstaPay','01141699822','instapay')"><div class="logo"><span style="color:#1a3a8a">iXP</span></div><div class="name">InstaPay</div></div>
+    <div class="pay-card" onclick="openPay('Axis','01141699822','axis')"><div class="logo"><span style="color:#00b48a">axis</span></div><div class="name">Axis</div></div>
+  </div>
+  <div class="history"><b>سجل الإيداعات</b><br><span style="color:#999">لا توجد طلبات إيداع بعد</span></div>
+  <p class="foot">© BLACKLINE 2026 — جميع الحقوق محفوظة لدى شركة BLACKLINE<br>18+ | العب بمسؤولية</p>
+</div>
+
+<div class="bottom-nav">
+  <a class="nav-item" href="/"><span class="nav-ic">🏠</span><b>الرئيسية</b></a>
+  <a class="nav-item active" href="/payment/deposit"><span class="nav-ic">⬇</span><b>الإيداع</b></a>
+  <a class="nav-item" href="/payment/withdraw"><span class="nav-ic">⬆</span><b>السحب</b></a>
+  <a class="nav-item" href="/"><span class="nav-ic">⚙️</span><b>الإعدادات</b></a>
+</div>
+
+<div id="sheet" onclick="if(event.target==this) closeSheet()">
+  <div class="sheet">
+    <div class="x" onclick="closeSheet()">✕</div>
+    <div class="big-logo" id="big-logo" style="color:#e60000">vodafone</div>
+    <div class="info">قم بتحويل الأموال في غضون 10 دقيقة قبل إنشاء طلب الدفع باستخدام تفاصيل الدفع المقدمة أدناه.</div>
+    <div class="copy-row"><span onclick="copyNum()">📋</span><b id="pay-num">01141699822</b><span id="pay-label">رقم فودافون كاش</span></div>
+    <div class="amount-row"><input id="dep-amount" type="number" value="300" oninput="clearQuick()"><label>المبلغ (الحد الأدنى 300 EGP)</label></div>
+    <div class="quick">
+      <button onclick="setAmt(300,this)" class="active">300</button>
+      <button onclick="setAmt(600,this)">600</button>
+      <button onclick="setAmt(1500,this)">1500</button>
+      <button onclick="setAmt(3000,this)">3000</button>
+    </div>
+    <div class="sender-row"><input id="sender" type="tel" maxlength="11" placeholder="01XXXXXXXXX" oninput="updateCount(this)"><label>اكتب رقمك الذى ارسلت منه:</label></div>
+    <div class="counter"><span id="cnt">0</span>/11</div>
+    <div class="upload-row">
+      <label class="upload-box" id="up-box">+<input type="file" id="shot" accept="image/*" hidden onchange="previewShot(this)"></label>
+      <div class="upload-text">من فضلك قم بتحميل السكرين شوت<br>لعملية التحويل الناجحة:<br><small>(png, jpeg, jpg. الحجم الأقصى للملف هو 5 ميغا بايت)</small></div>
+    </div>
+    <div id="msg"></div>
+    <button class="go" onclick="confirmDep()">التأكيد</button>
+  </div>
+</div>
+
+<script>
+let curNum='01141699822', curName='Vodafone Cash';
+function openPay(name,num,code){
+  curName=name; curNum=num;
+  let colors={vodafone:'#e60000',etisalat:'#d11a2a',orange:'#ff7a00',we:'#5b2d8e',instapay:'#1a3a8a',axis:'#00b48a'};
+  let logos={vodafone:'vodafone',etisalat:'etisalat',orange:'orange',we:'we',instapay:'iXP',axis:'axis'};
+  document.getElementById('big-logo').textContent=logos[code];
+  document.getElementById('big-logo').style.color=colors[code];
+  document.getElementById('pay-num').textContent=num;
+  document.getElementById('pay-label').textContent='رقم '+name;
+  document.getElementById('sheet').classList.add('open');
+}
+function closeSheet(){ document.getElementById('sheet').classList.remove('open'); }
+function copyNum(){ navigator.clipboard.writeText(curNum); alert('تم نسخ الرقم: '+curNum); }
+function copyId(){ navigator.clipboard.writeText('{% if me %}{{ me.username }}{% endif %}'); alert('تم نسخ ID'); }
+function setAmt(v,btn){ document.getElementById('dep-amount').value=v; document.querySelectorAll('.quick button').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); }
+function clearQuick(){ document.querySelectorAll('.quick button').forEach(b=>b.classList.remove('active')); }
+function updateCount(inp){ document.getElementById('cnt').textContent=inp.value.length; }
+function previewShot(inp){
+  let f=inp.files[0]; if(!f) return;
+  if(f.size > 5*1024*1024){ alert('الصورة أكبر من 5 ميجا'); return; }
+  let r=new FileReader(); r.onload=e=>{ document.getElementById('up-box').innerHTML='<img src="'+e.target.result+'">'; }; r.readAsDataURL(f);
+}
+async function confirmDep(){
+  let amt=parseInt(document.getElementById('dep-amount').value||'0');
+  let sender=document.getElementById('sender').value.trim();
+  let shot=document.getElementById('shot').files[0];
+  let m=document.getElementById('msg');
+  if(amt < 300){ m.style.color='#c00'; m.textContent='الحد الأدنى للإيداع 300 جنيه'; m.style.display='block'; return; }
+  if(sender.length !== 11 || !sender.startsWith('01')){ m.style.color='#c00'; m.textContent='اكتب رقمك اللي حولت منه - 11 رقم ويبدأ بـ 01'; m.style.display='block'; return; }
+  if(!shot){ m.style.color='#c00'; m.textContent='ارفع سكرين شوت التحويل'; m.style.display='block'; return; }
+  m.style.color='green'; m.textContent='تم إرسال طلب الإيداع ✅ هنأكدهولك في خلال 10 دقايق'; m.style.display='block';
+  setTimeout(()=>{ window.location.href='/'; },1800);
+}
+</script>
+</body>
+</html>
