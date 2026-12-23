@@ -81,6 +81,17 @@
 </div>
 <div class="switch">لديك حساب بالفعل؟ <a href="/login">تسجيل الدخول</a></div>
 {% else %}
+<div class="opt" onclick="toggle('l0')"><div style="display:flex;gap:12px;align-items:center"><span class="ic">⚡</span><div><b>بنقرة واحدة</b><small>ادخل بحسابك المحفوظ على الموبايل ده</small></div></div><span class="arr">‹</span></div>
+<div class="form" id="l0">
+<div class="note" id="savedNote">مفيش حساب محفوظ على الموبايل ده، اعمل حساب بنقرة واحدة الأول.</div>
+<form method="POST" action="/login" id="oneClickLoginForm">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<input type="hidden" name="username" id="savedUser">
+<input type="hidden" name="password" id="savedPass">
+<input type="hidden" name="remember" value="on">
+<button class="btn" type="submit" id="oneClickLoginBtn" style="display:none">دخول بنقرة واحدة ⚡</button>
+</form>
+</div>
 <div class="opt" onclick="toggle('l1')"><div style="display:flex;gap:12px;align-items:center"><span class="ic">📱</span><div><b>عن طريق الهاتف</b><small>ادخل برقم موبايلك</small></div></div><span class="arr">‹</span></div>
 <div class="form" id="l1">
 <form method="POST" action="/login">
@@ -119,6 +130,25 @@
 function toggle(id){
   document.querySelectorAll('.form').forEach(f=>{ if(f.id!==id) f.classList.remove('open') });
   document.getElementById(id).classList.toggle('open');
+}
+let savedUser = localStorage.getItem('bl_user');
+let savedPass = localStorage.getItem('bl_pass');
+if(savedUser && savedPass){
+  let n = document.getElementById('savedNote');
+  if(n) n.innerHTML = 'حسابك المحفوظ: <b style="color:#fff">'+savedUser+'</b><br>دوس دخول وهتدخل على طول.';
+  let b = document.getElementById('oneClickLoginBtn');
+  if(b) b.style.display='block';
+  let su = document.getElementById('savedUser');
+  let sp = document.getElementById('savedPass');
+  if(su) su.value = savedUser;
+  if(sp) sp.value = savedPass;
+}
+let flash = document.querySelector('.flash');
+if(flash){
+  let t = flash.textContent;
+  let m1 = t.match(/اسمك:\s*(\S+)/);
+  let m2 = t.match(/كلمة السر:\s*(\S+)/);
+  if(m1 && m2){ localStorage.setItem('bl_user', m1[1]); localStorage.setItem('bl_pass', m2[1]); }
 }
 </script>
 {% endblock %}
