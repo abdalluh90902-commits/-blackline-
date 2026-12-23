@@ -280,7 +280,7 @@ def payment(kind):
             db.session.flush()
             db.session.add(PaymentProof(request_id=payment_request.id, filename=filename))
             db.session.commit()
-            flash("تم تسجيل طلب الإيداع للمراجعة.")
+            flash(f"تم إنشاء طلب إيداع {amount} ج.م عن طريق {method}، وهو قيد المراجعة.")
         else:
             if amount > MAX_WITHDRAWAL:
                 flash("الحد الأقصى للسحب 50,000 جنيه.")
@@ -297,12 +297,16 @@ def payment(kind):
                 db.session.flush()
                 db.session.add(Ledger(user_id=user.id, request_id=payment_request.id, kind="withdrawal_hold", amount=-amount, balance_after=user.balance))
                 db.session.commit()
-                flash("تم تسجيل طلب السحب.")
+                flash(f"تم إنشاء طلب سحب {amount} ج.م عن طريق {method}، وهو قيد المراجعة.")
             except Exception:
                 db.session.rollback()
                 raise
-        return redirect(url_for("dashboard"))
-    return render_template("payment.html", kind=kind)
+        if kind == "withdrawal":
+            return redirect(url_for("payment", kind="deposit", view="withdraw"))
+        return redirect(url_for("payment", kind=kind))
+    user = current_user()
+    my_requests = PaymentRequest.query.filter_by(user_id=user.id).order_by(PaymentRequest.created_at.desc()).limit(20).all()
+    return render_template("payment.html", kind=kind, my_requests=my_requests)
 
 @app.route("/deposit")
 @login_required
