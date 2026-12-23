@@ -53,10 +53,11 @@ input{width:55%;padding:12px;border:1.5px solid #ccc;border-radius:8px;font-size
 </style>
 </head>
 <body>
+{% set is_withdraw = (kind=='withdraw' or request.args.get('view')=='withdraw') %}
 <div class="top">BLACK<span>LINE</span></div>
 <div class="w">
-{% if kind=='withdraw' %}
-<div class="whead"><a href="/">➡</a><span>سحب الأموال</span><a href="/payment/withdraw">↻</a></div>
+{% if is_withdraw %}
+<div class="whead"><a href="/">➡</a><span>سحب الأموال</span><a href="/payment/deposit?view=withdraw">↻</a></div>
 <div class="winfo"><div>سحب الأموال من الحساب</div><div class="num2">📋 01141699822</div>
 <div class="balance">الرصيد المتاح<b>0 ج.م</b></div>
 <button class="req" onclick="alert('لا توجد طلبات سحب بعد')">طلبات السحب ⌄</button></div>
@@ -82,26 +83,26 @@ input{width:55%;padding:12px;border:1.5px solid #ccc;border-radius:8px;font-size
 <div class="hist"><b>سجل الإيداعات</b><p>لا توجد طلبات إيداع بعد</p></div>
 {% endif %}
 </div>
-
 <div class="modal" id="modal"><div class="pop">
 <button class="x" onclick="closeBox()">✕</button>
 <div class="ico" id="dIco">V</div><div class="logo" id="dLogo">vodafone</div>
-<div class="info">{% if kind=='withdraw' %}اكتب المبلغ ورقم المحفظة اللي هتستلم عليه، وهيتم مراجعة الطلب وتحويله في أسرع وقت.{% else %}قم بتحويل الأموال في غضون 10 دقيقة قبل إنشاء طلب باستخدام تفاصيل الدفع المقدمة أدناه.{% endif %}</div>
+<div class="info">{% if is_withdraw %}اكتب المبلغ ورقم المحفظة اللي هتستلم عليه، وهيتم مراجعة الطلب وتحويله في أسرع وقت.{% else %}قم بتحويل الأموال في غضون 10 دقيقة قبل إنشاء طلب باستخدام تفاصيل الدفع المقدمة أدناه.{% endif %}</div>
 <form method="POST" enctype="multipart/form-data" onsubmit="return checkForm()">
 <input type="hidden" name="method" id="method">
-{% if kind!='withdraw' %}
+<input type="hidden" name="kind" value="{% if is_withdraw %}withdraw{% else %}deposit{% endif %}">
+{% if not is_withdraw %}
 <div class="row"><span>رقم <span id="dName"></span></span><span class="num" onclick="navigator.clipboard.writeText('01141699822');alert('اتنسخ الرقم ✅')">📋 01141699822</span></div>
 {% endif %}
 <div class="row"><b>المبلغ (الحد الأدنى 300 EGP)</b><input id="amount" name="amount" type="number" value="300" min="300" required></div>
 <div class="presets">
-{% if kind=='withdraw' %}<button type="button" onclick="setAmt(3000,this)">MAX</button>{% else %}<button type="button" onclick="setAmt(3000,this)">3000</button>{% endif %}
+{% if is_withdraw %}<button type="button" onclick="setAmt(3000,this)">MAX</button>{% else %}<button type="button" onclick="setAmt(3000,this)">3000</button>{% endif %}
 <button type="button" onclick="setAmt(1500,this)">1500</button>
 <button type="button" onclick="setAmt(600,this)">600</button>
 <button type="button" class="sel" onclick="setAmt(300,this)">300</button>
 </div>
-<div class="row"><b>{% if kind=='withdraw' %}اكتب رقمك اللي هتستلم عليه:{% else %}اكتب رقمك الذي أرسلت منه:{% endif %}</b><input id="phone" name="phone" maxlength="11" placeholder="01XXXXXXXXX" required oninput="document.getElementById('cnt').textContent=this.value.length+'/11'"></div>
+<div class="row"><b>{% if is_withdraw %}اكتب رقمك اللي هتستلم عليه:{% else %}اكتب رقمك الذي أرسلت منه:{% endif %}</b><input id="phone" name="phone" maxlength="11" placeholder="01XXXXXXXXX" required oninput="document.getElementById('cnt').textContent=this.value.length+'/11'"></div>
 <div class="count" id="cnt">0/11</div>
-{% if kind=='withdraw' %}
+{% if is_withdraw %}
 <div class="warn">يجب إتمام أول إيداع قبل تفعيل السحب. <a href="/payment/deposit">اذهب للإيداع</a></div>
 {% else %}
 <div class="up"><div>من فضلك قم بتحميل السكرين شوت لعملية التحويل الناجحة:<br><small>(png, .jpeg, .jpg، الحجم الأقصى 5 ميغا بايت)</small></div>
@@ -109,11 +110,10 @@ input{width:55%;padding:12px;border:1.5px solid #ccc;border-radius:8px;font-size
 {% endif %}
 <button class="confirm">التأكيد</button>
 </form></div></div>
-
 <div class="nav">
 <a href="/"><span>🎮</span><b>الرئيسية</b></a>
-<a class="{% if kind!='withdraw' %}on{% endif %}" href="/payment/deposit"><span>⬇</span><b>الإيداع</b></a>
-<a class="{% if kind=='withdraw' %}on{% endif %}" href="/payment/withdraw"><span>⬆</span><b>السحب</b></a>
+<a class="{% if not is_withdraw %}on{% endif %}" href="/payment/deposit"><span>⬇</span><b>الإيداع</b></a>
+<a class="{% if is_withdraw %}on{% endif %}" href="/payment/deposit?view=withdraw"><span>⬆</span><b>السحب</b></a>
 <a href="/"><span>⚙️</span><b>الإعدادات</b></a>
 </div>
 <script>
