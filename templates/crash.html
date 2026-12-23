@@ -3,206 +3,121 @@
 {% block head %}
 <style>
 *{box-sizing:border-box}
-.crash{max-width:430px;margin:0 auto;padding:10px;direction:rtl;font-family:system-ui}
-.top{display:flex;justify-content:space-between;align-items:center;background:#1e1433;border:1px solid #2d2160;border-radius:14px;padding:10px 12px}
-.top b{color:#fff;font-size:18px}
-.top small{color:#b8aee0;display:block;font-size:11px}
-.top button{background:#00b25e;color:#fff;border:0;padding:9px 14px;border-radius:10px;font-weight:800;cursor:pointer}
-.graph{background:linear-gradient(180deg,#0a1a3d 0%,#0d224e 50%,#0a1430 100%);border:1px solid #1e3a6e;border-radius:18px;height:280px;position:relative;overflow:hidden;margin:12px 0}
-.graph::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.10) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.10) 1px,transparent 1px);background-size:100% 33%,33% 100%;opacity:.6}
-.graph::after{content:"";position:absolute;left:0;right:0;bottom:32px;height:1px;background:rgba(255,255,255,.3)}
-.dots{position:absolute;left:0;right:0;bottom:0;height:32px;display:flex;justify-content:space-between;padding:0 10px;align-items:center}
-.dots i{width:7px;height:7px;background:#8a9ab5;border-radius:50%;display:block;opacity:.7}
-#curve{position:absolute;left:0;bottom:32px;width:100%;height:200px;z-index:1}
-#mult{position:absolute;right:12px;bottom:38px;font-size:32px;font-weight:900;color:#fff;z-index:3;text-shadow:0 2px 10px rgba(0,0,0,.6)}
-#mult.crashed{color:#ff3b3b}
-#phase{position:absolute;top:12px;right:12px;background:rgba(0,0,0,.35);color:#fff;padding:5px 10px;border-radius:20px;font-size:12px;z-index:3}
-#round{position:absolute;top:12px;left:12px;color:#b8aee0;font-size:12px;z-index:3}
-#plane{position:absolute;font-size:36px;z-index:2;transition:left .15s linear,bottom .15s linear;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
-#boom{position:absolute;font-size:62px;z-index:4;display:none;filter:drop-shadow(0 10px 18px rgba(0,0,0,.8)) drop-shadow(0 0 25px rgba(255,80,0,.7));animation:boom .4s ease}
-@keyframes boom{0%{transform:scale(.4) rotate(-10deg);opacity:0}60%{transform:scale(1.25) rotate(5deg);opacity:1}100%{transform:scale(1) rotate(0)}}
-#crashBox{position:absolute;top:50%;left:12px;transform:translateY(-50%);background:rgba(10,15,35,.85);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:14px 16px;z-index:3;display:none;min-width:125px}
-#crashBox small{color:#fff;font-size:15px;display:block;text-align:center}
-#crashBox b{color:#fff;font-size:28px;display:block;text-align:center;margin:4px 0}
-#crashBox span{color:#8a9ab5;font-size:13px;display:block;text-align:center}
-.controls{background:#1e1433;border:1px solid #2d2160;border-radius:18px;padding:14px}
-.controls label{color:#b8aee0;font-size:12px;display:block;margin:8px 0 4px}
-.controls input{width:100%;background:#0f0a22;border:1px solid #2d2160;color:#fff;padding:12px;border-radius:12px;font-size:16px;outline:none;text-align:center}
-.row{display:flex;gap:8px;margin-top:12px}
-.row button{flex:1;padding:13px;border:0;border-radius:12px;font-weight:900;font-size:15px;cursor:pointer}
-#betBtn{background:#a855f7;color:#fff}
-#autoBtn{background:#ff7a00;color:#fff}
-#cashBtn{background:#00b25e;color:#fff;display:none}
-.stats{display:flex;justify-content:space-between;background:#2a1212;border:1px solid #3a1a1a;border-radius:12px;padding:10px;margin-top:12px;color:#fff;font-size:12px;text-align:center}
-.stats b{display:block;font-size:14px;margin-top:3px}
-.history{background:#1e1433;border-radius:14px;margin-top:12px;padding:10px;color:#b8aee0;font-size:12px}
-.history b{color:#fff}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:9999;padding:16px}
-.modal.open{display:flex}
-.modal-box{background:#1a1433;border-radius:20px;width:100%;max-width:380px;padding:18px;position:relative}
-.modal-box .close{position:absolute;top:12px;left:14px;background:none;border:0;color:#fff;font-size:22px;cursor:pointer}
-.modal-box h3{text-align:center;color:#fff;margin:4px 0 14px;font-size:20px}
-.modal-box label{color:#b8aee0;font-size:13px;display:block;text-align:right;margin:10px 0 4px}
-.modal-box input{width:100%;background:#fff;border:0;color:#111;padding:12px;border-radius:10px;font-size:16px;text-align:right;outline:none}
-.opt{display:flex;justify-content:space-between;gap:10px;margin-top:14px}
-.opt>div{flex:1}
-.opt h4{font-size:14px;margin:0 0 8px}
-.opt h4.green{color:#7ee787;text-align:left}
-.opt h4.red{color:#ff6b6b;text-align:left}
-.opt label{color:#fff;font-size:13px;display:flex;align-items:center;gap:6px;justify-content:flex-end;margin:6px 0;cursor:pointer}
-.opt input{width:auto}
-#startAuto{width:100%;background:#ff7a00;color:#fff;border:0;padding:14px;border-radius:12px;font-weight:900;font-size:16px;margin-top:16px;cursor:pointer}
-#stopAuto{width:100%;background:#ff3b3b;color:#fff;border:0;padding:12px;border-radius:12px;font-weight:800;margin-top:8px;display:none;cursor:pointer}
-#autoStatus{text-align:center;color:#7ee787;font-size:13px;margin-top:8px;display:none}
+.crash-page{max-width:420px;margin:0 auto;background:#0a0e2e;padding:8px;border-radius:14px;direction:rtl}
+.crash-top-btns{display:flex;gap:8px}
+.crash-top-btns button{flex:1;padding:9px;border-radius:8px;font-weight:800;font-size:14px;cursor:pointer}
+.btn-log{background:linear-gradient(90deg,#ff4d5e,#ff6a00);color:#fff;border:0}
+.btn-rules{background:#0a1230;color:#ff6a00;border:1.5px solid #ff6a00}
+.top-status{display:flex;justify-content:space-between;padding:6px 2px 0;font-size:11px;color:#8a93b8}
+.top-status .dot{width:6px;height:6px;border-radius:50%;background:#00e676;display:inline-block;margin-left:5px;box-shadow:0 0 5px #00e676}
+.crash-arena{position:relative;height:168px;margin-top:6px;border-radius:10px;overflow:hidden;background:#0a1230;background-image:radial-gradient(#ffffff12 1px,transparent 1px);background-size:24px 18px;border:1px solid #1a2450}
+.axis-y{position:absolute;left:10px;top:8px;bottom:18px;width:1px;background:#ffffff25;z-index:1}
+.axis-x{position:absolute;left:10px;right:10px;bottom:18px;height:1px;background:#ffffff25;z-index:1}
+.flight-svg{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+.crash-target-box{position:absolute;top:8px;left:14px;z-index:5;background:rgba(0,0,0,.85);border:1px solid #ffcc00;border-radius:8px;padding:5px 10px;text-align:center;color:#fff;min-width:112px}
+.crash-target-box small{display:block;font-size:10px;color:#ddd}
+.crash-target-box strong{display:block;font-size:20px;color:#ffcc00;line-height:1.1}
+.crash-target-box span{font-size:10px}
+.crash-multi-big{position:absolute;right:12px;bottom:24px;font-size:42px;font-weight:900;color:#fff;z-index:4;line-height:1}
+.crash-count-big{position:absolute;right:12px;top:28%;font-size:44px;font-weight:900;color:#fff;z-index:5;line-height:1}
+#plane-wrap{position:absolute;z-index:6;left:4%;bottom:12%;width:78px;height:48px;transition:left .1s linear,bottom .1s linear,transform .15s linear,opacity .3s}
+#plane{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 8px rgba(0,0,0,.5))}
+#plane-wrap.exploding{animation:planeBoom .9s ease-in forwards}
+#plane-wrap.exploding #plane{animation:planeBurn .9s ease-in forwards}
+@keyframes planeBoom{0%{transform:rotate(0deg) translate(0,0) scale(1);opacity:1}15%{transform:rotate(-18deg) translate(-6px,-4px) scale(1.05);opacity:1}35%{transform:rotate(35deg) translate(8px,6px) scale(.9);opacity:1}60%{transform:rotate(95deg) translate(14px,22px) scale(.7);opacity:.7}100%{transform:rotate(140deg) translate(20px,45px) scale(.4);opacity:0}}
+@keyframes planeBurn{0%{filter:drop-shadow(0 2px 8px rgba(0,0,0,.5)) brightness(1)}20%{filter:drop-shadow(0 0 18px #ffcc00) brightness(1.6) saturate(1.8)}50%{filter:drop-shadow(0 0 22px #ff4400) brightness(1.2) grayscale(.3)}100%{filter:drop-shadow(0 0 5px #000) brightness(.4) grayscale(1)}}
+#explosion{display:none;position:absolute;z-index:8;left:72%;bottom:62%;width:110px;height:110px;transform:translate(-50%,50%);pointer-events:none}
+#explosion.show{display:block}
+#explosion .fire{position:absolute;left:50%;top:50%;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;background:radial-gradient(circle,#fff 0%,#ffcc00 18%,#ff6a00 38%,#ff2200 58%,transparent 72%);animation:fireBoom .8s ease-out forwards}
+#explosion .fire2{position:absolute;left:50%;top:50%;width:95px;height:95px;margin:-47px 0 0 -47px;border-radius:50%;background:radial-gradient(circle,transparent 40%,rgba(255,140,0,.7) 55%,rgba(255,60,0,.35) 70%,transparent 80%);animation:fireRing .7s ease-out forwards}
+#explosion .smoke{position:absolute;left:50%;top:38%;width:44px;height:44px;margin-left:-22px;border-radius:50%;background:radial-gradient(circle,rgba(60,60,70,.85),rgba(30,30,35,.0) 70%);animation:smokeUp 1.1s ease-out forwards}
+#explosion .spark{position:absolute;left:50%;top:50%;width:6px;height:6px;border-radius:50%;background:#ffcc00;box-shadow:0 0 8px #ffcc00;animation:sparkFly .8s ease-out forwards}
+@keyframes fireBoom{0%{transform:scale(.2);opacity:1}25%{transform:scale(1.35);opacity:1}60%{transform:scale(1.05);opacity:.9}100%{transform:scale(1.6);opacity:0}}
+@keyframes fireRing{0%{transform:scale(.3);opacity:0}20%{transform:scale(1);opacity:1}100%{transform:scale(1.8);opacity:0}}
+@keyframes smokeUp{0%{transform:translateY(10px) scale(.6);opacity:.9}100%{transform:translateY(-38px) scale(1.7);opacity:0}}
+@keyframes sparkFly{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--sx),var(--sy)) scale(.2);opacity:0}}
+#flash{display:none;position:absolute;inset:0;background:radial-gradient(circle,rgba(255,204,0,.55) 0%,rgba(255,80,0,.25) 35%,transparent 65%);z-index:7;pointer-events:none}
+#flash.show{display:block;animation:flashOut .45s ease-out forwards}
+@keyframes flashOut{0%{opacity:.6}100%{opacity:0}}
+.crash-state{position:absolute;bottom:2px;left:0;right:0;text-align:center;color:#fff;font-weight:700;font-size:11px;z-index:5}
+.bet-box{margin-top:8px;background:#131839;border-radius:10px;padding:7px;display:flex;gap:6px}
+.bet-right{flex:1.35;display:flex;flex-direction:column;gap:6px}
+.bet-left{flex:1;display:flex;flex-direction:column;gap:6px}
+.bet-auto{background:#1a0f2e;border:1px solid #ff6a00;color:#ff8a00;border-radius:8px;padding:6px 4px;text-align:center;font-weight:800;font-size:11px;cursor:pointer;height:32px;display:flex;align-items:center;justify-content:center}
+.bet-auto.on{background:#ff6a00;color:#fff}
+.bet-amount-box{height:34px;display:flex;align-items:center;justify-content:space-between;gap:4px;background:#fff;border:0;border-radius:8px;padding:0 10px;overflow:hidden}
+.bet-amount-box input{flex:1;min-width:0;border:0;outline:none;font-size:17px;font-weight:900;text-align:right;background:#fff;color:#000;-webkit-appearance:none;appearance:none;padding:0}
+.bet-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.bet-grid button{background:#2a3060;color:#fff;border:0;border-radius:7px;padding:7px 4px;font-size:13px;font-weight:700}
+.bet-place{flex:1;background:linear-gradient(90deg,#ff6a00,#ff4d00);color:#fff;border:0;border-radius:8px;padding:8px 6px;font-weight:800;font-size:13px;min-height:32px}
+.online-box{display:flex;justify-content:space-between;align-items:center;background:#171b42;border:1px solid #2a3060;border-radius:8px;padding:7px 10px;margin-top:8px;color:#cdd0e4;font-size:12px;font-weight:600}
+.online-dot{width:7px;height:7px;border-radius:50%;background:#00e676;display:inline-block;margin-left:6px;box-shadow:0 0 6px #00e676}
+.online-num{color:#00e676;font-weight:800;font-size:13px}
+.pulse{animation:numPulse .6s ease}
+@keyframes numPulse{0%{color:#ffcc00}100%{color:#00e676}}
+.stats-bar strong span.pulse{animation:numPulse2 .6s ease}
+@keyframes numPulse2{0%{color:#ffcc00}100%{color:#fff}}
+.player-row.new-player{animation:slideIn .5s ease}
+@keyframes slideIn{0%{opacity:0;transform:translateY(-6px);background:rgba(0,230,118,.15)}100%{opacity:1;transform:none}}
+.stats-bar{display:flex;background:linear-gradient(90deg,#ff2e2e,#ff6a00);margin:8px -8px 0;padding:7px 4px;color:#fff;text-align:center}
+.stats-bar>div{flex:1}
+.stats-bar small{display:block;font-size:10px;font-weight:600}
+.stats-bar strong{display:block;font-size:13px;font-weight:800;margin-top:2px}
+.stats-bar span{display:block;font-size:9px;opacity:.9}
+.players-table{width:100%;color:#e8eaf5;font-size:12px;border-collapse:collapse}
+.players-table th{color:#8a93b8;font-size:11px;padding:7px 4px;text-align:center;border-bottom:1px solid #ffffff15}
+.players-table td{padding:6px 4px;text-align:center;border-bottom:1px solid #ffffff0d}
+.player-name{font-weight:700;color:#fff;font-size:12px}
+.player-online{display:block;font-size:9px;color:#7a81a8}
+.player-dot{width:6px;height:6px;border-radius:50%;background:#00e676;display:inline-block;margin-left:5px}
+.win-cell{color:#00e676;font-weight:700}.lose-cell{color:#ff5252;font-weight:700}.wait-cell{color:#9aa0c5}
+.player-row.cashed{background:rgba(0,230,118,.07)}.player-row.lost{background:rgba(255,82,82,.05)}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:9999;align-items:center;justify-content:center;padding:16px}
+.modal-overlay.open{display:flex}
+.modal-box{background:#171b42;border:1px solid #2a3060;border-radius:14px;width:100%;max-width:420px;max-height:80vh;overflow:auto;color:#fff;padding:14px;direction:rtl}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.modal-head h3{margin:0;font-size:17px;font-weight:900}
+.modal-close{background:#ff4d00;color:#fff;border:0;width:30px;height:30px;border-radius:50%;font-size:17px;cursor:pointer}
+.modal-box table{width:100%;border-collapse:collapse;font-size:13px}
+.modal-box th,.modal-box td{padding:8px 6px;text-align:center;border-bottom:1px solid #ffffff15}
+.modal-box th{color:#ffcc00}
+.rules-list{line-height:1.8;font-size:13px;color:#e8eaf5}.rules-list b{color:#ffcc00}
+#toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);background:#1c1c1e;color:#fff;padding:11px 18px;border-radius:8px;font-size:13px;font-weight:600;z-index:10001;opacity:0;pointer-events:none;transition:all .25s ease;box-shadow:0 8px 24px rgba(0,0,0,.5);border:1px solid #333;white-space:nowrap}
+#toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
 {% endblock %}
 {% block body %}
-<div class="crash">
-<div class="top"><div><small>الرصيد الحالي</small><b id="bal">0.00 ج.م</b></div><button onclick="location.href='/deposit'">+ إيداع</button></div>
-<div class="graph">
-<span id="phase">انتظار</span><span id="round">#1</span>
-<svg id="curve" viewBox="0 0 400 200" preserveAspectRatio="none"><path id="curvePath" d="M0,200 L0,200" stroke="#ffc107" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
-<div id="crashBox"><small>التوقع</small><b id="crashVal">3.01x</b><span id="crashRound">الجولة #981</span></div>
-<div id="plane">✈️</div><div id="boom">💥</div>
-<div id="mult">1.00x</div>
-<div class="dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-</div>
-<div class="controls">
-<label>مبلغ الرهان</label><input id="betAmount" type="number" value="20" min="1">
-<label>السحب التلقائي عند (x)</label><input id="cashAt" type="number" value="2" step="0.01" min="1.01">
-<div class="row"><button id="betBtn" onclick="placeManualBet()">وضع الرهان</button><button id="cashBtn" onclick="doCashout()">سحب @ <span id="cashMult">1.00x</span></button></div>
-<div class="row"><button id="autoBtn" onclick="openAuto()">▶ تشغيل تلقائي</button></div>
-<div id="autoStatus">🤖 التشغيل التلقائي شغال</div>
-<button id="stopAuto" onclick="stopAuto()">إيقاف التلقائي ✕</button>
-</div>
-<div class="stats"><div>عدد الرهانات<b id="sCount">0</b></div><div>مجموع الرهانات<b id="sTotal">0 ج.م</b></div><div>مجموع الربح<b id="sProfit">0 ج.م</b></div></div>
-<div class="history">آخر جولة: <b id="lastRound">-</b> | التوقع: <b id="lastCrash">-</b></div>
-</div>
-<div class="modal" id="autoModal">
-<div class="modal-box">
-<button class="close" onclick="closeAuto()">✕</button>
-<h3>تشغيل تلقائي</h3>
-<label>الرهان الأساسي</label><input id="autoBase" type="number" value="20" min="1">
-<label>الحد الأقصى لمبلغ الرهان</label><input id="autoMax" type="number" placeholder="أدخل المبلغ" min="1">
-<label>السحب التلقائي (x) (1.01)</label><input id="autoCash" type="number" value="2" step="0.01" min="1.01" placeholder="أدخل الفرص">
-<div class="opt">
-<div><h4 class="green">إذا ربحت</h4><label><input type="radio" name="onWin" value="base" checked> العودة إلى الرهان الأساسي</label><label><input type="radio" name="onWin" value="double"> ضاعف رهانك</label></div>
-<div><h4 class="red">إذا خسرت</h4><label><input type="radio" name="onLoss" value="base" checked> العودة إلى الرهان الأساسي</label><label><input type="radio" name="onLoss" value="double"> ضاعف رهانك</label></div>
-</div>
-<button id="startAuto" onclick="startAuto()">وضع الرهان الآلي</button>
-</div>
-</div>
+<section class="crash-page">
+<div class="crash-top-btns"><button type="button" class="btn-log" id="open-history">السجل</button><button type="button" class="btn-rules" id="open-rules">الأحكام و الشروط</button></div>
+<div class="top-status"><span><span class="dot"></span><span id="connection-status">متصل</span></span><span>الجولة: <b id="round-number" style="color:#fff">—</b> | آخر نتيجة: <b id="last-result" style="color:#ffcc00">—</b></span></div>
+<div class="crash-arena"><div class="axis-y"></div><div class="axis-x"></div><svg class="flight-svg" viewBox="0 0 420 168" preserveAspectRatio="none"><path id="flight-trail" d="M 18 140 Q 90 140 140 110" fill="none" stroke="#ffcc00" stroke-width="4" stroke-linecap="round" /></svg><div class="crash-target-box"><small>هتفرقع عند</small><strong id="crash-target">—</strong><span id="crash-after">بعد 7.0 ث من الإقلاع</span></div><div class="crash-multi-big" id="multiplier">1.00x</div><div class="crash-count-big" id="countdown-big">10</div><div id="plane-wrap"><img id="plane" src="/static/plane.png.PNG" alt="plane"></div><div id="explosion"><div class="fire"></div><div class="fire2"></div><div class="smoke"></div><div class="spark" style="--sx:-42px;--sy:-28px"></div><div class="spark" style="--sx:38px;--sy:-35px"></div><div class="spark" style="--sx:-30px;--sy:30px"></div><div class="spark" style="--sx:45px;--sy:18px"></div><div class="spark" style="--sx:0px;--sy:-48px"></div><div class="spark" style="--sx:-48px;--sy:5px"></div></div><div id="flash"></div><div class="crash-state"><div id="round-message">جارٍ تحميل بيانات الجولة...</div></div></div>
+<div class="bet-box"><div class="bet-right"><div class="bet-amount-box"><input id="bet-amount" type="text" inputmode="numeric" value="20"></div><div class="bet-grid"><button type="button" onclick="document.getElementById('bet-amount').value=10">10</button><button type="button" onclick="document.getElementById('bet-amount').value=50">50</button><button type="button" onclick="document.getElementById('bet-amount').value=100">100</button><button type="button" onclick="document.getElementById('bet-amount').value=400">400</button><button type="button" onclick="document.getElementById('bet-amount').value=1000">1000</button><button type="button" onclick="document.getElementById('bet-amount').value=5000">5000</button></div></div><div class="bet-left"><div class="bet-auto" id="auto-btn-1">تمكين التشغيل التلقائي</div><button class="bet-place" id="place-bet-button">وضع الرهان</button></div></div>
+<div class="bet-box"><div class="bet-right"><div class="bet-amount-box"><input id="bet-amount2" type="text" inputmode="numeric" value="20"></div><div class="bet-grid"><button type="button" onclick="document.getElementById('bet-amount2').value=10">10</button><button type="button" onclick="document.getElementById('bet-amount2').value=50">50</button><button type="button" onclick="document.getElementById('bet-amount2').value=100">100</button><button type="button" onclick="document.getElementById('bet-amount2').value=400">400</button><button type="button" onclick="document.getElementById('bet-amount2').value=1000">1000</button><button type="button" onclick="document.getElementById('bet-amount2').value=5000">5000</button></div></div><div class="bet-left"><div class="bet-auto" id="auto-btn-2">تمكين التشغيل التلقائي</div><button class="bet-place" id="cashout-button">وضع الرهان</button></div></div>
+<div class="online-box"><span style="font-weight:800;font-size:13px">Online</span><span><span class="online-dot"></span><span class="online-num" id="online-count">5,463</span> online</span></div>
+<div class="stats-bar"><div><small>عدد الرهانات</small><strong><span id="bets-count">7,889</span></strong></div><div><small>مجموع الرهانات</small><strong><span id="total-bets">487,846</span></strong><span>ج.م</span></div><div><small>مجموع الربح</small><strong><span id="total-win">234,838</span></strong><span>ج.م</span></div></div>
+<table class="players-table"><thead><tr><th>اسم المستخدم</th><th>الفرص</th><th>الرهان</th><th>الأرباح</th></tr></thead><tbody id="players-rows"></tbody></table>
+<div style="text-align:center;color:#9aa0c5;font-size:11px;padding:8px">الحالة: <span id="phase-label">جارٍ التحميل</span></div>
+</section>
+<div id="toast">رصيدك غير كافي</div>
+<div class="modal-overlay" id="history-modal"><div class="modal-box"><div class="modal-head"><h3>سجل الجولات</h3><button class="modal-close" onclick="document.getElementById('history-modal').classList.remove('open')">×</button></div><table><thead><tr><th>الجولة</th><th>فرقعت عند</th><th>الحالة</th></tr></thead><tbody id="history-rows"><tr><td colspan="3">جارٍ التحميل...</td></tr></tbody></table></div></div>
+<div class="modal-overlay" id="rules-modal"><div class="modal-box"><div class="modal-head"><h3>الأحكام و الشروط</h3><button class="modal-close" onclick="document.getElementById('rules-modal').classList.remove('open')">×</button></div><div class="rules-list"><p><b>1.</b> الطيارة بتطلع والمضاعف بيزيد من 1.00x، ولازم تسحب قبل ما تفرقع.</p><p><b>2.</b> حط رهانك قبل ما العداد يخلص، أقل رهان 10 ج.م.</p><p><b>3.</b> لو سحبت قبل الانفجار بتكسب الرهان × المضاعف، لو فرقعت قبلك بتخسر رهانك.</p><p><b>4.</b> التشغيل التلقائي بيحط الرهان لوحده كل جولة بنفس المبلغ.</p><p><b>5.</b> كل جولة ليها رقم ونتيجة مختلفة.</p><p><b>6.</b> العب بمبلغ تقدر تتحمله، ولازم تكون +18.</p></div></div></div>
 <script>
-let state={phase:'countdown',multiplier:1,round:1,crash_at:2,age:0};
-let myBet=null, hasBet=false, cashed=false;
-let balance=0, count=0, totalBet=0, profit=0;
-let shownCount=0, shownTotal=0, pendingCount=0, pendingTotal=0, baseProfit=0;
-let auto={on:false,base:20,max:0,cash:2,onWin:'base',onLoss:'base',nextBet:20,currentBet:0,waiting:false,cashedAt:0};
-async function loadBal(){try{let r=await fetch('/api/wallet');let d=await r.json();if(d.balance!==undefined){balance=Number(d.balance);document.getElementById('bal').textContent=balance.toLocaleString()+' ج.م'}}catch(e){}}
-loadBal();
-function openAuto(){document.getElementById('autoModal').classList.add('open')}
-function closeAuto(){document.getElementById('autoModal').classList.remove('open')}
-function startAuto(){
-  let base=Number(document.getElementById('autoBase').value||20);
-  let max=Number(document.getElementById('autoMax').value||0);
-  let cash=Number(document.getElementById('autoCash').value||2);
-  if(base<=0||cash<1.01){alert('اكتب رهان وسحب صحيح');return}
-  if(base>balance){alert('رصيدك مش كفاية');return}
-  auto.on=true; auto.base=base; auto.max=max; auto.cash=cash;
-  auto.onWin=document.querySelector('input[name="onWin"]:checked').value;
-  auto.onLoss=document.querySelector('input[name="onLoss"]:checked').value;
-  auto.nextBet=base; closeAuto();
-  document.getElementById('autoStatus').style.display='block';
-  document.getElementById('stopAuto').style.display='block';
-  document.getElementById('autoBtn').textContent='🤖 التلقائي شغال...';
-  document.getElementById('betAmount').value=base;
-  document.getElementById('cashAt').value=cash;
-  alert('تم تشغيل الرهان الآلي ✅');
-}
-function stopAuto(){auto.on=false;auto.waiting=false;document.getElementById('autoStatus').style.display='none';document.getElementById('stopAuto').style.display='none';document.getElementById('autoBtn').textContent='▶ تشغيل تلقائي';}
-function placeManualBet(){
-  if(state.phase!=='countdown'){alert('استنى الجولة الجاية');return}
-  if(hasBet){alert('انت حاطط رهان بالفعل');return}
-  let amt=Number(document.getElementById('betAmount').value);
-  if(amt<=0||amt>balance){alert('رصيدك مش كفاية');return}
-  myBet={amount:amt,cashAt:Number(document.getElementById('cashAt').value||2)}; hasBet=true; cashed=false;
-  balance-=amt; pendingCount++; pendingTotal+=amt; count++; totalBet+=amt;
-  updateStats(); updateBal(); document.getElementById('betBtn').textContent='تم وضع الرهان ✅';
-}
-function doCashout(){
-  if(!hasBet||cashed||state.phase!=='live')return;
-  let win=myBet.amount*state.multiplier;
-  profit+=win-myBet.amount; balance+=win; cashed=true;
-  updateStats(); updateBal();
-  document.getElementById('cashBtn').style.display='none';
-  alert('سحبت '+win.toFixed(2)+' ج.م عند '+state.multiplier.toFixed(2)+'x');
-}
-function updateBal(){document.getElementById('bal').textContent=balance.toLocaleString()+' ج.م'}
-function updateStats(liveMult=0){
-  document.getElementById('sCount').textContent=shownCount;
-  document.getElementById('sTotal').textContent=shownTotal.toLocaleString()+' ج.م';
-  let p=baseProfit;
-  if(hasBet && !cashed && liveMult>0){ p=baseProfit+(myBet.amount*liveMult-myBet.amount); } else { p=profit; }
-  document.getElementById('sProfit').textContent=p.toFixed(2)+' ج.م';
-}
-document.querySelectorAll('input[type="number"]').forEach(inp=>{
-  inp.addEventListener('blur', ()=>{ if(inp.value===''||inp.value===null) inp.value=0; });
-  inp.addEventListener('focus', ()=>{ if(inp.value==='0') inp.value=''; });
-});
-async function poll(){
-  try{
-    let r=await fetch('/api/crash/state'); if(!r.ok)return; let d=await r.json();
-    let prevPhase=state.phase, prevRound=state.round; state=d;
-    if(d.round!==prevRound){
-      shownCount=count; shownTotal=totalBet; baseProfit=profit; pendingCount=0; pendingTotal=0;
-      hasBet=false; cashed=false; myBet=null;
-      document.getElementById('betBtn').textContent='وضع الرهان';
-      document.getElementById('cashBtn').style.display='none';
-      document.getElementById('lastRound').textContent='#'+prevRound;
-      document.getElementById('lastCrash').textContent=d.crash_at+'x';
-    }
-    if(prevPhase==='live'&&d.phase==='crashed'&&auto.on&&auto.currentBet>0){
-      let won=auto.cashedAt>0;
-      if(won){ let w=auto.currentBet*auto.cashedAt; profit+=w-auto.currentBet; } else { profit-=auto.currentBet; }
-      if(won){ auto.nextBet=auto.onWin==='double'?auto.currentBet*2:auto.base; } else { auto.nextBet=auto.onLoss==='double'?auto.currentBet*2:auto.base; }
-      if(auto.max>0&&auto.nextBet>auto.max) auto.nextBet=auto.base;
-      if(auto.nextBet>balance){ alert('التلقائي وقف - رصيدك خلص'); stopAuto(); }
-      auto.currentBet=0; auto.cashedAt=0; updateStats(); updateBal();
-    }
-    if(auto.on&&d.phase==='countdown'&&!hasBet&&!auto.waiting){
-      let amt=auto.nextBet;
-      if(amt<=balance&&amt>0){ myBet={amount:amt,cashAt:auto.cash}; hasBet=true; cashed=false; auto.currentBet=amt; auto.waiting=true; balance-=amt; pendingCount++; pendingTotal+=amt; count++; totalBet+=amt; updateStats(); updateBal(); document.getElementById('betAmount').value=amt; document.getElementById('betBtn').textContent='تلقائي: '+amt+' ج.م ✅'; }
-    }
-    if(d.phase==='live') auto.waiting=false;
-    if(auto.on&&hasBet&&!cashed&&d.phase==='live'&&d.multiplier>=auto.cash){ let win=myBet.amount*d.multiplier; auto.cashedAt=d.multiplier; cashed=true; balance+=win; updateBal(); document.getElementById('cashBtn').style.display='none'; }
-    if(!auto.on&&hasBet&&!cashed&&d.phase==='live'){ document.getElementById('cashBtn').style.display='block'; document.getElementById('cashMult').textContent=d.multiplier.toFixed(2)+'x'; if(d.multiplier>=myBet.cashAt) doCashout(); }
-    if(prevPhase==='live'&&d.phase==='crashed'&&hasBet&&!cashed&&!auto.on){ profit-=myBet.amount; updateStats(); }
-    let el=document.getElementById('mult'); el.textContent=d.multiplier.toFixed(2)+'x';
-    el.className=d.phase==='crashed'?'crashed':'';
-    document.getElementById('phase').textContent=d.phase==='countdown'?'انتظار '+d.countdown+'s':d.phase==='live'?'مباشر 🔴':'انفجر 💥';
-    document.getElementById('round').textContent='#'+d.round;
-    let p=document.getElementById('plane');
-    let boom=document.getElementById('boom');
-    let crashBox=document.getElementById('crashBox');
-    let path=document.getElementById('curvePath');
-    if(d.phase==='crashed'){
-      p.style.display='none'; boom.style.display='block'; crashBox.style.display='block';
-      document.getElementById('crashVal').textContent=d.crash_at.toFixed(2)+'x';
-      document.getElementById('crashRound').textContent='الجولة #'+d.round;
-      let bx=Math.min(82, 15 + d.crash_at*18); boom.style.left=bx+'%'; boom.style.bottom='38%';
-      path.setAttribute('d', 'M0,200 C100,200 250,80 360,30');
-    } else {
-      p.style.display='block'; boom.style.display='none'; crashBox.style.display='none';
-      let xPct=Math.min(78, 8 + d.multiplier*9), yPct=Math.min(62, 12 + d.multiplier*7);
-      p.style.left=(10+xPct)+'%'; p.style.bottom=(18+yPct)+'%';
-      p.textContent='✈️';
-      let px=(10+xPct)/100*400;
-      let py=200-((18+yPct)/100*200);
-      path.setAttribute('d', `M0,200 C${px*0.3},200 ${px*0.75},${py+25} ${px},${py}`);
-    }
-    updateStats(d.phase==='live' ? d.multiplier : 0);
-  }catch(e){}
-}
-setInterval(poll,500); poll();
+(()=>{const $=id=>document.getElementById(id);let busy=false,age=0,got=0,phase='countdown',crash=1,round=null,last=null,retry=1000,timer=null,hist=[],players=[],st={bets:7889,totalBets:487846,totalWin:234838,online:5463},toastTimer=null;
+const txt=(i,v)=>{let e=$(i);if(e)e.textContent=v},rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a,fmt=(n,d)=>Number(n).toLocaleString('en-US',{minimumFractionDigits:d||0,maximumFractionDigits:d||0});
+function showToast(msg){let t=$('toast');t.textContent=msg;t.classList.add('show');if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2500)}
+async function getBalance(){try{let urls=['/api/wallet','/api/balance','/api/user','/api/me','/api/auth/me'];for(let u of urls){try{let r=await fetch(u,{credentials:'same-origin',headers:{'Accept':'application/json'}});if(!r.ok)continue;let d=await r.json();let b=d.balance??d.wallet??d.user?.balance??d.data?.balance??d.data?.wallet;if(b!==undefined&&b!==null)return Number(String(b).replace(/[^0-9.]/g,''))}catch(e){}} }catch(e){}let el=document.querySelector('#user-balance, #balance, .user-balance, .balance-amount, [data-balance]');if(el){let v=Number(String(el.textContent||el.dataset.balance||'').replace(/[^0-9.]/g,''));if(v||v===0)return v}if(window.userBalance!==undefined)return Number(window.userBalance);return null}
+async function doBet(amount,btn){let orig=btn.textContent;if(!amount||amount<10){showToast('أقل رهان 10 ج.م');return}btn.disabled=true;btn.textContent='جارٍ التحقق...';let bal=await getBalance();if(bal===null)bal=0;if(amount>bal){btn.textContent='رصيدك غير كافي';showToast('رصيدك غير كافي');setTimeout(()=>{btn.textContent=orig;btn.disabled=false},2500);return}if(phase!=='countdown'){showToast('الجولة بدأت، استنى الجولة الجاية');btn.textContent=orig;btn.disabled=false;return}btn.textContent='تم وضع الرهان '+amount+' ج.م';setTimeout(()=>{btn.textContent=orig;btn.disabled=false},3000)}
+function renderHist(){let b=$('history-rows');if(!hist.length){b.innerHTML='<tr><td colspan="3">لسه مفيش جولات</td></tr>';return}b.innerHTML=hist.map(h=>'<tr><td>#'+h.round+'</td><td style="color:'+(h.crash>=2?'#00e676':'#ff5252')+';font-weight:800">x'+h.crash.toFixed(2)+'</td><td>انتهت</td></tr>').join('')}
+function makePlayers(){players=[];for(let i=0;i<10;i++){players.push({name:String(rnd(10,99))+'********',bet:Math.round((rnd(80,3200)+Math.random())*100)/100,target:parseFloat((Math.random()*6+1.2).toFixed(1)),status:'waiting',win:0})}renderPlayers(1)}
+function renderPlayers(m){$('players-rows').innerHTML=players.map(p=>{let t='-',c='wait-cell',r='';if(p.status=='cashed'){t=fmt(p.win,2)+' ج.م';c='win-cell';r='cashed'}else if(p.status=='lost'){t='0 ج.م';c='lose-cell';r='lost'}else if(phase=='live'){t=fmt(p.bet*m,2)+' ج.م'}return '<tr class="player-row '+r+'"><td style="text-align:right"><span class="player-dot"></span><span class="player-name">'+p.name+'</span><span class="player-online">موجود الآن</span></td><td>x'+p.target.toFixed(0)+'</td><td>'+fmt(p.bet,2)+' ج.م</td><td class="'+c+'">'+t+'</td></tr>'}).join('')}
+function livePlayers(m){let ch=false;players.forEach(p=>{if(p.status=='waiting'&&m>=p.target){p.status='cashed';p.win=Math.round(p.bet*p.target*100)/100;ch=true}});renderPlayers(m)}
+function finishPlayers(){players.forEach(p=>{if(p.status=='waiting'){p.status='lost';p.win=0}});renderPlayers(crash)}
+function pulse(id){let e=$(id);if(!e)return;e.classList.remove('pulse');void e.offsetWidth;e.classList.add('pulse')}
+function tick(){st.online=Math.max(5100,Math.min(6400,st.online+rnd(-32,38)));st.bets+=rnd(2,9);st.totalBets+=rnd(250,1400);st.totalWin+=rnd(80,900);txt('online-count',fmt(st.online));txt('bets-count',fmt(st.bets));txt('total-bets',fmt(st.totalBets));txt('total-win',fmt(st.totalWin));['online-count','bets-count','total-bets','total-win'].forEach(pulse);if(Math.random()<.4){let i=rnd(0,players.length-1);players[i]={name:String(rnd(10,99))+'********',bet:Math.round((rnd(80,3200)+Math.random())*100)/100,target:parseFloat((Math.random()*6+1.2).toFixed(1)),status:'waiting',win:0};renderPlayers(phase=='live'?parseFloat($('multiplier').textContent)||1:1);let rows=document.querySelectorAll('#players-rows tr');if(rows[i])rows[i].classList.add('new-player')}}
+function trail(p){let t=$('flight-trail');if(!t)return;let x=18+p*285,y=124-p*p*87-p*17;let cx=x*0.55,cy=140;if(p<=0){t.setAttribute('d','M 18 140 L 18 140')}else{t.setAttribute('d','M 18 140 Q '+cx+' '+cy+' '+x+' '+y)};t.style.strokeDasharray='none';t.style.strokeDashoffset='0'}
+async function refresh(){if(busy)return;busy=true;try{let c=new AbortController();setTimeout(()=>c.abort(),5000);let r=await fetch('/api/crash/state',{cache:'no-store',credentials:'same-origin',headers:{'Accept':'application/json'},signal:c.signal});if(r.status==401){location.href='/login';return}if(!r.ok)throw 0;let d=await r.json();if(d.round!==last){last=d.round;makePlayers()}if(d.phase=='ended'&&!hist.find(h=>h.round==d.round)){hist.unshift({round:d.round,crash:Number(d.crash_at)});hist=hist.slice(0,10);renderHist()}round=d.round;age=Number(d.age);got=performance.now();phase=d.phase;crash=Number(d.crash_at);retry=1000;if(timer){clearTimeout(timer);timer=null}txt('connection-status','متصل');txt('round-number','#'+d.round);txt('crash-target','x'+crash.toFixed(2));txt('crash-after','بعد '+(Math.log(crash)/.16+10).toFixed(1)+' ث من الإقلاع');render()}catch(e){txt('connection-status','إعادة الاتصال...');if(timer)clearTimeout(timer);timer=setTimeout(refresh,retry);retry=Math.min(retry*1.5,3000)}finally{busy=false}}
+function render(){if(round==null)return;let a=age+(performance.now()-got)/1000,w=$('plane-wrap');if(phase=='countdown'){let rem=Math.max(0,10-a);txt('countdown-big',Math.ceil(rem));$('countdown-big').style.display='block';txt('phase-label','استعداد');txt('multiplier','1.00x');txt('round-message','الجولة على وشك البدء');$('explosion').classList.remove('show');$('flash').classList.remove('show');w.classList.remove('exploding');w.style.opacity='1';w.style.left='4%';w.style.bottom='12%';w.style.transform='rotate(0deg)';trail(0);renderPlayers(1);return}if(phase=='live'){let el=Math.max(0,a-10),calc=Math.min(crash,Math.exp(el*.16));$('countdown-big').style.display='none';txt('multiplier',calc.toFixed(2)+'x');txt('phase-label','الجولة جارية');txt('round-message','الجولة جارية الآن');$('explosion').classList.remove('show');$('flash').classList.remove('show');w.classList.remove('exploding');w.style.opacity='1';let p=Math.min(1,Math.log(Math.max(1,calc))/Math.log(10));w.style.left=(4+p*68)+'%';w.style.bottom=(12+p*p*52+p*10)+'%';w.style.transform='rotate('+(12-p*22)+'deg)';trail(p);livePlayers(calc);return}$('countdown-big').style.display='none';txt('phase-label','انتهت الجولة');txt('multiplier',crash.toFixed(2)+'x');txt('last-result',crash.toFixed(2)+'x');txt('round-message','فرقعت عند '+crash.toFixed(2)+'x');finishPlayers();w.style.left='72%';w.style.bottom='62%';if(!w.classList.contains('exploding')){w.classList.add('exploding')}let b=$('explosion');if(!b.classList.contains('show')){b.classList.remove('show');void b.offsetWidth;b.classList.add('show')}let f=$('flash');f.classList.remove('show');void f.offsetWidth;f.classList.add('show');trail(1)}
+$('open-history').onclick=()=>{renderHist();$('history-modal').classList.add('open')};$('open-rules').onclick=()=>$('rules-modal').classList.add('open');document.querySelectorAll('.modal-overlay').forEach(m=>m.onclick=e=>{if(e.target==m)m.classList.remove('open')});['auto-btn-1','auto-btn-2'].forEach(id=>{$(id).onclick=e=>{let on=e.target.textContent.includes('OFF');e.target.textContent=on?'التشغيل التلقائي : ON':'تمكين التشغيل التلقائي';e.target.classList.toggle('on',on)}});$('place-bet-button').onclick=()=>doBet(Number($('bet-amount').value),$('place-bet-button'));$('cashout-button').onclick=()=>doBet(Number($('bet-amount2').value),$('cashout-button'));
+makePlayers();refresh();setInterval(()=>{if(!busy&&!timer)refresh()},1000);setInterval(()=>{if(phase=='countdown'||phase=='live')render()},100);setInterval(tick,900)})();
 </script>
 {% endblock %}
