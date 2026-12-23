@@ -8,8 +8,6 @@
 .top b{color:#fff;font-size:18px}
 .top small{color:#b8aee0;display:block;font-size:11px}
 .top button{background:#00b25e;color:#fff;border:0;padding:9px 14px;border-radius:10px;font-weight:800;cursor:pointer}
-
-/* مجال الطيارة - زي 1xBet */
 .graph{background:linear-gradient(180deg,#0a1a3d 0%,#0d224e 50%,#0a1430 100%);border:1px solid #1e3a6e;border-radius:18px;height:280px;position:relative;overflow:hidden;margin:12px 0}
 .graph::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px);background-size:100% 33%,33% 100%;opacity:.5}
 .graph::after{content:"";position:absolute;left:0;right:0;bottom:32px;height:1px;background:rgba(255,255,255,.25)}
@@ -18,7 +16,6 @@
 #curve{position:absolute;left:0;bottom:32px;width:100%;height:200px;z-index:1}
 #mult{position:absolute;right:12px;bottom:38px;font-size:32px;font-weight:900;color:#fff;z-index:3;text-shadow:0 2px 10px rgba(0,0,0,.6)}
 #mult.crashed{color:#ff3b3b}
-#mult.small{font-size:32px}
 #phase{position:absolute;top:12px;right:12px;background:rgba(0,0,0,.35);color:#fff;padding:5px 10px;border-radius:20px;font-size:12px;z-index:3}
 #round{position:absolute;top:12px;left:12px;color:#b8aee0;font-size:12px;z-index:3}
 #plane{position:absolute;font-size:28px;z-index:2;transition:left .15s linear,bottom .15s linear;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
@@ -28,7 +25,6 @@
 #crashBox small{color:#fff;font-size:15px;display:block;text-align:center}
 #crashBox b{color:#fff;font-size:28px;display:block;text-align:center;margin:4px 0}
 #crashBox span{color:#8a9ab5;font-size:13px;display:block;text-align:center}
-
 .controls{background:#1e1433;border:1px solid #2d2160;border-radius:18px;padding:14px}
 .controls label{color:#b8aee0;font-size:12px;display:block;margin:8px 0 4px}
 .controls input{width:100%;background:#0f0a22;border:1px solid #2d2160;color:#fff;padding:12px;border-radius:12px;font-size:16px;outline:none;text-align:center}
@@ -63,7 +59,6 @@
 {% block body %}
 <div class="crash">
 <div class="top"><div><small>الرصيد الحالي</small><b id="bal">0.00 ج.م</b></div><button onclick="location.href='/deposit'">+ إيداع</button></div>
-
 <div class="graph">
 <span id="phase">انتظار</span><span id="round">#1</span>
 <svg id="curve" viewBox="0 0 400 200" preserveAspectRatio="none"><path id="curvePath" d="M0,200 L0,200" stroke="#ffc107" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
@@ -72,7 +67,6 @@
 <div id="mult">1.00x</div>
 <div class="dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 </div>
-
 <div class="controls">
 <label>مبلغ الرهان</label><input id="betAmount" type="number" value="20" min="1">
 <label>السحب التلقائي عند (x)</label><input id="cashAt" type="number" value="2" step="0.01" min="1.01">
@@ -84,7 +78,6 @@
 <div class="stats"><div>عدد الرهانات<b id="sCount">0</b></div><div>مجموع الرهانات<b id="sTotal">0 ج.م</b></div><div>مجموع الربح<b id="sProfit">0 ج.م</b></div></div>
 <div class="history">آخر جولة: <b id="lastRound">-</b> | التوقع: <b id="lastCrash">-</b></div>
 </div>
-
 <div class="modal" id="autoModal">
 <div class="modal-box">
 <button class="close" onclick="closeAuto()">✕</button>
@@ -99,14 +92,12 @@
 <button id="startAuto" onclick="startAuto()">وضع الرهان الآلي</button>
 </div>
 </div>
-
 <script>
 let state={phase:'countdown',multiplier:1,round:1,crash_at:2,age:0};
 let myBet=null, hasBet=false, cashed=false;
 let balance=0, count=0, totalBet=0, profit=0;
 let shownCount=0, shownTotal=0, pendingCount=0, pendingTotal=0, baseProfit=0;
 let auto={on:false,base:20,max:0,cash:2,onWin:'base',onLoss:'base',nextBet:20,currentBet:0,waiting:false,cashedAt:0};
-
 async function loadBal(){try{let r=await fetch('/api/wallet');let d=await r.json();if(d.balance!==undefined){balance=Number(d.balance);document.getElementById('bal').textContent=balance.toLocaleString()+' ج.م'}}catch(e){}}
 loadBal();
 function openAuto(){document.getElementById('autoModal').classList.add('open')}
@@ -154,12 +145,10 @@ function updateStats(liveMult=0){
   if(hasBet && !cashed && liveMult>0){ p=baseProfit+(myBet.amount*liveMult-myBet.amount); } else { p=profit; }
   document.getElementById('sProfit').textContent=p.toFixed(2)+' ج.م';
 }
-// لو مسحت الرقم يبقى 0
 document.querySelectorAll('input[type="number"]').forEach(inp=>{
   inp.addEventListener('blur', ()=>{ if(inp.value===''||inp.value===null) inp.value=0; });
   inp.addEventListener('focus', ()=>{ if(inp.value==='0') inp.value=''; });
 });
-
 async function poll(){
   try{
     let r=await fetch('/api/crash/state'); if(!r.ok)return; let d=await r.json();
@@ -188,8 +177,6 @@ async function poll(){
     if(auto.on&&hasBet&&!cashed&&d.phase==='live'&&d.multiplier>=auto.cash){ let win=myBet.amount*d.multiplier; auto.cashedAt=d.multiplier; cashed=true; balance+=win; updateBal(); document.getElementById('cashBtn').style.display='none'; }
     if(!auto.on&&hasBet&&!cashed&&d.phase==='live'){ document.getElementById('cashBtn').style.display='block'; document.getElementById('cashMult').textContent=d.multiplier.toFixed(2)+'x'; if(d.multiplier>=myBet.cashAt) doCashout(); }
     if(prevPhase==='live'&&d.phase==='crashed'&&hasBet&&!cashed&&!auto.on){ profit-=myBet.amount; updateStats(); }
-
-    // الرسم - زي 1xBet
     let el=document.getElementById('mult'); el.textContent=d.multiplier.toFixed(2)+'x';
     el.className=d.phase==='crashed'?'crashed':'';
     document.getElementById('phase').textContent=d.phase==='countdown'?'انتظار '+d.countdown+'s':d.phase==='live'?'مباشر 🔴':'انفجر 💥';
@@ -203,7 +190,6 @@ async function poll(){
       document.getElementById('crashVal').textContent=d.crash_at.toFixed(2)+'x';
       document.getElementById('crashRound').textContent='الجولة #'+d.round;
       let bx=Math.min(82, 15 + d.crash_at*18); boom.style.left=bx+'%'; boom.style.bottom='38%';
-      crashBox.style.display='block';
       path.setAttribute('d', 'M0,200 Q200,190 340,60');
     } else {
       p.style.display='block'; boom.style.display='none'; crashBox.style.display='none';
