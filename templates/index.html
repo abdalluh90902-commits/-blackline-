@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BLACKLINE | الألعاب</title>
+{% if not me %}
+<script>
+if(!localStorage.getItem('blackline_account')){ window.location.href='/register'; }
+</script>
+{% endif %}
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif}
 body{background:#0b0b1a;color:#fff;min-height:100vh}
