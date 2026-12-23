@@ -26,28 +26,36 @@
 <div class="home">
 <div class="top-title">
 <div><h2>الألعاب</h2><p>اختر لعبة للعرض أو تابع طلبات حسابك.</p></div>
-<button class="crash-btn" onclick="location.href='/crash'">✈ افتح Crash</button>
+<button class="crash-btn" onclick="goCrash()">✈ افتح Crash</button>
 </div>
 
 <div class="deposit-row">
 <div style="flex:1"><small>الرصيد الحالي</small><b id="home-balance">0.00 ج.م</b></div>
-<button class="deposit-btn" onclick="location.href='/deposit'">+ إيداع</button>
+<button class="deposit-btn" onclick="goDeposit()">+ إيداع</button>
 </div>
 
 <div class="games">
-<div class="game-card" onclick="location.href='/crash'"><div class="emo">✈️</div><h3>Crash</h3><p>لعبة الطيارة - جولات Crash.</p><button class="btn">فتح اللعبة</button></div>
-<div class="game-card locked" onclick="showToast('سيتم التشغيل قريبا')"><div class="emo">🍎</div><h3>Apple Of Fortune</h3><p>سيتم التشغيل قريباً.</p><button class="btn">قريباً</button></div>
-<div class="game-card locked" onclick="showToast('سيتم التشغيل قريبا')"><div class="emo">🔥</div><h3>Brave Fire</h3><p>سيتم التشغيل قريباً.</p><button class="btn">قريباً</button></div>
-<div class="game-card locked" onclick="showToast('سيتم التشغيل قريبا')"><div class="emo">🛩️</div><h3>Aviator</h3><p>سيتم التشغيل قريباً.</p><button class="btn">قريباً</button></div>
-<div class="game-card locked" onclick="showToast('سيتم التشغيل قريبا')"><div class="emo">🐔🧟</div><h3>Chicken Vs Zombies</h3><p>سيتم التشغيل قريباً.</p><button class="btn">قريباً</button></div>
-<div class="game-card locked" onclick="showToast('سيتم التشغيل قريبا')"><div class="emo">🐔</div><h3>Chicken Road</h3><p>سيتم التشغيل قريباً.</p><button class="btn">قريباً</button></div>
+<div class="game-card" onclick="goCrash()"><div class="emo">✈️</div><h3>Crash</h3><p>لعبة الطيارة - جولات Crash.</p><button class="btn">فتح اللعبة</button></div>
+<div class="game-card locked" onclick="goLoginToast()"><div class="emo">🍎</div><h3>Apple Of Fortune</h3><p>سيتم التشغيل قريباً.</p><button class="btn">قريباً</button></div>
+<div class="game-card locked" onclick="goLoginToast()"><div class="emo">🔥</div><h3>Brave Fire</h3><p>سيتم التشغيل قريباً.</p><button class="btn">قريباً</button></div>
+<div class="game-card locked" onclick="goLoginToast()"><div class="emo">🛩️</div><h3>Aviator</h3><p>سيتم التشغيل قريباً.</p><button class="btn">قريباً</button></div>
+<div class="game-card locked" onclick="goLoginToast()"><div class="emo">🐔🧟</div><h3>Chicken Vs Zombies</h3><p>سيتم التشغيل قريباً.</p><button class="btn">قريباً</button></div>
+<div class="game-card locked" onclick="goLoginToast()"><div class="emo">🐔</div><h3>Chicken Road</h3><p>سيتم التشغيل قريباً.</p><button class="btn">قريباً</button></div>
 </div>
 </div>
-<div id="toast">سيتم التشغيل قريبا</div>
+<div id="toast">سجل دخول الأول عشان تلعب</div>
 <script>
+{% if session.get('user_id') or session.get('user') or session.get('username') %}
+let IS_LOGIN = true;
+{% else %}
+let IS_LOGIN = false;
+{% endif %}
 let toastTimer=null;
 function showToast(m){let t=document.getElementById('toast');t.textContent=m;t.classList.add('show');if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2500)}
-async function loadBalance(){try{for(let u of ['/api/wallet','/api/balance','/api/user','/api/me']){try{let r=await fetch(u,{credentials:'same-origin'});if(!r.ok)continue;let d=await r.json();let b=d.balance??d.wallet??d.user?.balance??d.data?.balance;if(b!==undefined&&b!==null){document.getElementById('home-balance').textContent=Number(b).toLocaleString('en-US')+' ج.م';return}}catch(e){}}let el=document.querySelector('#user-balance,.balance-amount');if(el)document.getElementById('home-balance').textContent=el.textContent}catch(e){}}
+function goCrash(){if(!IS_LOGIN){location.href='/login';return}location.href='/crash'}
+function goDeposit(){if(!IS_LOGIN){location.href='/login';return}location.href='/deposit'}
+function goLoginToast(){if(!IS_LOGIN){location.href='/login';return}showToast('سيتم التشغيل قريبا')}
+async function loadBalance(){if(!IS_LOGIN)return;try{for(let u of ['/api/wallet','/api/balance','/api/user','/api/me']){try{let r=await fetch(u,{credentials:'same-origin'});if(!r.ok)continue;let d=await r.json();let b=d.balance??d.wallet??d.user?.balance??d.data?.balance;if(b!==undefined&&b!==null){document.getElementById('home-balance').textContent=Number(b).toLocaleString('en-US')+' ج.م';return}}catch(e){}}let el=document.querySelector('#user-balance,.balance-amount');if(el)document.getElementById('home-balance').textContent=el.textContent}catch(e){}}
 loadBalance();
 </script>
 {% endblock %}
