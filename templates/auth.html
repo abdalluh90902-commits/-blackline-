@@ -1,50 +1,124 @@
 {% extends "base.html" %}
-{% block title %}{% if mode=='register' %}إنشاء حساب{% else %}تسجيل دخول{% endif %} | BLACKLINE{% endblock %}
+{% block title %}التسجيل | BLACKLINE{% endblock %}
 {% block head %}
 <style>
-.auth{max-width:380px;margin:30px auto;padding:16px;direction:rtl}
-.auth-box{background:#1e1433;border:1px solid #2d2160;border-radius:20px;padding:22px}
-.auth-box h2{color:#fff;text-align:center;font-size:26px;margin:0 0 6px}
-.auth-box p{color:#b8aee0;text-align:center;font-size:13px;margin:0 0 18px}
-.auth-box label{color:#b8aee0;font-size:13px;display:block;margin:12px 0 5px}
-.auth-box input[type="text"],.auth-box input[type="password"]{width:100%;background:#0f0a22;border:1px solid #2d2160;color:#fff;padding:13px;border-radius:12px;font-size:16px;outline:none;box-sizing:border-box}
-.remember{display:flex;align-items:center;gap:8px;margin:16px 0 4px;color:#fff;font-size:14px;cursor:pointer}
-.remember input{width:18px;height:18px;accent-color:#00b25e;cursor:pointer}
-.auth-btn{width:100%;background:#a855f7;color:#fff;border:0;padding:14px;border-radius:12px;font-weight:900;font-size:16px;margin-top:14px;cursor:pointer}
-.switch{text-align:center;color:#b8aee0;font-size:13px;margin-top:16px}
-.switch a{color:#a855f7;font-weight:800;text-decoration:none}
+*{box-sizing:border-box}
+.auth{max-width:430px;margin:0 auto;padding:14px;direction:rtl;font-family:system-ui}
+.auth h1{color:#fff;text-align:center;font-size:26px;margin:8px 0 14px}
+.hero{background:linear-gradient(180deg,#2d2160,#1e1433);border:1px solid #2d2160;border-radius:18px;height:130px;display:flex;align-items:center;justify-content:center;font-size:58px;overflow:hidden;margin-bottom:16px}
+.opt{background:#1e1433;border:1px solid #2d2160;border-radius:16px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;margin-bottom:10px}
+.opt:active{background:#2a1d55}
+.opt b{color:#fff;font-size:17px}
+.opt small{color:#b8aee0;font-size:12px;display:block;margin-top:2px}
+.opt .ic{width:38px;height:38px;border-radius:50%;background:#2d2160;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.opt .arr{color:#b8aee0;font-size:18px}
+.form{display:none;background:#1e1433;border:1px solid #2d2160;border-radius:16px;padding:16px;margin:-4px 0 12px}
+.form.open{display:block}
+.form label{color:#b8aee0;font-size:13px;display:block;margin:10px 0 5px}
+.form label:first-child{margin-top:0}
+.form input{width:100%;background:#0f0a22;border:1px solid #2d2160;color:#fff;padding:13px;border-radius:12px;font-size:16px;outline:none}
+.form input::placeholder{color:#6b5fa8}
+.btn{width:100%;background:#a855f7;color:#fff;border:0;padding:14px;border-radius:12px;font-weight:900;font-size:16px;margin-top:14px;cursor:pointer}
+.btn.green{background:#00b25e}
+.btn.google{background:#fff;color:#111}
+.remember{display:flex;align-items:center;gap:8px;margin:14px 0 2px;color:#fff;font-size:14px}
+.remember input{width:18px;height:18px;accent-color:#00b25e}
+.switch{text-align:center;color:#b8aee0;font-size:14px;margin:16px 0 4px}
+.switch a{color:#4da3ff;font-weight:800;text-decoration:none}
+.age{text-align:center;color:#8a9ab5;font-size:12px;margin-top:12px}
 .flash{background:#ff3b3b;color:#fff;padding:10px;border-radius:10px;text-align:center;font-size:13px;margin-bottom:12px}
+.note{color:#b8aee0;font-size:12px;text-align:center;margin-top:8px;line-height:1.6}
 </style>
 {% endblock %}
 {% block body %}
 <div class="auth">
-<div class="auth-box">
+<h1>{% if mode=='register' %}التسجيل{% else %}تسجيل الدخول{% endif %}</h1>
+<div class="hero">🏀 ⚽ 🎾</div>
 {% with msgs=get_flashed_messages() %}{% if msgs %}{% for m in msgs %}<div class="flash">{{ m }}</div>{% endfor %}{% endif %}{% endwith %}
 {% if mode=='register' %}
-<h2>إنشاء حساب</h2><p>سجل مرة واحدة وهتفضل داخل على طول</p>
-<form method="POST">
+<div class="opt" onclick="toggle('f1')"><div style="display:flex;gap:12px;align-items:center"><span class="ic">⚡</span><div><b>بنقرة واحدة</b><small>حساب جاهز في ثانية من غير بيانات</small></div></div><span class="arr">‹</span></div>
+<div class="form" id="f1">
+<form method="POST" action="/register">
 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-<label>اسم المستخدم</label>
-<input type="text" name="username" placeholder="مثال: abdallah" required>
-<label>كلمة المرور (10 حروف على الأقل)</label>
-<input type="password" name="password" placeholder="••••••••••" required>
+<input type="hidden" name="method" value="one_click">
+<div class="note">هنديلك اسم مستخدم وكلمة سر جاهزين، وتحفظهم عندك.<br>هتفضل داخل على طول.</div>
 <label class="remember"><input type="checkbox" name="remember" checked> تذكرني - افضل مسجل دخول على طول</label>
-<button class="auth-btn">إنشاء حساب</button>
+<button class="btn">إنشاء حساب بنقرة واحدة ⚡</button>
 </form>
-<div class="switch">عندك حساب؟ <a href="/login">سجل دخول</a></div>
+</div>
+<div class="opt" onclick="toggle('f2')"><div style="display:flex;gap:12px;align-items:center"><span class="ic">📱</span><div><b>عن طريق الهاتف</b><small>سجل برقم موبايلك</small></div></div><span class="arr">‹</span></div>
+<div class="form" id="f2">
+<form method="POST" action="/register">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<input type="hidden" name="method" value="phone">
+<label>رقم الهاتف</label><input type="text" name="phone" placeholder="01xxxxxxxxx" required>
+<label>كلمة المرور (10 حروف على الأقل)</label><input type="password" name="password" placeholder="••••••••••" required>
+<label class="remember"><input type="checkbox" name="remember" checked> تذكرني</label>
+<button class="btn">إنشاء حساب بالهاتف</button>
+</form>
+</div>
+<div class="opt" onclick="toggle('f3')"><div style="display:flex;gap:12px;align-items:center"><span class="ic">✉️</span><div><b>عبر البريد الإلكتروني</b><small>سجل بإيميلك</small></div></div><span class="arr">‹</span></div>
+<div class="form" id="f3">
+<form method="POST" action="/register">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<input type="hidden" name="method" value="email">
+<label>البريد الإلكتروني</label><input type="text" name="username" placeholder="example@gmail.com" required>
+<label>كلمة المرور (10 حروف على الأقل)</label><input type="password" name="password" placeholder="••••••••••" required>
+<label class="remember"><input type="checkbox" name="remember" checked> تذكرني</label>
+<button class="btn">إنشاء حساب بالإيميل</button>
+</form>
+</div>
+<div class="opt" onclick="toggle('f4')"><div style="display:flex;gap:12px;align-items:center"><span class="ic">G</span><div><b>من خلال وسائل التواصل</b><small>ادخل بإيميل جوجل بتاعك</small></div></div><span class="arr">‹</span></div>
+<div class="form" id="f4">
+<form method="POST" action="/register">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<input type="hidden" name="method" value="google">
+<label>إيميل جوجل</label><input type="text" name="username" placeholder="example@gmail.com" required>
+<label>كلمة المرور (10 حروف على الأقل)</label><input type="password" name="password" placeholder="••••••••••" required>
+<label class="remember"><input type="checkbox" name="remember" checked> تذكرني</label>
+<button class="btn google">متابعة بـ Google</button>
+</form>
+</div>
+<div class="switch">لديك حساب بالفعل؟ <a href="/login">تسجيل الدخول</a></div>
 {% else %}
-<h2>تسجيل دخول</h2><p>ادخل بنفس اسم المستخدم اللي سجلت بيه</p>
-<form method="POST">
+<div class="opt" onclick="toggle('l1')"><div style="display:flex;gap:12px;align-items:center"><span class="ic">📱</span><div><b>عن طريق الهاتف</b><small>ادخل برقم موبايلك</small></div></div><span class="arr">‹</span></div>
+<div class="form" id="l1">
+<form method="POST" action="/login">
 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-<label>اسم المستخدم أو الإيميل</label>
-<input type="text" name="username" placeholder="abdallah أو abdallah@gmail.com" required>
-<label>كلمة المرور</label>
-<input type="password" name="password" placeholder="••••••••••" required>
-<label class="remember"><input type="checkbox" name="remember" checked> تذكرني - افضل مسجل دخول على طول</label>
-<button class="auth-btn">دخول</button>
+<label>رقم الهاتف</label><input type="text" name="phone" placeholder="01xxxxxxxxx" required>
+<label>كلمة المرور</label><input type="password" name="password" required>
+<label class="remember"><input type="checkbox" name="remember" checked> تذكرني</label>
+<button class="btn green">دخول بالهاتف</button>
 </form>
+</div>
+<div class="opt" onclick="toggle('l2')"><div style="display:flex;gap:12px;align-items:center"><span class="ic">✉️</span><div><b>عبر البريد الإلكتروني</b><small>ادخل بإيميلك</small></div></div><span class="arr">‹</span></div>
+<div class="form" id="l2">
+<form method="POST" action="/login">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>البريد الإلكتروني أو اسم المستخدم</label><input type="text" name="username" placeholder="abdallah أو abdallah@gmail.com" required>
+<label>كلمة المرور</label><input type="password" name="password" required>
+<label class="remember"><input type="checkbox" name="remember" checked> تذكرني</label>
+<button class="btn green">دخول</button>
+</form>
+</div>
+<div class="opt" onclick="toggle('l3')"><div style="display:flex;gap:12px;align-items:center"><span class="ic">G</span><div><b>من خلال وسائل التواصل</b><small>ادخل بإيميل جوجل</small></div></div><span class="arr">‹</span></div>
+<div class="form" id="l3">
+<form method="POST" action="/login">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>إيميل جوجل</label><input type="text" name="username" placeholder="example@gmail.com" required>
+<label>كلمة المرور</label><input type="password" name="password" required>
+<label class="remember"><input type="checkbox" name="remember" checked> تذكرني</label>
+<button class="btn google">دخول بـ Google</button>
+</form>
+</div>
 <div class="switch">معندكش حساب؟ <a href="/register">إنشاء حساب</a></div>
 {% endif %}
+<div class="age">18+ • العب بمسؤولية</div>
 </div>
-</div>
+<script>
+function toggle(id){
+  document.querySelectorAll('.form').forEach(f=>{ if(f.id!==id) f.classList.remove('open') });
+  document.getElementById(id).classList.toggle('open');
+}
+</script>
 {% endblock %}
