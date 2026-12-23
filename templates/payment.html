@@ -164,7 +164,7 @@ document.getElementById('my-reqs-list').innerHTML = items.length ? items.map(fun
 }
 function closeBox(){document.getElementById('modal').style.display='none'}
 function setAmt(v,btn){document.getElementById('amount').value=v;document.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));btn.classList.add('sel')}
-function preview(inp){if(inp.files[0]){var r=new FileReader();r.onload=e=>{document.getElementById('upbox').innerHTML='<img src="'+e.target.result+'">'};r.readAsDataURL(inp.files[0])}}
+function preview(inp){if(inp.files[0]){var r=new FileReader();r.onload=e=>{var box=document.getElementById('upbox');box.style.backgroundImage='url('+e.target.result+')';box.style.backgroundSize='cover';box.style.backgroundPosition='center';box.style.color='transparent'};r.readAsDataURL(inp.files[0])}}
 function checkForm(){
 var allowed=['Vodafone Cash','Orange Cash','Etisalat Cash'];
 if(allowed.indexOf(document.getElementById('method').value)==-1){alert('الطريقة دي لسه مش متفعلة، اختار فودافون أو أورانج أو اتصالات كاش');return false}
