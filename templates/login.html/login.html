@@ -7,40 +7,8 @@
 .login-page h1{text-align:center;font-size:24px;margin:10px 0 20px}
 .login-input{width:100%;background:#fff;border:1px solid #e0e3e8;border-radius:14px;padding:14px 16px;font-size:16px;outline:none;margin-bottom:12px;text-align:right}
 .btn-login{width:100%;background:#2f7df6;color:#fff;border:0;border-radius:14px;padding:14px;font-size:18px;font-weight:800;cursor:pointer}
-.divider{display:flex;align-items:center;gap:10px;color:#888;margin:20px 0;font-size:13px}
-.divider:before,.divider:after{content:"";flex:1;height:1px;background:#e0e3e8}
-.btn-one{width:100%;background:#0a8a2a;color:#fff;border:0;border-radius:14px;padding:14px;font-size:18px;font-weight:800;cursor:pointer}
-#sheet{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;align-items:flex-end;justify-content:center}
-#sheet.open{display:flex}
-.sheet-box{background:#f2f4f7;width:100%;max-width:420px;border-radius:28px 28px 0 0;padding:6px 16px 22px;max-height:92vh;overflow:auto}
-.grip{width:52px;height:5px;background:#d0d0d0;border-radius:99px;margin:4px auto 8px}
-.sheet-head{display:flex;align-items:center;justify-content:center;position:relative;padding:10px 0;border-bottom:1px solid #e0e3e8}
-.sheet-head h2{margin:0;font-size:20px}
-.sheet-close{position:absolute;left:0;top:50%;transform:translateY(-50%);background:none;border:0;font-size:26px;cursor:pointer}
-.one-label{display:block;text-align:right;font-size:15px;font-weight:700;margin:16px 0 8px}
-.one-input,.one-select{width:100%;background:#fff;border:1px solid #e0e3e8;border-radius:14px;padding:14px 16px;font-size:16px;font-weight:700;outline:none;text-align:right}
-.promo-wrap{position:relative}
-.promo-wrap input{background:#dbeafe;padding-left:48px}
-.promo-wrap span{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:20px}
-.promo-hint{text-align:center;color:#333;font-size:13px;margin:10px 0 0}
-.terms-row{display:flex;gap:10px;align-items:flex-start;justify-content:flex-end;text-align:right;margin:16px 0}
-.terms-row input{width:22px;height:22px;accent-color:#2f7df6;margin-top:2px}
-.terms-row p{margin:0;font-size:14px;line-height:1.7}
-.btn-reg{width:100%;background:#0a8a2a;color:#fff;border:0;border-radius:14px;padding:14px;font-size:18px;font-weight:800;cursor:pointer;margin-top:10px}
-#one-error{background:#ffecec;color:#c00;padding:10px;border-radius:10px;font-size:13px;text-align:center;display:none;margin-top:10px}
-#success-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:10000;align-items:flex-end;justify-content:center}
-#success-modal.open{display:flex}
-.success-sheet{background:#fff;width:100%;max-width:420px;border-radius:28px 28px 0 0;padding:8px 20px 22px;text-align:center}
-.check-circle{width:72px;height:72px;border-radius:50%;background:#eaf5ff;display:flex;align-items:center;justify-content:center;margin:6px auto 10px}
-.check-circle span{width:52px;height:52px;border-radius:50%;background:#2f7df6;color:#fff;font-size:30px;display:flex;align-items:center;justify-content:center}
-.cred-label{text-align:right;font-size:14px;font-weight:700;margin:12px 0 6px}
-.cred-row{display:flex;background:#fff;border:1px solid #e0e3e8;border-radius:12px;overflow:hidden}
-.cred-row input{flex:1;border:0;outline:none;padding:13px 12px;font-size:18px;font-weight:800;text-align:left;direction:ltr}
-.cred-row button{background:#2f7df6;color:#fff;border:0;width:52px;font-size:20px;cursor:pointer}
-.mini-btns{display:flex;gap:10px;margin-top:14px}
-.mini-btns button{flex:1;background:#fff;border:1px solid #e0e3e8;border-radius:99px;padding:11px;font-size:15px;font-weight:700;cursor:pointer}
-.btn-next{width:100%;background:#2f7df6;color:#fff;border:0;border-radius:12px;padding:14px;font-size:18px;font-weight:800;cursor:pointer;margin-top:12px}
-#copy-toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 18px;border-radius:99px;font-size:13px;display:none;z-index:10001}
+.register-link{text-align:center;margin-top:18px;font-size:14px;color:#555}
+.register-link a{color:#2f7df6;font-weight:800;text-decoration:none}
 </style>
 {% endblock %}
 {% block body %}
@@ -51,73 +19,6 @@
     <input class="login-input" name="password" type="password" placeholder="كلمة المرور" required>
     <button class="btn-login">دخول</button>
   </form>
-  <div class="divider">أو</div>
-  <button class="btn-one" id="btn-one">بنقرة واحدة</button>
+  <div class="register-link">معندكش حساب؟ <a href="/register">إنشاء حساب</a></div>
 </div>
-<div id="sheet">
-  <div class="sheet-box">
-    <div class="grip"></div>
-    <div class="sheet-head"><button class="sheet-close" id="close-sheet">×</button><h2>بنقرة واحدة</h2></div>
-    <label class="one-label">البلد</label>
-    <input class="one-input" value="مصر" readonly>
-    <label class="one-label">العملة</label>
-    <select class="one-select" id="currency"><option value="EGP" selected>جنيه مصري (EGP)</option><option value="USD">دولار أمريكي (USD)</option><option value="SAR">ريال سعودي (SAR)</option><option value="AED">درهم إماراتي (AED)</option></select>
-    <label class="one-label">بروموكود</label>
-    <div class="promo-wrap"><input class="one-input" id="promo" placeholder="أدخل البروموكود (اختياري)"><span>🎟️</span></div>
-    <p class="promo-hint">يمكنك ترك هذه الخانة فارغة وإكمال التسجيل.</p>
-    <div class="terms-row"><p>أؤكد أنني أبلغ 18 عامًا أو أكثر، وقرأت ووافقت على الشروط والأحكام وسياسة الخصوصية.</p><input type="checkbox" id="agree" checked></div>
-    <div id="one-error"></div>
-    <button class="btn-reg" id="reg-btn">التسجيل</button>
-  </div>
-</div>
-<div id="success-modal">
-  <div class="success-sheet">
-    <div class="grip"></div>
-    <div class="check-circle"><span>✓</span></div>
-    <h3>تم التسجيل بنجاح</h3>
-    <p>احتفظ ببياناتك في مكان آمن. لن تظهر مرة أخرى بعد إغلاق هذه النافذة.</p>
-    <div class="cred-label">معرف اللاعب</div>
-    <div class="cred-row"><input id="show-id" readonly><button data-copy="show-id">⧉</button></div>
-    <div class="cred-label">كلمة المرور</div>
-    <div class="cred-row"><input id="show-pass" readonly><button data-copy="show-pass">⧉</button></div>
-    <div class="mini-btns"><button id="save-img">حفظ كصورة ⬇</button><button id="copy-all">نسخ البيانات ⧉</button></div>
-    <button class="btn-next" id="go-next">التالي</button>
-  </div>
-</div>
-<div id="copy-toast">تم النسخ ✅</div>
-<script>
-let savedId='', savedPass='';
-function toast(m){let t=document.getElementById('copy-toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',1800)}
-async function copyText(txt){try{await navigator.clipboard.writeText(txt)}catch(e){let ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()} toast('تم النسخ ✅')}
-document.getElementById('btn-one').onclick=()=>document.getElementById('sheet').classList.add('open');
-document.getElementById('close-sheet').onclick=()=>document.getElementById('sheet').classList.remove('open');
-document.getElementById('sheet').onclick=e=>{if(e.target.id=='sheet')e.target.classList.remove('open')};
-document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copyText(document.getElementById(b.dataset.copy).value));
-document.getElementById('copy-all').onclick=()=>copyText('معرف اللاعب: '+savedId+'\nكلمة المرور: '+savedPass);
-document.getElementById('save-img').onclick=()=>{
-  let c=document.createElement('canvas');c.width=600;c.height=340;let x=c.getContext('2d');
-  x.fillStyle='#fff';x.fillRect(0,0,600,340);x.fillStyle='#111';x.font='bold 32px Arial';x.textAlign='center';x.fillText('BLACKLINE',300,60);
-  x.font='bold 24px Arial';x.fillText('معرف اللاعب',300,120);x.fillStyle='#2f7df6';x.font='bold 30px Arial';x.fillText(savedId,300,160);
-  x.fillStyle='#111';x.font='bold 24px Arial';x.fillText('كلمة المرور',300,215);x.fillStyle='#2f7df6';x.font='bold 30px Arial';x.fillText(savedPass,300,255);
-  let a=document.createElement('a');a.download='blackline-account.png';a.href=c.toDataURL();a.click();toast('تم حفظ الصورة ✅');
-};
-document.getElementById('go-next').onclick=()=>window.location.href='/';
-document.getElementById('reg-btn').onclick=async()=>{
-  let err=document.getElementById('one-error'), btn=document.getElementById('reg-btn');
-  err.style.display='none';
-  if(!document.getElementById('agree').checked){err.textContent='لازم توافق على الشروط الأول';err.style.display='block';return}
-  btn.disabled=true; btn.textContent='جارٍ إنشاء حسابك...';
-  try{
-    let r=await fetch('/api/register-one-click',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({country:'مصر',currency:document.getElementById('currency').value,promo:document.getElementById('promo').value.trim()})});
-    let d=await r.json();
-    if(!r.ok||!d.success) throw new Error(d.message||'حصل خطأ');
-    savedId=d.username; savedPass=d.password;
-    document.getElementById('show-id').value=savedId;
-    document.getElementById('show-pass').value=savedPass;
-    document.getElementById('sheet').classList.remove('open');
-    document.getElementById('success-modal').classList.add('open');
-  }catch(e){ err.textContent=e.message; err.style.display='block'; }
-  btn.disabled=false; btn.textContent='التسجيل';
-};
-</script>
 {% endblock %}
