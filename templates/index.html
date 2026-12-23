@@ -15,11 +15,9 @@
 .form-page.open{display:block}
 .back-link{color:#2f7df6;font-size:14px;font-weight:700;cursor:pointer}
 .page-title{text-align:center;font-size:19px;font-weight:800;color:#111;margin:6px 0 10px}
-/* الخانات قريبة من بعض */
 .one-label{display:block;text-align:right;font-size:14px;font-weight:800;color:#111;margin:10px 0 5px}
 .one-hint{text-align:right;color:#666;font-size:12px;line-height:1.5;margin:4px 0 0}
 .one-input,.one-select{width:100%;background:#fff;border:1.5px solid #dfe3e8;border-radius:12px;padding:12px 14px;font-size:16px;font-weight:700;color:#111;outline:none;text-align:right}
-.one-select{color:#111}
 .one-input::placeholder{color:#999;font-weight:600}
 .one-input.promo{background:#dbeafe;border-color:#dbeafe}
 .one-input.promo::placeholder{color:#555}
@@ -51,8 +49,8 @@
 </style>
 {% endblock %}
 {% block body %}
-{% if user %}
-<div class="home-reg"><div class="welcome"><h2>أهلاً {{ user.username }} 👋</h2><p style="color:#666;margin-top:8px">رصيدك: {{ user.balance }}</p><a href="/crash">العب Crash 🚀</a><br><br><a href="/logout" style="background:#eee;color:#333" onclick="localStorage.removeItem('blackline_account')">تسجيل خروج</a></div></div>
+{% if me %}
+<div class="home-reg"><div class="welcome"><h2>أهلاً {{ me.username }} 👋</h2><p style="color:#666;margin-top:8px">رصيدك: {{ me.balance }}</p><a href="/crash">العب Crash 🚀</a><br><br><a href="/logout" style="background:#eee;color:#333" onclick="localStorage.removeItem('blackline_account')">تسجيل خروج</a></div></div>
 {% else %}
 <div class="home-reg">
 <div class="sports"><span>🏀 ⚾ 🏐</span></div>
