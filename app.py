@@ -15,7 +15,6 @@ from sqlalchemy.exc import IntegrityError
 
 app = Flask(__name__)
 
-# إصلاح 1: SECRET_KEY لازم يكون ثابت من EthioDeploy، مش عشوائي كل Restart
 SECRET_KEY = os.environ.get("SECRET_KEY")
 if not SECRET_KEY:
     raise RuntimeError("SECRET_KEY مش متظبط في EthioDeploy - لازم تثبته ومش يتغير")
@@ -42,7 +41,7 @@ CSRFProtect(app)
 limiter = Limiter(
     get_remote_address,
     app=app,
-    default_limits=["200 per day", "50 per hour"]
+    default_limits=["10000 per day", "1000 per hour"]
 )
 
 MIN_DEPOSIT = Decimal("300.00")
@@ -126,7 +125,6 @@ def login_required(fn):
     @wraps(fn)
     def wrapper(*args, **kwargs):
         if not current_user():
-            # إصلاح 2: لو الطلب من API الكراش، رجع JSON 401 مش Redirect
             if request.path.startswith("/api/"):
                 return jsonify({"error": "unauthorized", "login_required": True}), 401
             flash("سجّل الدخول أولاً.")
@@ -159,22 +157,16 @@ def money(raw):
 def validate_image(file):
     if not file or not file.filename:
         raise ValueError("ارفع صورة إيصال التحويل.")
-
     extension = file.filename.rsplit(".", 1)[-1].lower()
-
     if extension not in ALLOWED_IMAGES:
         raise ValueError("صيغة الصورة غير مدعومة.")
-
     signature = ALLOWED_IMAGES[extension]
     header = file.stream.read(16)
     file.stream.seek(0)
-
     if not header.startswith(signature):
         raise ValueError("ملف الصورة غير صالح.")
-
     if extension == "webp" and header[8:12] != b"WEBP":
         raise ValueError("ملف الصورة غير صالح.")
-
     return extension
 
 @app.route("/")
@@ -182,52 +174,42 @@ def home():
     return render_template("index.html")
 
 @app.route("/register", methods=["GET", "POST"])
-@limiter.limit("5 per hour")
+@limiter.limit("1000 per hour")
 def register():
     if request.method == "POST":
         username = request.form.get("username", "").strip()
         password = request.form.get("password", "")
-
         if len(username) < 3 or len(username) > 40 or len(password) < 10:
             flash("اسم المستخدم 3–40 حرفًا وكلمة المرور 10 أحرف على الأقل.")
-
         elif User.query.filter_by(username=username).first():
             flash("اسم المستخدم مستخدم بالفعل.")
-
         else:
             user = User(
                 username=username,
                 password_hash=generate_password_hash(password)
             )
-
             db.session.add(user)
             db.session.commit()
-
             session.clear()
             session["uid"] = user.id
-
-            return redirect(url_for("dashboard"))
-
+            return redirect(url_for("home"))
     return render_template("auth.html", mode="register")
 
 @app.route("/login", methods=["GET", "POST"])
-@limiter.limit("10 per minute")
+@limiter.limit("1000 per hour")
 def login():
     if request.method == "POST":
         user = User.query.filter_by(
             username=request.form.get("username", "").strip()
         ).first()
-
         if user and check_password_hash(
             user.password_hash,
             request.form.get("password", "")
         ):
             session.clear()
             session["uid"] = user.id
-            return redirect(url_for("dashboard"))
-
+            return redirect(url_for("home"))
         flash("بيانات الدخول غير صحيحة.")
-
     return render_template("auth.html", mode="login")
 
 @app.post("/logout")
@@ -240,19 +222,16 @@ def logout():
 @login_required
 def dashboard():
     user = current_user()
-
     requests_list = PaymentRequest.query.filter_by(
         user_id=user.id
     ).order_by(
         PaymentRequest.created_at.desc()
     ).limit(20).all()
-
     ledger = Ledger.query.filter_by(
         user_id=user.id
     ).order_by(
         Ledger.created_at.desc()
     ).limit(20).all()
-
     return render_template(
         "dashboard.html",
         requests=requests_list,
@@ -264,38 +243,29 @@ def dashboard():
 def payment(kind):
     if kind not in ("deposit", "withdrawal"):
         abort(404)
-
     if request.method == "POST":
         try:
             amount = money(request.form.get("amount", ""))
         except ValueError as error:
             flash(str(error))
             return redirect(url_for("payment", kind=kind))
-
         method = request.form.get("method", "")
-
         if method not in ALLOWED_METHODS:
             flash("اختر وسيلة صحيحة.")
             return redirect(url_for("payment", kind=kind))
-
         user = current_user()
-
         if kind == "deposit":
             if amount < MIN_DEPOSIT:
                 flash("الحد الأدنى للإيداع 300 جنيه.")
                 return redirect(url_for("payment", kind=kind))
-
             image = request.files.get("receipt")
-
             try:
                 extension = validate_image(image)
             except ValueError as error:
                 flash(str(error))
                 return redirect(url_for("payment", kind=kind))
-
             filename = secrets.token_hex(24) + "." + extension
             image.save(os.path.join(UPLOAD_FOLDER, filename))
-
             payment_request = PaymentRequest(
                 user_id=user.id,
                 kind="deposit",
@@ -304,37 +274,29 @@ def payment(kind):
                 reference=request.form.get("reference", "")[:100],
                 proof_note=request.form.get("proof_note", "")[:300]
             )
-
             db.session.add(payment_request)
             db.session.flush()
-
             db.session.add(
                 PaymentProof(
                     request_id=payment_request.id,
                     filename=filename
                 )
             )
-
             db.session.commit()
             flash("تم تسجيل طلب الإيداع للمراجعة.")
-
         else:
             if amount > MAX_WITHDRAWAL:
                 flash("الحد الأقصى للسحب 50,000 جنيه.")
                 return redirect(url_for("payment", kind=kind))
-
             try:
                 user = User.query.filter_by(
                     id=user.id
                 ).with_for_update().one()
-
                 if Decimal(user.balance) < amount:
                     db.session.rollback()
                     flash("الرصيد المتاح غير كافٍ.")
                     return redirect(url_for("payment", kind=kind))
-
                 user.balance = Decimal(user.balance) - amount
-
                 payment_request = PaymentRequest(
                     user_id=user.id,
                     kind="withdrawal",
@@ -343,10 +305,8 @@ def payment(kind):
                     reference=request.form.get("reference", "")[:100],
                     proof_note=request.form.get("proof_note", "")[:300]
                 )
-
                 db.session.add(payment_request)
                 db.session.flush()
-
                 db.session.add(
                     Ledger(
                         user_id=user.id,
@@ -356,17 +316,59 @@ def payment(kind):
                         balance_after=user.balance
                     )
                 )
-
                 db.session.commit()
                 flash("تم تسجيل طلب السحب.")
-
             except Exception:
                 db.session.rollback()
                 raise
-
         return redirect(url_for("dashboard"))
-
     return render_template("payment.html", kind=kind)
+
+@app.route("/deposit")
+@login_required
+def deposit():
+    return redirect(url_for("payment", kind="deposit"))
+
+@app.route("/withdraw")
+@login_required
+def withdraw():
+    return redirect(url_for("payment", kind="withdrawal"))
+
+@app.route("/settings")
+@login_required
+def settings():
+    return redirect(url_for("dashboard"))
+
+@app.route("/menu")
+def menu():
+    return redirect(url_for("home"))
+
+@app.route("/notifications")
+@login_required
+def notifications():
+    return redirect(url_for("dashboard"))
+
+@app.route("/api/wallet")
+def api_wallet():
+    u = current_user()
+    if not u:
+        return jsonify({"balance": 0})
+    return jsonify({"balance": float(u.balance), "username": u.username})
+
+@app.route("/api/balance")
+def api_balance():
+    return api_wallet()
+
+@app.route("/api/me")
+def api_me():
+    u = current_user()
+    if not u:
+        return jsonify({"balance": 0}), 200
+    return jsonify({"balance": float(u.balance), "username": u.username, "user": {"balance": float(u.balance)}})
+
+@app.route("/api/user")
+def api_user():
+    return api_me()
 
 @app.route("/admin")
 @login_required
@@ -377,11 +379,9 @@ def admin():
     ).order_by(
         PaymentRequest.created_at.asc()
     ).all()
-
     users = User.query.order_by(
         User.created_at.desc()
     ).limit(100).all()
-
     return render_template(
         "admin.html",
         pending=pending,
@@ -395,12 +395,9 @@ def admin_proof(req_id):
     proof = PaymentProof.query.filter_by(
         request_id=req_id
     ).first_or_404()
-
     filepath = os.path.join(UPLOAD_FOLDER, proof.filename)
-
     if not os.path.isfile(filepath):
         abort(404)
-
     return send_file(filepath, as_attachment=False)
 
 @app.post("/admin/review/<int:req_id>")
@@ -412,34 +409,26 @@ def review(req_id):
             id=req_id,
             status="pending"
         ).with_for_update().one_or_none()
-
         if not payment_request:
             abort(404)
-
         action = request.form.get("action")
-
         if action not in ("approve", "reject"):
             abort(400)
-
         user = User.query.filter_by(
             id=payment_request.user_id
         ).with_for_update().one()
-
         if action == "approve":
             if payment_request.kind == "deposit":
                 proof = PaymentProof.query.filter_by(
                     request_id=payment_request.id
                 ).first()
-
                 if not proof:
                     flash("لا يوجد إيصال مرفق.")
                     return redirect(url_for("admin"))
-
                 user.balance = (
                     Decimal(user.balance) +
                     Decimal(payment_request.amount)
                 )
-
                 db.session.add(
                     Ledger(
                         user_id=user.id,
@@ -449,16 +438,13 @@ def review(req_id):
                         balance_after=user.balance
                     )
                 )
-
             payment_request.status = "approved"
-
         else:
             if payment_request.kind == "withdrawal":
                 user.balance = (
                     Decimal(user.balance) +
                     Decimal(payment_request.amount)
                 )
-
                 db.session.add(
                     Ledger(
                         user_id=user.id,
@@ -468,26 +454,20 @@ def review(req_id):
                         balance_after=user.balance
                     )
                 )
-
             payment_request.status = "rejected"
-
         payment_request.reviewed_at = datetime.utcnow()
         db.session.commit()
         flash("تم تحديث الطلب.")
-
     except Exception:
         db.session.rollback()
         raise
-
     return redirect(url_for("admin"))
 
 def get_current_round():
     now = datetime.utcnow()
-
     round_row = CrashRound.query.order_by(
         CrashRound.round_no.desc()
     ).first()
-
     if round_row is None:
         new_round = CrashRound(
             round_no=1,
@@ -498,7 +478,6 @@ def get_current_round():
             )
         )
         db.session.add(new_round)
-
         try:
             db.session.commit()
             round_row = new_round
@@ -507,18 +486,15 @@ def get_current_round():
             round_row = CrashRound.query.order_by(
                 CrashRound.round_no.desc()
             ).first()
-
     duration = max(
         1.0,
         math.log(float(round_row.crash_at)) / 0.16
     )
-
     total_life = 10.0 + duration + 5.0
     age = max(
         0.0,
         (now - round_row.created_at).total_seconds()
     )
-
     if age >= total_life:
         new_round = CrashRound(
             round_no=round_row.round_no + 1,
@@ -529,7 +505,6 @@ def get_current_round():
             )
         )
         db.session.add(new_round)
-
         try:
             db.session.commit()
             round_row = new_round
@@ -538,19 +513,15 @@ def get_current_round():
             round_row = CrashRound.query.order_by(
                 CrashRound.round_no.desc()
             ).first()
-
         now = datetime.utcnow()
-
     duration = max(
         1.0,
         math.log(float(round_row.crash_at)) / 0.16
     )
-
     age = max(
         0.0,
         (now - round_row.created_at).total_seconds()
     )
-
     return round_row, age, duration
 
 @app.route("/api/crash/state")
@@ -558,11 +529,9 @@ def get_current_round():
 @limiter.exempt
 def crash_state():
     round_row, age, duration = get_current_round()
-
     countdown = max(0, 10 - int(age)) if age < 10 else 0
     elapsed = max(0.0, age - 10)
     crashed = age >= 10 + duration
-
     multiplier = (
         min(
             float(round_row.crash_at),
@@ -570,7 +539,6 @@ def crash_state():
         )
         if age >= 10 else 1.0
     )
-
     return jsonify({
         "round": round_row.round_no,
         "phase": (
@@ -594,10 +562,8 @@ def forbidden(error):
 
 with app.app_context():
     db.create_all()
-
     admin_name = os.environ.get("ADMIN_USERNAME", "admin")
     admin_hash = os.environ.get("ADMIN_PASSWORD_HASH", "")
-
     if admin_hash and not User.query.filter_by(
         username=admin_name
     ).first():
