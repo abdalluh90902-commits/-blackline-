@@ -16,18 +16,19 @@ Crash | BLACKLINE
   display: flex;
   gap: 8px;
 }
-.crash-top-btns a {
+.crash-top-btns button {
   flex: 1;
   text-align: center;
   padding: 10px;
   border-radius: 10px;
   font-weight: 900;
   font-size: 15px;
-  text-decoration: none;
+  cursor: pointer;
 }
 .btn-log {
   background: linear-gradient(90deg, #ff4d2e, #ff8a00);
   color: #fff;
+  border: 0;
 }
 .btn-rules {
   background: #151a3a;
@@ -42,6 +43,30 @@ Crash | BLACKLINE
   overflow: hidden;
   background: linear-gradient(180deg, #1a1f4a, #0f1230);
   border: 1px solid #2a3060;
+}
+.stars {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(#fff 1px, transparent 1px);
+  background-size: 30px 30px;
+  opacity: 0.4;
+}
+.flight-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+}
+.city {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 45px;
+  background: linear-gradient(180deg, transparent, #050816);
+  border-top: 1px solid #ffffff22;
+  z-index: 1;
 }
 .crash-target-box {
   position: absolute;
@@ -93,13 +118,26 @@ Crash | BLACKLINE
 #plane {
   position: absolute;
   z-index: 6;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 0 12px #fff, 0 0 25px #ff8a00;
-  right: 8%;
-  bottom: 15%;
+  font-size: 38px;
+  color: #ffcc00;
+  line-height: 1;
+  right: 5%;
+  bottom: 8%;
+  transform: rotate(-15deg) scaleX(-1);
+  filter: drop-shadow(0 0 8px #ffcc00) drop-shadow(0 0 18px #ff8a00);
+  transition: right 0.1s linear, bottom 0.1s linear, transform 0.2s linear;
+  text-shadow: 0 0 12px #ffcc00;
+}
+#plane::after {
+  content: "";
+  position: absolute;
+  left: -22px;
+  top: 50%;
+  width: 22px;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, #ffcc00);
+  border-radius: 10px;
+  box-shadow: 0 0 8px #ffcc00;
 }
 .crash-state {
   position: absolute;
@@ -111,6 +149,9 @@ Crash | BLACKLINE
   font-weight: 800;
   font-size: 13px;
   z-index: 5;
+}
+.crash-state div {
+  line-height: 1.5;
 }
 .bet-box {
   margin-top: 12px;
@@ -140,21 +181,37 @@ Crash | BLACKLINE
   color: #fff;
 }
 .bet-amount-box {
-  flex: 1.2;
+  flex: 0 0 120px;
+  height: 42px;
   display: flex;
   align-items: center;
+  justify-content: center;
+  gap: 4px;
   background: #fff;
   border-radius: 10px;
-  padding: 0 10px;
+  padding: 0 8px;
+  overflow: hidden;
 }
 .bet-amount-box input {
-  flex: 1;
+  width: 70px;
   border: 0;
   outline: none;
-  font-size: 18px;
+  font-size: 20px;
+  font-weight: 950;
+  color: #000;
+  background: #fff;
+  text-align: center;
+  padding: 0;
+}
+.bet-amount-box b {
+  color: #000;
+  font-size: 16px;
   font-weight: 900;
-  width: 100%;
-  background: transparent;
+}
+.bet-amount-box input::-webkit-outer-spin-button,
+.bet-amount-box input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
 .bet-grid {
   display: grid;
@@ -240,16 +297,89 @@ Crash | BLACKLINE
   text-align: center;
   border-bottom: 1px solid #ffffff10;
 }
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.75);
+  z-index: 9999;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.modal-overlay.open {
+  display: flex;
+}
+.modal-box {
+  background: #171b42;
+  border: 1px solid #2a3060;
+  border-radius: 16px;
+  width: 100%;
+  max-width: 420px;
+  max-height: 80vh;
+  overflow: auto;
+  color: #fff;
+  padding: 16px;
+  direction: rtl;
+}
+.modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.modal-head h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 950;
+}
+.modal-close {
+  background: #ff4d00;
+  color: #fff;
+  border: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 18px;
+  cursor: pointer;
+}
+.modal-box table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.modal-box th,
+.modal-box td {
+  padding: 10px 6px;
+  text-align: center;
+  border-bottom: 1px solid #ffffff15;
+}
+.modal-box th {
+  color: #ffcc00;
+}
+.rules-list {
+  line-height: 1.9;
+  font-size: 14px;
+  color: #e8eaf5;
+}
+.rules-list b {
+  color: #ffcc00;
+}
 </style>
 {% endblock %}
 {% block body %}
 <section class="crash-page">
   <div class="crash-top-btns">
-    <a href="#" class="btn-log">السجل</a>
-    <a href="#" class="btn-rules">الأحكام و الشروط</a>
+    <button type="button" class="btn-log" id="open-history">السجل</button>
+    <button type="button" class="btn-rules" id="open-rules">الأحكام و الشروط</button>
   </div>
 
   <div class="crash-arena">
+    <div class="stars"></div>
+    <svg class="flight-svg" viewBox="0 0 520 230" preserveAspectRatio="none">
+      <path id="flight-path" d="M 10 210 Q 130 205 230 150 T 500 20" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="6 8" opacity="0.7" />
+    </svg>
+    <div class="city"></div>
     <div class="crash-target-box">
       <small>هنفرقع عند</small>
       <strong id="crash-target">—</strong>
@@ -257,10 +387,10 @@ Crash | BLACKLINE
     </div>
     <div class="crash-multi-big" id="multiplier">1.00x</div>
     <div class="crash-count-big" id="countdown-big">10</div>
-    <div id="plane"></div>
+    <div id="plane">✈</div>
     <div class="crash-state">
-      <span id="connection-status">متصل بالخادم</span>
-      <span id="round-message">جارٍ تحميل بيانات الجولة...</span>
+      <div id="connection-status">متصل بالخادم</div>
+      <div id="round-message">جارٍ تحميل بيانات الجولة...</div>
     </div>
   </div>
 
@@ -269,7 +399,7 @@ Crash | BLACKLINE
       <div class="bet-auto" id="auto-btn-1">تمكين التشغيل التلقائي</div>
       <div class="bet-amount-box">
         <input id="bet-amount" type="number" value="20" min="1">
-        <b> X</b>
+        <b>X</b>
       </div>
     </div>
     <div class="bet-grid">
@@ -288,7 +418,7 @@ Crash | BLACKLINE
       <div class="bet-auto" id="auto-btn-2">تمكين التشغيل التلقائي</div>
       <div class="bet-amount-box">
         <input id="bet-amount2" type="number" value="20" min="1">
-        <b> X</b>
+        <b>X</b>
       </div>
     </div>
     <div class="bet-grid">
@@ -344,6 +474,45 @@ Crash | BLACKLINE
   </div>
 </section>
 
+<div class="modal-overlay" id="history-modal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>📋 سجل الجولات</h3>
+      <button class="modal-close" onclick="document.getElementById('history-modal').classList.remove('open')">×</button>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>الجولة</th>
+          <th>فرقعت عند</th>
+          <th>الحالة</th>
+        </tr>
+      </thead>
+      <tbody id="history-rows">
+        <tr><td colspan="3">جارٍ التحميل...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal-overlay" id="rules-modal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>📜 الأحكام و الشروط</h3>
+      <button class="modal-close" onclick="document.getElementById('rules-modal').classList.remove('open')">×</button>
+    </div>
+    <div class="rules-list">
+      <p><b>1. فكرة اللعبة:</b> الطيارة بتطلع والمضاعف بيزيد من 1.00x، ولازم تسحب قبل ما تفرقع.</p>
+      <p><b>2. الرهان:</b> حط رهانك قبل ما العداد يخلص، أقل رهان 10 ج.م.</p>
+      <p><b>3. السحب:</b> لو سحبت قبل الانفجار بتكسب الرهان × المضاعف، لو فرقعت قبلك بتخسر رهانك.</p>
+      <p><b>4. التشغيل التلقائي:</b> لما تفعله، الرهان هيتحط لوحده كل جولة بنفس المبلغ.</p>
+      <p><b>5. الجولة:</b> كل جولة ليها رقم ونتيجة مختلفة، ومفيش حد يقدر يتوقع هتفرقع امتى.</p>
+      <p><b>6. المسؤولية:</b> اللعب مسؤوليتك، العب بمبلغ تقدر تتحمله، ولازم تكون +18.</p>
+      <p><b>7. الأرباح:</b> بتتضاف لحسابك تلقائي بعد السحب الناجح.</p>
+    </div>
+  </div>
+</div>
+
 <script>
 (() => {
   'use strict';
@@ -358,6 +527,7 @@ Crash | BLACKLINE
   let connectionLost = false;
   let retryDelay = 1000;
   let retryTimer = null;
+  let historyList = [];
 
   function setText(id, v) {
     const el = byId(id);
@@ -386,6 +556,18 @@ Crash | BLACKLINE
 
   function rand(min, max) {
     return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  function renderHistory() {
+    const box = byId('history-rows');
+    if (!historyList.length) {
+      box.innerHTML = '<tr><td colspan="3">لسه مفيش جولات مسجلة</td></tr>';
+      return;
+    }
+    box.innerHTML = historyList.map(h => {
+      const color = h.crash >= 2 ? '#00ff88' : '#ff4d00';
+      return '<tr><td>#' + h.round + '</td><td style="color:' + color + ';font-weight:900">x' + h.crash.toFixed(2) + '</td><td>انتهت</td></tr>';
+    }).join('');
   }
 
   function makeFakePlayers() {
@@ -439,6 +621,11 @@ Crash | BLACKLINE
         lastFakeRound = data.round;
         makeFakePlayers();
       }
+      if (data.phase === 'ended' && !historyList.find(h => h.round === data.round)) {
+        historyList.unshift({round: data.round, crash: Number(data.crash_at)});
+        historyList = historyList.slice(0, 10);
+        renderHistory();
+      }
       currentRound = data.round;
       serverAge = Number(data.age);
       receivedAt = performance.now();
@@ -471,8 +658,9 @@ Crash | BLACKLINE
       setText('phase-label', 'استعداد');
       setText('multiplier', '1.00x');
       setText('round-message', 'الجولة على وشك البدء');
-      plane.style.right = (8 + (1 - rem / 10) * 5) + '%';
-      plane.style.bottom = (15 + (1 - rem / 10) * 5) + '%';
+      plane.style.right = '5%';
+      plane.style.bottom = '8%';
+      plane.style.transform = 'rotate(-15deg) scaleX(-1)';
       return;
     }
     if (currentPhase === 'live') {
@@ -483,8 +671,12 @@ Crash | BLACKLINE
       setText('phase-label', 'الجولة جارية');
       setText('round-message', 'الجولة جارية الآن');
       const p = Math.min(1, Math.log(Math.max(1, calc)) / Math.log(10));
-      plane.style.right = (8 + p * 70) + '%';
-      plane.style.bottom = (15 + p * 65) + '%';
+      const right = 5 + p * 75;
+      const bottom = 8 + (p * p * 68) + (p * 12);
+      const angle = -15 - (p * 30);
+      plane.style.right = right + '%';
+      plane.style.bottom = bottom + '%';
+      plane.style.transform = 'rotate(' + angle + 'deg) scaleX(-1)';
       return;
     }
     setText('countdown-big', '');
@@ -492,9 +684,25 @@ Crash | BLACKLINE
     setText('multiplier', crashAt.toFixed(2) + 'x');
     setText('last-result', crashAt.toFixed(2) + 'x');
     setText('round-message', 'انتهت الجولة عند ' + crashAt.toFixed(2) + 'x');
-    plane.style.right = '78%';
-    plane.style.bottom = '80%';
+    plane.style.right = '80%';
+    plane.style.bottom = '76%';
+    plane.style.transform = 'rotate(-45deg) scaleX(-1)';
   }
+
+  byId('open-history').addEventListener('click', () => {
+    renderHistory();
+    byId('history-modal').classList.add('open');
+  });
+
+  byId('open-rules').addEventListener('click', () => {
+    byId('rules-modal').classList.add('open');
+  });
+
+  document.querySelectorAll('.modal-overlay').forEach(m => {
+    m.addEventListener('click', (e) => {
+      if (e.target === m) m.classList.remove('open');
+    });
+  });
 
   byId('auto-btn-1').addEventListener('click', (e) => {
     const on = e.target.textContent.includes('OFF');
