@@ -32,7 +32,12 @@
 .crash-bet input:focus{border-color:#a78bfa}
 .crash-bet button{flex:1;min-width:0;min-height:46px;border:0;border-radius:10px;background:linear-gradient(135deg,#8b5cf6,#6d45c5);color:#fff;font-weight:900;font-size:14px;cursor:pointer}
 .crash-bet button.cashout{background:linear-gradient(135deg,#16a085,#08765e)}
-.crash-bet-message{display:none;margin-top:12px;padding:11px;border-radius:10px;text-align:center;font-size:13px;font-weight:900}
+.crash-bet-message{
+display:none;position:fixed;z-index:9999;bottom:25px;left:50%;
+transform:translateX(-50%);width:max-content;max-width:90%;
+padding:10px 16px;border-radius:12px;text-align:center;
+font-size:13px;font-weight:900;box-shadow:0 8px 25px #0008;
+}
 .crash-bet-message.error{display:block;background:#48202d;border:1px solid #a9445c;color:#ffb8c5}
 .crash-bet-message.info{display:block;background:#202744;border:1px solid #485780;color:#dce4ff}
 .crash-actions{display:flex;gap:10px;margin-top:13px}
@@ -59,15 +64,18 @@
   </div>
   <div class="crash-pill" id="connection-status">جارٍ الاتصال بالخادم</div>
 </header>
+
 <div class="crash-card">
   <div class="crash-info">
     <span>رقم الجولة: <strong id="round-number">—</strong></span>
     <span>الحالة: <strong id="phase-label">جارٍ التحميل</strong></span>
   </div>
+
   <div class="crash-target">
     الطيارة هتفرقع عند
     <strong id="crash-target">—</strong>
   </div>
+
   <div class="crash-arena">
     <div class="crash-glow"></div>
     <div class="crash-flight">
@@ -83,6 +91,7 @@
     <div id="plane">✈</div>
     <div class="crash-state" id="round-message">جارٍ تحميل بيانات الجولة...</div>
   </div>
+
   <div class="crash-stats">
     <div class="crash-stat">
       <span>الجولة الحالية</span>
@@ -97,93 +106,137 @@
       <strong id="last-result">—</strong>
     </div>
   </div>
+
   <div class="crash-bet">
     <label for="bet-amount">مبلغ الرهان</label>
     <div class="crash-bet-row">
-      <input
-        type="number"
-        id="bet-amount"
-        min="0"
-        step="any"
-        placeholder="اكتب مبلغ الرهان"
-        inputmode="decimal"
-      >
-      <button type="button" id="place-bet-button">
-        ضع الرهان
-      </button>
-      <button type="button" class="cashout" id="cashout-button">
-        سحب الرهان
-      </button>
+      <input type="number" id="bet-amount" min="0" step="any"
+        placeholder="اكتب مبلغ الرهان" inputmode="decimal">
+      <button type="button" id="place-bet-button">ضع الرهان</button>
+      <button type="button" class="cashout" id="cashout-button">سحب الرهان</button>
     </div>
     <div id="bet-message" class="crash-bet-message" role="status" aria-live="polite"></div>
   </div>
+
   <div class="crash-actions">
     <button class="btn secondary" id="refresh-button" type="button">
       تحديث الحالة
     </button>
   </div>
+
   <p class="crash-foot" id="updated-at">
     يتم جلب حالة الجولة مباشرة من الخادم.
   </p>
 </div>
 </section>
+
 <script>
 (() => {
   'use strict';
+
   const byId = id => document.getElementById(id);
+
   let requestInProgress = false;
   let serverAge = 0;
   let receivedAt = 0;
   let currentPhase = 'countdown';
   let crashAt = 1;
   let currentRound = null;
+  let connectionLost = false;
+  let retryDelay = 1000;
+  let retryTimer = null;
+  let messageTimer = null;
+
   function setText(id, value) {
     byId(id).textContent = value;
   }
+
   function showBetMessage(message, type) {
     const box = byId('bet-message');
+
+    clearTimeout(messageTimer);
+
     box.textContent = message;
     box.className = 'crash-bet-message ' + type;
+
+    messageTimer = setTimeout(() => {
+      box.className = 'crash-bet-message';
+      box.textContent = '';
+    }, 2200);
   }
+
   function getAge() {
     return serverAge + (performance.now() - receivedAt) / 1000;
   }
+
   function updateFlight(multiplier, crashed) {
     const safe = Math.max(1, Number(multiplier) || 1);
     const progress = Math.min(1, Math.log(safe) / Math.log(10));
     const plane = byId('plane');
+
     plane.style.left = (8 + progress * 78) + '%';
     plane.style.bottom = (13 + progress * 66) + '%';
     plane.textContent = crashed ? '✦' : '✈';
     plane.style.transform = crashed ? 'scale(1.15)' : 'rotate(-9deg)';
+
     const path = byId('flight-path');
     path.style.strokeDashoffset = String(-progress * 120);
     path.style.opacity = crashed ? '.25' : '1';
   }
-  function showOffline() {
-    setText('connection-status', 'تعذر الاتصال');
-    setText('phase-label', 'غير متصل');
-    setText('round-message', 'تعذر جلب بيانات الجولة. حاول التحديث.');
+
+  function showReconnecting() {
+    connectionLost = true;
+    setText('connection-status', 'إعادة الاتصال...');
+    setText('phase-label', 'الاتصال غير مستقر');
+    setText('round-message', 'بنحاول نرجع الاتصال بالخادم...');
   }
+
+  function scheduleRetry() {
+    clearTimeout(retryTimer);
+
+    retryTimer = setTimeout(() => {
+      refreshState();
+    }, retryDelay);
+
+    retryDelay = Math.min(retryDelay * 2, 15000);
+  }
+
   async function refreshState() {
     if (requestInProgress) return;
+
     requestInProgress = true;
+
     try {
-      const response = await fetch('/api/crash/state', {
-        method: 'GET',
-        cache: 'no-store',
-        headers: {'Accept': 'application/json'}
-      });
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 8000);
+
+      let response;
+
+      try {
+        response = await fetch('/api/crash/state', {
+          method: 'GET',
+          cache: 'no-store',
+          headers: {'Accept': 'application/json'},
+          signal: controller.signal
+        });
+      } finally {
+        clearTimeout(timeout);
+      }
+
       if (!response.ok) {
         throw new Error('HTTP ' + response.status);
       }
+
       const data = await response.json();
+
       if (!data || !['countdown', 'live', 'crashed', 'ended'].includes(data.phase)) {
         throw new Error('Invalid state');
       }
+
       const multiplier = Number(data.multiplier);
       const target = Number(data.crash_at);
       const age = Number(data.age);
+
       if (
         !Number.isFinite(multiplier) ||
         multiplier < 1 ||
@@ -193,87 +246,130 @@
       ) {
         throw new Error('Invalid round data');
       }
+
       currentRound = data.round;
       serverAge = age;
       receivedAt = performance.now();
       currentPhase = data.phase;
       crashAt = target;
+
+      connectionLost = false;
+      retryDelay = 1000;
+      clearTimeout(retryTimer);
+
       setText('connection-status', 'متصل بالخادم');
       setText('round-number', '#' + data.round);
       setText('round-stat', '#' + data.round);
       setText('crash-target', crashAt.toFixed(2) + 'x');
+
       setText(
         'updated-at',
         'آخر تحديث: ' + new Date().toLocaleTimeString()
       );
+
       renderRound();
+
     } catch (error) {
-      showOffline();
+      showReconnecting();
+      scheduleRetry();
+
     } finally {
       requestInProgress = false;
     }
   }
+
   function renderRound() {
+    if (connectionLost) return;
+
     const age = getAge();
+
     if (currentPhase === 'countdown') {
       const remaining = Math.max(0, 10 - age);
+
       setText('phase-label', 'استعداد');
       setText('countdown', Math.ceil(remaining) + ' ث');
       setText('multiplier', '1.00x');
       setText('multiplier-caption', 'استعد للجولة التالية');
       setText('round-message', 'الجولة على وشك البدء');
+
       updateFlight(1, false);
       return;
     }
+
     if (currentPhase === 'live') {
       const elapsed = Math.max(0, age - 10);
+
       const calculated = Math.min(
         crashAt,
         Math.exp(elapsed * 0.16)
       );
+
       const step = Math.floor((calculated + 0.000001) * 100) / 100;
+
       setText(
         'multiplier',
         Math.min(crashAt, Math.max(1, step)).toFixed(2) + 'x'
       );
+
       setText('phase-label', 'الجولة جارية');
       setText('countdown', 'بدأت');
       setText('multiplier-caption', 'المضاعف الحالي');
       setText('round-message', 'الجولة جارية الآن');
+
       updateFlight(calculated, false);
       return;
     }
+
     setText('phase-label', 'انتهت الجولة');
     setText('countdown', '—');
     setText('last-result', crashAt.toFixed(2) + 'x');
     setText('multiplier', crashAt.toFixed(2) + 'x');
     setText('multiplier-caption', 'نتيجة الجولة');
     setText('round-message', 'انتهت الجولة عند ' + crashAt.toFixed(2) + 'x');
+
     updateFlight(crashAt, true);
   }
-  byId('refresh-button').addEventListener('click', refreshState);
-  // عرض رسالة عدم كفاية الرصيد؛ لا يتم تنفيذ خصم مالي.
+
+  byId('refresh-button').addEventListener('click', () => {
+    clearTimeout(retryTimer);
+    retryDelay = 1000;
+    refreshState();
+  });
+
+  // عرض رسالة فقط؛ لا يتم تنفيذ خصم مالي.
   byId('place-bet-button').addEventListener('click', () => {
     const input = byId('bet-amount');
     const amount = Number(input.value);
+
     if (!input.value.trim() || !Number.isFinite(amount) || amount <= 0) {
       showBetMessage('اكتب مبلغًا صحيحًا أولًا.', 'error');
       input.focus();
       return;
     }
+
     showBetMessage('رصيدك غير كافٍ', 'error');
   });
-  // زر الواجهة لا ينفذ سحبًا ماليًا أو يغيّر رصيد الحساب.
+
+  // لا يتم تنفيذ سحب مالي أو تغيير رصيد الحساب.
   byId('cashout-button').addEventListener('click', () => {
     showBetMessage('لا يوجد رهان نشط لسحبه.', 'info');
   });
+
   refreshState();
-  window.setInterval(refreshState, 1000);
+
+  // فحص دوري، مع إعادة المحاولة تلقائيًا عند فشل الاتصال.
   window.setInterval(() => {
-    if (currentPhase === 'countdown' || currentPhase === 'live') {
+    if (!requestInProgress && !retryTimer) {
+      refreshState();
+    }
+  }, 1000);
+
+  window.setInterval(() => {
+    if (!connectionLost && (currentPhase === 'countdown' || currentPhase === 'live')) {
       renderRound();
     }
   }, 100);
+
 })();
 </script>
 {% endblock %}
