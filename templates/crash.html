@@ -1,100 +1,349 @@
 {% extends "base.html" %}
-{% block title %}Crash | BLACKLINE{% endblock %}
+{% block title %}
+Crash | BLACKLINE
+{% endblock %}
 {% block head %}
 <style>
-.crash-page{max-width:980px;margin:0 auto}
-.crash-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.crash-brand{font-size:13px;letter-spacing:2px;color:#b9a5ff;font-weight:900}
-.crash-title{font-size:28px;font-weight:900;margin:3px 0}
-.crash-pill{padding:8px 13px;border-radius:999px;background:#202744;border:1px solid #3c4569;color:#e8eaff;font-size:13px;font-weight:800}
-.crash-card{margin-top:16px;padding:14px;border-radius:20px;background:linear-gradient(145deg,#171d34,#101528);border:1px solid #343c60;box-shadow:0 16px 45px #0005}
-.crash-info{display:flex;justify-content:space-between;gap:12px;color:#b9c2df;font-size:13px}
-.crash-info strong{color:#fff}
-.crash-target{margin-top:13px;padding:13px;border-radius:14px;background:#241d40;border:1px solid #7254aa;text-align:center;color:#d9ccff;font-size:14px;font-weight:800}
-.crash-target strong{display:block;margin-top:5px;font-size:26px;color:#fff}
-.crash-arena{height:360px;position:relative;overflow:hidden;margin-top:13px;border-radius:16px;border:1px solid #343b61;background:radial-gradient(ellipse at 20% 100%,#44306f 0%,#202442 42%,#11172a 100%)}
-.crash-arena:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#ffffff0a 1px,transparent 1px),linear-gradient(90deg,#ffffff0a 1px,transparent 1px);background-size:42px 42px}
-.crash-glow{position:absolute;width:240px;height:240px;border-radius:50%;background:#8b5cf633;filter:blur(35px);left:18%;bottom:-150px}
-.crash-multiplier{position:absolute;z-index:2;top:31%;left:0;right:0;text-align:center;font-size:clamp(52px,12vw,88px);line-height:1;font-weight:950;color:#fff;text-shadow:0 0 24px #a78bfa88}
-.crash-caption{position:absolute;z-index:2;top:calc(31% + 92px);left:0;right:0;text-align:center;color:#c8c9e5;font-size:13px}
-.crash-flight{position:absolute;inset:0;z-index:1}
-.crash-flight svg{width:100%;height:100%;display:block}
-#plane{position:absolute;left:8%;bottom:13%;font-size:38px;filter:drop-shadow(0 0 12px #c4b5fd)}
-.crash-state{position:absolute;z-index:3;bottom:16px;left:10px;right:10px;text-align:center;color:#e4ddff;font-weight:800;font-size:14px}
-.crash-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:13px}
-.crash-stat{padding:13px 10px;border:1px solid #343c60;border-radius:14px;background:#1b223b;text-align:center}
-.crash-stat span{display:block;color:#aeb8d7;font-size:12px;margin-bottom:6px}
-.crash-stat strong{font-size:18px;color:#fff}
-.crash-bet{margin-top:13px;padding:14px;border:1px solid #343c60;border-radius:14px;background:#1b223b}
-.crash-bet label{display:block;color:#cbd2eb;font-size:13px;font-weight:800;margin-bottom:9px}
-.crash-bet-row{display:flex;gap:10px}
-.crash-bet input{flex:1;min-width:0;height:46px;padding:0 13px;border-radius:10px;border:1px solid #454e75;background:#101528;color:#fff;font-size:16px;outline:none}
-.crash-bet input:focus{border-color:#a78bfa}
-.crash-bet button{flex:1;min-width:0;min-height:46px;border:0;border-radius:10px;background:linear-gradient(135deg,#8b5cf6,#6d45c5);color:#fff;font-weight:900;font-size:14px;cursor:pointer}
-.crash-bet button.cashout{background:linear-gradient(135deg,#16a085,#08765e)}
-.crash-bet-message{display:none;position:fixed;z-index:9999;bottom:25px;left:50%;transform:translateX(-50%);width:max-content;max-width:90%;padding:10px 16px;border-radius:12px;text-align:center;font-size:13px;font-weight:900;box-shadow:0 8px 25px #0008}
-.crash-bet-message.error{display:block;background:#48202d;border:1px solid #a9445c;color:#ffb8c5}
-.crash-bet-message.info{display:block;background:#202744;border:1px solid #485780;color:#dce4ff}
-.crash-actions{display:flex;gap:10px;margin-top:13px}
-.crash-actions button{flex:1;min-height:44px}
-.crash-foot{margin-top:12px;color:#9ba6c8;font-size:12px;line-height:1.6}
-@media(max-width:560px){
-.crash-arena{height:300px}
-.crash-stats{gap:6px}
-.crash-stat{padding:10px 5px}
-.crash-stat strong{font-size:15px}
-.crash-title{font-size:24px}
-.crash-bet-row{flex-wrap:wrap}
-.crash-bet input{flex-basis:100%}
-.crash-bet button{flex-basis:calc(50% - 5px)}
+.crash-page {
+  max-width: 520px;
+  margin: 0 auto;
+  background: #0f1230;
+  padding: 10px;
+  border-radius: 18px;
+  direction: rtl;
+}
+.crash-top-btns {
+  display: flex;
+  gap: 8px;
+}
+.crash-top-btns a {
+  flex: 1;
+  text-align: center;
+  padding: 10px;
+  border-radius: 10px;
+  font-weight: 900;
+  font-size: 15px;
+  text-decoration: none;
+}
+.btn-log {
+  background: linear-gradient(90deg, #ff4d2e, #ff8a00);
+  color: #fff;
+}
+.btn-rules {
+  background: #151a3a;
+  color: #ff8a00;
+  border: 1px solid #ff8a00;
+}
+.crash-arena {
+  position: relative;
+  height: 230px;
+  margin-top: 10px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #1a1f4a, #0f1230);
+  border: 1px solid #2a3060;
+}
+.crash-target-box {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 5;
+  background: #1a1700;
+  border: 1px solid #ffb300;
+  border-radius: 10px;
+  padding: 8px 12px;
+  text-align: center;
+  color: #fff;
+  min-width: 140px;
+}
+.crash-target-box small {
+  display: block;
+  font-size: 11px;
+  color: #ddd;
+}
+.crash-target-box strong {
+  display: block;
+  font-size: 26px;
+  color: #ffcc00;
+}
+.crash-target-box span {
+  font-size: 11px;
+  color: #ddd;
+}
+.crash-multi-big {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 36%;
+  text-align: center;
+  font-size: 54px;
+  font-weight: 950;
+  color: #fff;
+  z-index: 4;
+}
+.crash-count-big {
+  position: absolute;
+  left: 16px;
+  top: 30%;
+  font-size: 60px;
+  font-weight: 950;
+  color: #fff;
+  z-index: 5;
+}
+#plane {
+  position: absolute;
+  z-index: 6;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 12px #fff, 0 0 25px #ff8a00;
+  right: 8%;
+  bottom: 15%;
+}
+.crash-state {
+  position: absolute;
+  bottom: 8px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: #fff;
+  font-weight: 800;
+  font-size: 13px;
+  z-index: 5;
+}
+.bet-box {
+  margin-top: 12px;
+  background: #171b42;
+  border-radius: 14px;
+  padding: 10px;
+  border: 1px solid #2a3060;
+}
+.bet-row {
+  display: flex;
+  gap: 8px;
+}
+.bet-auto {
+  flex: 1;
+  background: #1a0f2e;
+  border: 1px solid #ff6a00;
+  color: #ff8a00;
+  border-radius: 10px;
+  padding: 10px;
+  text-align: center;
+  font-weight: 900;
+  font-size: 13px;
+  cursor: pointer;
+}
+.bet-auto.on {
+  background: #ff6a00;
+  color: #fff;
+}
+.bet-amount-box {
+  flex: 1.2;
+  display: flex;
+  align-items: center;
+  background: #fff;
+  border-radius: 10px;
+  padding: 0 10px;
+}
+.bet-amount-box input {
+  flex: 1;
+  border: 0;
+  outline: none;
+  font-size: 18px;
+  font-weight: 900;
+  width: 100%;
+  background: transparent;
+}
+.bet-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+.bet-grid button {
+  background: #2a3060;
+  color: #fff;
+  border: 0;
+  border-radius: 10px;
+  padding: 10px;
+  font-size: 15px;
+  font-weight: 800;
+}
+.bet-place {
+  margin-top: 8px;
+  width: 100%;
+  background: linear-gradient(90deg, #ff6a00, #ff4d00);
+  color: #fff;
+  border: 0;
+  border-radius: 10px;
+  padding: 14px;
+  font-weight: 950;
+  font-size: 17px;
+}
+.online-box {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #171b42;
+  border: 1px solid #2a3060;
+  border-radius: 10px;
+  padding: 10px;
+  margin-top: 12px;
+  color: #fff;
+  font-weight: 900;
+}
+.online-box span:last-child {
+  color: #00ff88;
+}
+.stats-bar {
+  display: flex;
+  background: linear-gradient(90deg, #ff4d2e, #ff8a00);
+  margin: 12px -10px 0;
+  padding: 12px 6px;
+  color: #fff;
+  text-align: center;
+}
+.stats-bar > div {
+  flex: 1;
+}
+.stats-bar small {
+  display: block;
+  font-size: 13px;
+}
+.stats-bar strong {
+  display: block;
+  font-size: 16px;
+  margin-top: 4px;
+}
+.stats-bar span {
+  display: block;
+  font-size: 12px;
+}
+.players-table {
+  width: 100%;
+  color: #fff;
+  font-size: 14px;
+  border-collapse: collapse;
+  margin-top: 4px;
+}
+.players-table th {
+  color: #9aa0c5;
+  font-weight: 800;
+  padding: 10px 4px;
+  text-align: center;
+  border-bottom: 1px solid #ffffff20;
+}
+.players-table td {
+  padding: 10px 4px;
+  text-align: center;
+  border-bottom: 1px solid #ffffff10;
 }
 </style>
 {% endblock %}
 {% block body %}
-<section class="panel crash-page">
-<header class="crash-top">
-  <div>
-    <div class="crash-brand">BLACKLINE</div>
-    <h1 class="crash-title">Crash</h1>
+<section class="crash-page">
+  <div class="crash-top-btns">
+    <a href="#" class="btn-log">السجل</a>
+    <a href="#" class="btn-rules">الأحكام و الشروط</a>
   </div>
-  <div class="crash-pill" id="connection-status">جارٍ الاتصال بالخادم</div>
-</header>
-<div class="crash-card">
-  <div class="crash-info">
-    <span>رقم الجولة: <strong id="round-number">—</strong></span>
-    <span>الحالة: <strong id="phase-label">جارٍ التحميل</strong></span>
-  </div>
-  <div class="crash-target">الطيارة هتفرقع عند<strong id="crash-target">—</strong></div>
+
   <div class="crash-arena">
-    <div class="crash-glow"></div>
-    <div class="crash-flight">
-      <svg viewBox="0 0 900 360" preserveAspectRatio="none">
-        <path id="flight-path" d="M70 310 Q250 300 360 240 T820 35" fill="none" stroke="#a78bfa" stroke-width="4" stroke-linecap="round" stroke-dasharray="8 10" opacity=".85"/>
-      </svg>
+    <div class="crash-target-box">
+      <small>هنفرقع عند</small>
+      <strong id="crash-target">—</strong>
+      <span id="crash-after">بعد 7.0 ث من الإقلاع</span>
     </div>
-    <div class="crash-multiplier" id="multiplier">1.00x</div>
-    <div class="crash-caption" id="multiplier-caption">في انتظار الجولة</div>
-    <div id="plane">✈</div>
-    <div class="crash-state" id="round-message">جارٍ تحميل بيانات الجولة...</div>
-  </div>
-  <div class="crash-stats">
-    <div class="crash-stat"><span>الجولة الحالية</span><strong id="round-stat">—</strong></div>
-    <div class="crash-stat"><span>العد التنازلي</span><strong id="countdown">—</strong></div>
-    <div class="crash-stat"><span>آخر نتيجة مكتملة</span><strong id="last-result">—</strong></div>
-  </div>
-  <div class="crash-bet">
-    <label for="bet-amount">مبلغ الرهان</label>
-    <div class="crash-bet-row">
-      <input type="number" id="bet-amount" min="0" step="any" placeholder="اكتب مبلغ الرهان" inputmode="decimal">
-      <button type="button" id="place-bet-button">ضع الرهان</button>
-      <button type="button" class="cashout" id="cashout-button">سحب الرهان</button>
+    <div class="crash-multi-big" id="multiplier">1.00x</div>
+    <div class="crash-count-big" id="countdown-big">10</div>
+    <div id="plane"></div>
+    <div class="crash-state">
+      <span id="connection-status">متصل بالخادم</span>
+      <span id="round-message">جارٍ تحميل بيانات الجولة...</span>
     </div>
-    <div id="bet-message" class="crash-bet-message" role="status" aria-live="polite"></div>
   </div>
-  <div class="crash-actions"><button class="btn secondary" id="refresh-button" type="button">تحديث الحالة</button></div>
-  <p class="crash-foot" id="updated-at">يتم جلب حالة الجولة مباشرة من الخادم.</p>
-</div>
+
+  <div class="bet-box">
+    <div class="bet-row">
+      <div class="bet-auto" id="auto-btn-1">تمكين التشغيل التلقائي</div>
+      <div class="bet-amount-box">
+        <input id="bet-amount" type="number" value="20" min="1">
+        <b> X</b>
+      </div>
+    </div>
+    <div class="bet-grid">
+      <button type="button" onclick="document.getElementById('bet-amount').value=10">10</button>
+      <button type="button" onclick="document.getElementById('bet-amount').value=50">50</button>
+      <button type="button" onclick="document.getElementById('bet-amount').value=100">100</button>
+      <button type="button" onclick="document.getElementById('bet-amount').value=400">400</button>
+      <button type="button" onclick="document.getElementById('bet-amount').value=1000">1000</button>
+      <button type="button" onclick="document.getElementById('bet-amount').value=5000">5000</button>
+    </div>
+    <button class="bet-place" id="place-bet-button">وضع الرهان</button>
+  </div>
+
+  <div class="bet-box">
+    <div class="bet-row">
+      <div class="bet-auto" id="auto-btn-2">تمكين التشغيل التلقائي</div>
+      <div class="bet-amount-box">
+        <input id="bet-amount2" type="number" value="20" min="1">
+        <b> X</b>
+      </div>
+    </div>
+    <div class="bet-grid">
+      <button type="button" onclick="document.getElementById('bet-amount2').value=10">10</button>
+      <button type="button" onclick="document.getElementById('bet-amount2').value=50">50</button>
+      <button type="button" onclick="document.getElementById('bet-amount2').value=100">100</button>
+      <button type="button" onclick="document.getElementById('bet-amount2').value=400">400</button>
+      <button type="button" onclick="document.getElementById('bet-amount2').value=1000">1000</button>
+      <button type="button" onclick="document.getElementById('bet-amount2').value=5000">5000</button>
+    </div>
+    <button class="bet-place" id="cashout-button">وضع الرهان</button>
+  </div>
+
+  <div class="online-box">
+    <span>👥 الموجودين الآن</span>
+    <span><span id="online-count">5432</span> موجود</span>
+  </div>
+
+  <div class="stats-bar">
+    <div>
+      <small>عدد الرهانات</small>
+      <strong>👤 <span id="bets-count">6219</span></strong>
+    </div>
+    <div>
+      <small>مجموع الرهانات</small>
+      <strong>🪙 <span id="total-bets">468171</span></strong>
+      <span>ج.م</span>
+    </div>
+    <div>
+      <small>مجموع الربح</small>
+      <strong>💰 <span id="total-win">203864</span></strong>
+      <span>ج.م</span>
+    </div>
+  </div>
+
+  <table class="players-table">
+    <thead>
+      <tr>
+        <th>اسم المستخدم</th>
+        <th>الفرص</th>
+        <th>الرهان</th>
+        <th>الأرباح</th>
+      </tr>
+    </thead>
+    <tbody id="players-rows">
+    </tbody>
+  </table>
+
+  <div style="text-align:center;color:#9aa0c5;font-size:12px;padding:10px">
+    الجولة: <span id="round-number">—</span>
+    | الحالة: <span id="phase-label">جارٍ التحميل</span>
+    | آخر نتيجة: <span id="last-result">—</span>
+  </div>
 </section>
+
 <script>
 (() => {
   'use strict';
@@ -105,130 +354,194 @@
   let currentPhase = 'countdown';
   let crashAt = 1;
   let currentRound = null;
+  let lastFakeRound = null;
   let connectionLost = false;
   let retryDelay = 1000;
   let retryTimer = null;
-  let messageTimer = null;
-  function setText(id, value) { byId(id).textContent = value; }
-  function showBetMessage(message, type) {
-    const box = byId('bet-message');
-    clearTimeout(messageTimer);
-    box.textContent = message;
-    box.className = 'crash-bet-message ' + type;
-    messageTimer = setTimeout(() => { box.className = 'crash-bet-message'; box.textContent = ''; }, 2200);
+
+  function setText(id, v) {
+    const el = byId(id);
+    if (el) el.textContent = v;
   }
-  function getAge() { return serverAge + (performance.now() - receivedAt) / 1000; }
-  function updateFlight(multiplier, crashed) {
-    const safe = Math.max(1, Number(multiplier) || 1);
-    const progress = Math.min(1, Math.log(safe) / Math.log(10));
-    const plane = byId('plane');
-    plane.style.left = (8 + progress * 78) + '%';
-    plane.style.bottom = (13 + progress * 66) + '%';
-    plane.textContent = crashed ? '✦' : '✈';
-    plane.style.transform = crashed ? 'scale(1.15)' : 'rotate(-9deg)';
-    const path = byId('flight-path');
-    path.style.strokeDashoffset = String(-progress * 120);
-    path.style.opacity = crashed ? '.25' : '1';
+
+  function getAge() {
+    return serverAge + (performance.now() - receivedAt) / 1000;
   }
-  function showReconnecting() {
-    connectionLost = true;
-    setText('connection-status', 'إعادة الاتصال...');
-    setText('phase-label', 'الاتصال غير مستقر');
-    setText('round-message', 'بنحاول نرجع الاتصال بالخادم...');
+
+  function clearRetry() {
+    if (retryTimer) {
+      clearTimeout(retryTimer);
+      retryTimer = null;
+    }
   }
-  function clearRetry() { if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; } }
+
   function scheduleRetry() {
     clearRetry();
-    retryTimer = setTimeout(() => { retryTimer = null; refreshState(); }, retryDelay);
+    retryTimer = setTimeout(() => {
+      retryTimer = null;
+      refreshState();
+    }, retryDelay);
     retryDelay = Math.min(retryDelay * 1.5, 3000);
   }
+
+  function rand(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  function makeFakePlayers() {
+    const box = byId('players-rows');
+    box.innerHTML = '';
+    for (let i = 0; i < 10; i++) {
+      const first2 = String(rand(10, 99));
+      const masked = first2 + '********';
+      const chance = 'x' + rand(0, 9);
+      const bet = (Math.random() * 3000 + 100).toFixed(2);
+      const win = Math.random() > 0.5 ? (Math.random() * 5000).toFixed(0) : '0';
+      const tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td><span style="color:#00ff88">●</span> ' + masked + '<br><span style="font-size:11px;color:#9aa0c5">موجود الآن</span></td>' +
+        '<td>' + chance + '</td>' +
+        '<td>' + Number(bet).toLocaleString() + ' ج.م</td>' +
+        '<td>' + Number(win).toLocaleString() + ' ج.م</td>';
+      box.appendChild(tr);
+    }
+    setText('bets-count', rand(5200, 8900).toLocaleString());
+    setText('total-bets', rand(380000, 520000).toLocaleString());
+    setText('total-win', rand(150000, 280000).toLocaleString());
+    setText('online-count', rand(5100, 8900).toLocaleString());
+  }
+
   async function refreshState() {
     if (requestInProgress) return;
     requestInProgress = true;
     try {
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 5000);
-      let response;
+      const c = new AbortController();
+      const t = setTimeout(() => c.abort(), 5000);
+      let res;
       try {
-        response = await fetch('/api/crash/state', {
-          method: 'GET',
+        res = await fetch('/api/crash/state', {
           cache: 'no-store',
           credentials: 'same-origin',
           headers: {'Accept': 'application/json'},
-          signal: controller.signal
+          signal: c.signal
         });
-      } finally { clearTimeout(timeout); }
-      if (response.status === 401) { window.location.href = '/login'; return; }
-      if (!response.ok) { throw new Error('HTTP ' + response.status); }
-      const data = await response.json();
-      if (!data || !['countdown', 'live', 'crashed', 'ended'].includes(data.phase)) { throw new Error('Invalid state'); }
-      const multiplier = Number(data.multiplier);
-      const target = Number(data.crash_at);
-      const age = Number(data.age);
-      if (!Number.isFinite(multiplier) || multiplier < 1 || !Number.isFinite(target) || target < 1 || !Number.isFinite(age)) { throw new Error('Invalid round data'); }
+      } finally {
+        clearTimeout(t);
+      }
+      if (res.status === 401) {
+        window.location.href = '/login';
+        return;
+      }
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      if (!data) throw new Error('bad');
+      if (data.round !== lastFakeRound) {
+        lastFakeRound = data.round;
+        makeFakePlayers();
+      }
       currentRound = data.round;
-      serverAge = age;
+      serverAge = Number(data.age);
       receivedAt = performance.now();
       currentPhase = data.phase;
-      crashAt = target;
+      crashAt = Number(data.crash_at);
       connectionLost = false;
       retryDelay = 1000;
       clearRetry();
       setText('connection-status', 'متصل بالخادم');
       setText('round-number', '#' + data.round);
-      setText('round-stat', '#' + data.round);
-      setText('crash-target', crashAt.toFixed(2) + 'x');
-      setText('updated-at', 'آخر تحديث: ' + new Date().toLocaleTimeString());
+      setText('crash-target', 'x' + crashAt.toFixed(2));
+      setText('crash-after', 'بعد ' + (Math.log(crashAt) / 0.16 + 10).toFixed(1) + ' ث من الإقلاع');
       renderRound();
-    } catch (error) {
-      showReconnecting();
+    } catch (e) {
+      connectionLost = true;
+      setText('connection-status', 'إعادة الاتصال...');
       scheduleRetry();
-    } finally { requestInProgress = false; }
+    } finally {
+      requestInProgress = false;
+    }
   }
+
   function renderRound() {
     if (currentRound === null) return;
     const age = getAge();
+    const plane = byId('plane');
     if (currentPhase === 'countdown') {
-      const remaining = Math.max(0, 10 - age);
-      setText('phase-label', connectionLost ? 'الاتصال غير مستقر - استعداد' : 'استعداد');
-      setText('countdown', Math.ceil(remaining) + ' ث');
+      const rem = Math.max(0, 10 - age);
+      setText('countdown-big', Math.ceil(rem));
+      setText('phase-label', 'استعداد');
       setText('multiplier', '1.00x');
-      setText('multiplier-caption', 'استعد للجولة التالية');
-      if (!connectionLost) setText('round-message', 'الجولة على وشك البدء');
-      updateFlight(1, false);
+      setText('round-message', 'الجولة على وشك البدء');
+      plane.style.right = (8 + (1 - rem / 10) * 5) + '%';
+      plane.style.bottom = (15 + (1 - rem / 10) * 5) + '%';
       return;
     }
     if (currentPhase === 'live') {
       const elapsed = Math.max(0, age - 10);
-      const calculated = Math.min(crashAt, Math.exp(elapsed * 0.16));
-      const step = Math.floor((calculated + 0.000001) * 100) / 100;
-      setText('multiplier', Math.min(crashAt, Math.max(1, step)).toFixed(2) + 'x');
-      setText('phase-label', connectionLost ? 'الاتصال غير مستقر - الجولة جارية' : 'الجولة جارية');
-      setText('countdown', 'بدأت');
-      setText('multiplier-caption', 'المضاعف الحالي');
-      if (!connectionLost) setText('round-message', 'الجولة جارية الآن');
-      updateFlight(calculated, false);
+      const calc = Math.min(crashAt, Math.exp(elapsed * 0.16));
+      setText('countdown-big', '');
+      setText('multiplier', calc.toFixed(2) + 'x');
+      setText('phase-label', 'الجولة جارية');
+      setText('round-message', 'الجولة جارية الآن');
+      const p = Math.min(1, Math.log(Math.max(1, calc)) / Math.log(10));
+      plane.style.right = (8 + p * 70) + '%';
+      plane.style.bottom = (15 + p * 65) + '%';
       return;
     }
+    setText('countdown-big', '');
     setText('phase-label', 'انتهت الجولة');
-    setText('countdown', '—');
-    setText('last-result', crashAt.toFixed(2) + 'x');
     setText('multiplier', crashAt.toFixed(2) + 'x');
-    setText('multiplier-caption', 'نتيجة الجولة');
+    setText('last-result', crashAt.toFixed(2) + 'x');
     setText('round-message', 'انتهت الجولة عند ' + crashAt.toFixed(2) + 'x');
-    updateFlight(crashAt, true);
+    plane.style.right = '78%';
+    plane.style.bottom = '80%';
   }
-  byId('refresh-button').addEventListener('click', () => { clearRetry(); retryDelay = 1000; refreshState(); });
-  byId('place-bet-button').addEventListener('click', () => {
-    const input = byId('bet-amount');
-    const amount = Number(input.value);
-    if (!input.value.trim() || !Number.isFinite(amount) || amount <= 0) { showBetMessage('اكتب مبلغًا صحيحًا أولًا.', 'error'); input.focus(); return; }
-    showBetMessage('رصيدك غير كافٍ', 'error');
+
+  byId('auto-btn-1').addEventListener('click', (e) => {
+    const on = e.target.textContent.includes('OFF');
+    e.target.textContent = on ? 'التشغيل التلقائي : ON' : 'تمكين التشغيل التلقائي';
+    e.target.classList.toggle('on', on);
   });
-  byId('cashout-button').addEventListener('click', () => { showBetMessage('لا يوجد رهان نشط لسحبه.', 'info'); });
+
+  byId('auto-btn-2').addEventListener('click', (e) => {
+    const on = e.target.textContent.includes('OFF');
+    e.target.textContent = on ? 'التشغيل التلقائي : ON' : 'تمكين التشغيل التلقائي';
+    e.target.classList.toggle('on', on);
+  });
+
+  byId('place-bet-button').addEventListener('click', () => {
+    const v = Number(byId('bet-amount').value);
+    if (!v || v <= 0) {
+      alert('اكتب مبلغ صحيح الأول');
+      return;
+    }
+    byId('place-bet-button').textContent = 'تم وضع الرهان ' + v + ' ج.م';
+    setTimeout(() => {
+      byId('place-bet-button').textContent = 'وضع الرهان';
+    }, 3000);
+  });
+
+  byId('cashout-button').addEventListener('click', () => {
+    const v = Number(byId('bet-amount2').value);
+    if (!v || v <= 0) {
+      alert('اكتب مبلغ صحيح الأول');
+      return;
+    }
+    byId('cashout-button').textContent = 'تم وضع الرهان ' + v + ' ج.م';
+    setTimeout(() => {
+      byId('cashout-button').textContent = 'وضع الرهان';
+    }, 3000);
+  });
+
+  makeFakePlayers();
   refreshState();
-  window.setInterval(() => { if (!requestInProgress && !retryTimer) { refreshState(); } }, 1000);
-  window.setInterval(() => { if (currentPhase === 'countdown' || currentPhase === 'live') { renderRound(); } }, 100);
+
+  setInterval(() => {
+    if (!requestInProgress && !retryTimer) refreshState();
+  }, 1000);
+
+  setInterval(() => {
+    if (currentPhase === 'countdown' || currentPhase === 'live') renderRound();
+  }, 100);
 })();
 </script>
 {% endblock %}
