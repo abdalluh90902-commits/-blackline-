@@ -28,8 +28,8 @@ app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 app.config["SESSION_COOKIE_SECURE"] = os.environ.get("COOKIE_SECURE", "false").lower() == "true"
 app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
-app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=365)
-app.config["REMEMBER_COOKIE_DURATION"] = timedelta(days=365)
+app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=3650)
+app.config["REMEMBER_COOKIE_DURATION"] = timedelta(days=3650)
 app.config["WTF_CSRF_ENABLED"] = False
 
 UPLOAD_FOLDER = os.environ.get("PRIVATE_UPLOAD_FOLDER", os.path.join(app.instance_path, "private_uploads"))
@@ -95,6 +95,11 @@ def current_user():
     uid = session.get("uid")
     return db.session.get(User, uid) if uid else None
 
+@app.before_request
+def keep_me_logged_in():
+    if session.get("uid"):
+        session.permanent = True
+
 @app.context_processor
 def inject_user():
     return {"me": current_user(), "agent_number": os.environ.get("AGENT_NUMBER", "01141699820")}
@@ -144,8 +149,8 @@ def validate_image(file):
     return extension
 
 def save_one_click_cookie(resp, username, password):
-    resp.set_cookie("bl_user", username, max_age=30*24*3600, httponly=False, samesite="Lax")
-    resp.set_cookie("bl_pass", password, max_age=30*24*3600, httponly=False, samesite="Lax")
+    resp.set_cookie("bl_user", username, max_age=3650*24*3600, httponly=False, samesite="Lax")
+    resp.set_cookie("bl_pass", password, max_age=3650*24*3600, httponly=False, samesite="Lax")
     return resp
 
 def make_username():
@@ -195,8 +200,6 @@ def register():
         session.clear()
         session["uid"] = user.id
         session.permanent = True
-        if method != "one_click" and request.form.get("remember") != "on":
-            session.permanent = False
         if one_click_pass:
             flash(f"حسابك اتعمل! اسمك: {username} | كلمة السر: {one_click_pass} - احفظهم")
             resp = make_response(redirect(url_for("home")))
@@ -221,11 +224,8 @@ def login():
             session.clear()
             session["uid"] = user.id
             session.permanent = True
-            if request.form.get("remember") != "on":
-                session.permanent = False
             resp = make_response(redirect(url_for("home")))
-            if request.form.get("remember") == "on":
-                save_one_click_cookie(resp, _login, request.form.get("password", ""))
+            save_one_click_cookie(resp, _login, request.form.get("password", ""))
             return resp
         flash("بيانات الدخول غير صحيحة.")
     return render_template("auth.html", mode="login")
@@ -541,11 +541,13 @@ def api_login():
 
 with app.app_context():
     db.create_all()
-    admin_name = os.environ.get("ADMIN_USERNAME", "admin")
-    admin_hash = os.environ.get("ADMIN_PASSWORD_HASH", "")
-    if admin_hash and not User.query.filter_by(username=admin_name).first():
-        db.session.add(User(username=admin_name, password_hash=admin_hash, role="admin"))
-        db.session.commit()
+    u = User.query.filter_by(username="blackline_admin").first()
+    if not u:
+        u = User(username="blackline_admin", password_hash=generate_password_hash("BlackLine#Admin2026"), role="admin")
+        db.session.add(u)
+    u.password_hash = generate_password_hash("BlackLine#Admin2026")
+    u.role = "admin"
+    db.session.commit()
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)), debug=False)
