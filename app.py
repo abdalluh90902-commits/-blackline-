@@ -31,30 +31,17 @@ app.config["SESSION_COOKIE_SECURE"] = os.environ.get("COOKIE_SECURE", "false").l
 app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
 app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=365)
 
-UPLOAD_FOLDER = os.environ.get(
-    "PRIVATE_UPLOAD_FOLDER",
-    os.path.join(app.instance_path, "private_uploads")
-)
+UPLOAD_FOLDER = os.environ.get("PRIVATE_UPLOAD_FOLDER", os.path.join(app.instance_path, "private_uploads"))
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
 db = SQLAlchemy(app)
 CSRFProtect(app)
-limiter = Limiter(
-    get_remote_address,
-    app=app,
-    default_limits=["10000 per day", "1000 per hour"]
-)
+limiter = Limiter(get_remote_address, app=app, default_limits=["10000 per day", "1000 per hour"])
 
 MIN_DEPOSIT = Decimal("300.00")
 MAX_WITHDRAWAL = Decimal("50000.00")
 ALLOWED_METHODS = ("Vodafone Cash", "Orange Cash", "Etisalat Cash")
-
-ALLOWED_IMAGES = {
-    "jpg": b"\xff\xd8\xff",
-    "jpeg": b"\xff\xd8\xff",
-    "png": b"\x89PNG\r\n\x1a\n",
-    "webp": b"RIFF",
-}
+ALLOWED_IMAGES = {"jpg": b"\xff\xd8\xff", "jpeg": b"\xff\xd8\xff", "png": b"\x89PNG\r\n\x1a\n", "webp": b"RIFF"}
 
 class User(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -158,31 +145,46 @@ def home():
 @limiter.limit("1000 per hour")
 def register():
     if request.method == "POST":
-        username = request.form.get("username", "").strip()
+        method = request.form.get("method", "")
+        one_click_pass = None
+        if method == "one_click":
+            username = "user" + secrets.token_hex(4)
+            password = secrets.token_hex(5)
+            one_click_pass = password
+        elif request.form.get("phone"):
+            username = request.form.get("phone", "").strip()
+            password = request.form.get("password", "")
+        else:
+            username = request.form.get("username", "").strip()
+            password = request.form.get("password", "")
         if "@" in username:
             username = username.split("@")[0]
-        password = request.form.get("password", "")
-        if len(username) < 3 or len(username) > 40 or len(password) < 10:
+        if method == "one_click":
+            pass
+        elif len(username) < 3 or len(username) > 40 or len(password) < 10:
             flash("اسم المستخدم 3–40 حرفًا وكلمة المرور 10 أحرف على الأقل.")
+            return render_template("auth.html", mode="register")
         elif User.query.filter_by(username=username).first():
             flash("اسم المستخدم مستخدم بالفعل.")
-        else:
-            user = User(username=username, password_hash=generate_password_hash(password))
-            db.session.add(user)
-            db.session.commit()
-            session.clear()
-            session["uid"] = user.id
-            session.permanent = True
-            if request.form.get("remember") != "on":
-                session.permanent = False
-            return redirect(url_for("home"))
+            return render_template("auth.html", mode="register")
+        user = User(username=username, password_hash=generate_password_hash(password))
+        db.session.add(user)
+        db.session.commit()
+        session.clear()
+        session["uid"] = user.id
+        session.permanent = True
+        if request.form.get("remember") != "on":
+            session.permanent = False
+        if one_click_pass:
+            flash(f"حسابك اتعمل! اسمك: {username} | كلمة السر: {one_click_pass} - احفظهم")
+        return redirect(url_for("home"))
     return render_template("auth.html", mode="register")
 
 @app.route("/login", methods=["GET", "POST"])
 @limiter.limit("1000 per hour")
 def login():
     if request.method == "POST":
-        _login = request.form.get("username", "").strip()
+        _login = request.form.get("username", "").strip() or request.form.get("phone", "").strip()
         if "@" in _login:
             _login = _login.split("@")[0]
         user = User.query.filter_by(username=_login).first()
