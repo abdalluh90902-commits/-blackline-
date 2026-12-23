@@ -1,108 +1,83 @@
-{% extends "base.html" %}
-{% block body %}
-
-<section class="panel narrow">
-    <h1>{{ 'طلب إيداع' if kind == 'deposit' else 'طلب سحب' }}</h1>
-
-    {% if kind == 'deposit' %}
-    <div class="notice" id="wallet-number" data-number="{{ agent_number }}">
-        <div>حوّل المبلغ إلى رقم المحفظة التالي:</div>
-
-        <strong dir="ltr"
-                style="display:block;text-align:center;font-size:1.35rem;margin:10px 0;">
-            {{ agent_number }}
-        </strong>
-
-        <button class="btn" type="button" id="copy-wallet-number"
-                style="width:100%;margin-top:8px;">
-            نسخ الرقم
-        </button>
-
-        <div id="copy-status" role="status" aria-live="polite" style="margin-top:8px;">
-            اختر المحفظة ثم حوّل المبلغ.
-        </div>
-        <div id="wallet-label" style="margin-top:6px;"></div>
-    </div>
-    {% endif %}
-
-    <form method="post" enctype="multipart/form-data">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-
-        <label>المبلغ بالجنيه المصري</label>
-        {% if kind == 'deposit' %}
-        <input name="amount" type="number" min="300" max="1000000" step="0.01" required>
-        {% else %}
-        <input name="amount" type="number" min="1" max="50000" step="0.01" required>
-        {% endif %}
-
-        <label>وسيلة المحفظة</label>
-        <select name="method" id="wallet-method" required>
-            <option value="">اختر المحفظة</option>
-            <option value="Vodafone Cash">فودافون كاش</option>
-            <option value="Orange Cash">أورنج كاش</option>
-            <option value="Etisalat Cash">اتصالات كاش</option>
-        </select>
-
-        <label>رقم العملية</label>
-        <input name="reference" maxlength="100">
-
-        {% if kind == 'deposit' %}
-        <label>صورة إيصال التحويل</label>
-        <input type="file" name="receipt"
-               accept="image/jpeg,image/png,image/webp" required>
-        {% endif %}
-
-        <label>ملاحظة إضافية</label>
-        <textarea name="proof_note" maxlength="300"></textarea>
-
-        <button class="btn" type="submit">إرسال الطلب</button>
-    </form>
-</section>
-
-{% if kind == 'deposit' %}
-<script>
-(() => {
-    const box = document.getElementById('wallet-number');
-    const button = document.getElementById('copy-wallet-number');
-    const status = document.getElementById('copy-status');
-    const method = document.getElementById('wallet-method');
-    const label = document.getElementById('wallet-label');
-    const number = (box.dataset.number || '').trim();
-
-    const names = {
-        'Vodafone Cash': 'فودافون كاش',
-        'Orange Cash': 'أورنج كاش',
-        'Etisalat Cash': 'اتصالات كاش'
-    };
-
-    button.addEventListener('click', async () => {
-        try {
-            if (navigator.clipboard && window.isSecureContext) {
-                await navigator.clipboard.writeText(number);
-            } else {
-                const input = document.createElement('textarea');
-                input.value = number;
-                document.body.appendChild(input);
-                input.select();
-                const copied = document.execCommand('copy');
-                input.remove();
-                if (!copied) throw new Error();
-            }
-
-            status.textContent = 'تم نسخ الرقم بنجاح.';
-            button.textContent = 'تم النسخ ✓';
-        } catch (error) {
-            status.textContent = 'تعذّر النسخ تلقائيًا؛ اضغط مطولًا على الرقم لنسخه.';
-        }
-    });
-
-    method.addEventListener('change', () => {
-        label.textContent = method.value
-            ? 'المحفظة المختارة: ' + names[method.value]
-            : '';
-    });
-})();
-</script>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BLACKLINE</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Tahoma,Arial,sans-serif}
+body{background:#f6f6f8;color:#111;padding-bottom:90px}
+.top{background:#0b0b1a;color:#fff;text-align:center;padding:14px;font-size:22px;font-weight:900}
+.top span{color:#a78bfa}
+.wrap{max-width:480px;margin:0 auto;padding:16px}
+h1{font-size:26px;margin:8px 0 14px}
+.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.card b{font-size:17px}
+.num{direction:ltr;text-align:center;font-size:24px;font-weight:900;background:#eef2ff;border-radius:12px;padding:12px;margin:10px 0;letter-spacing:1px}
+label{font-size:14px;font-weight:700;display:block;margin:12px 0 6px}
+input,select{width:100%;border:1.5px solid #dfe3e8;border-radius:12px;padding:13px;font-size:16px;outline:none;background:#fff}
+button{width:100%;background:#22c55e;color:#fff;border:0;border-radius:12px;padding:14px;font-size:17px;font-weight:900;margin-top:16px;cursor:pointer}
+.copy{width:100%;background:#2f7df6;color:#fff;border:0;border-radius:12px;padding:11px;font-size:15px;font-weight:800;margin-top:8px;cursor:pointer}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e5e7eb;display:flex;padding:8px 0}
+.nav-item{flex:1;text-align:center;text-decoration:none;color:#5b6b82}
+.nav-item span{font-size:26px;display:block}
+.nav-item b{font-size:14px}
+.active{color:#2f7df6}
+</style>
+</head>
+<body>
+<div class="top">BLACK<span>LINE</span></div>
+<div class="wrap">
+{% if kind == 'withdraw' %}
+<h1>⬆ سحب</h1>
+<div class="card">
+<b>اسحب أرباحك على محفظتك</b>
+<form method="POST">
+<label>طريقة السحب</label>
+<select name="method">
+<option value="vodafone">Vodafone Cash</option>
+<option value="orange">Orange Cash</option>
+<option value="etisalat">Etisalat Cash</option>
+<option value="we">WE Pay</option>
+<option value="instapay">InstaPay</option>
+</select>
+<label>رقم المحفظة اللي هتستلم عليها</label>
+<input name="phone" type="tel" placeholder="01xxxxxxxxx" required>
+<label>المبلغ (ج.م)</label>
+<input name="amount" type="number" min="1" placeholder="مثال: 500" required>
+<button type="submit">تأكيد السحب</button>
+</form>
+</div>
+{% else %}
+<h1>⬇ إيداع</h1>
+<div class="card">
+<b>🔴 Vodafone Cash</b>
+<p style="color:#666;font-size:13px;margin-top:6px">حوّل على الرقم ده وبعدين املا البيانات تحت:</p>
+<div class="num" id="num">01141699822</div>
+<button class="copy" type="button" onclick="navigator.clipboard.writeText('01141699822');this.textContent='اتنسخ ✅'">نسخ الرقم</button>
+<form method="POST">
+<label>طريقة الإيداع</label>
+<select name="method">
+<option value="vodafone">Vodafone Cash</option>
+<option value="orange">Orange Cash</option>
+<option value="etisalat">Etisalat Cash</option>
+<option value="we">WE Pay</option>
+<option value="instapay">InstaPay</option>
+</select>
+<label>رقمك اللي حوّلت منه</label>
+<input name="phone" type="tel" placeholder="01xxxxxxxxx" required>
+<label>المبلغ اللي حوّلته (ج.م)</label>
+<input name="amount" type="number" min="1" placeholder="مثال: 200" required>
+<button type="submit">تأكيد الإيداع</button>
+</form>
+</div>
 {% endif %}
-
-{% endblock %}
+</div>
+<div class="bottom-nav">
+<a class="nav-item" href="/"><span>🎮</span><b>الرئيسية</b></a>
+<a class="nav-item {% if kind != 'withdraw' %}active{% endif %}" href="/payment/deposit"><span>⬇</span><b>إيداع</b></a>
+<a class="nav-item {% if kind == 'withdraw' %}active{% endif %}" href="/payment/withdraw"><span>⬆</span><b>سحب</b></a>
+<a class="nav-item" href="/"><span>⚙️</span><b>الإعدادات</b></a>
+</div>
+</body>
+</html>
