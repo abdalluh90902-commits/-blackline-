@@ -11,6 +11,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy import inspect, text
 
 app = Flask(__name__)
 
@@ -55,6 +56,7 @@ class User(db.Model):
     country = db.Column(db.String(50), default="مصر")
     currency = db.Column(db.String(10), default="EGP")
     promo = db.Column(db.String(50), default="")
+    account_number = db.Column(db.String(10), unique=True, nullable=True)
 
 class PaymentRequest(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -112,7 +114,8 @@ def keep_me_logged_in():
 
 @app.context_processor
 def inject_user():
-    return {"me": current_user(), "agent_number": os.environ.get("AGENT_NUMBER", "01141699820")}
+    me = current_user()
+    return {"me": me, "agent_number": me.account_number if me else ""}
 
 def login_required(fn):
     @wraps(fn)
@@ -169,6 +172,12 @@ def make_username():
         if not User.query.filter_by(username=u).first():
             return u
 
+def make_account_number():
+    while True:
+        number = str(secrets.SystemRandom().randint(1000000000, 9999999999))
+        if not User.query.filter_by(account_number=number).first():
+            return number
+
 @app.route("/")
 def home():
     return render_template("index.html")
@@ -204,7 +213,7 @@ def register():
         elif User.query.filter_by(username=username).first():
             flash("اسم المستخدم مستخدم بالفعل.")
             return redirect(url_for("home"))
-        user = User(username=username, password_hash=generate_password_hash(password), phone=phone_val or None, email=email_val or None, country=request.form.get("country","مصر"), currency=request.form.get("currency","EGP"), promo=request.form.get("promo",""))
+        user = User(username=username, account_number=make_account_number(), password_hash=generate_password_hash(password), phone=phone_val or None, email=email_val or None, country=request.form.get("country","مصر"), currency=request.form.get("currency","EGP"), promo=request.form.get("promo",""))
         db.session.add(user)
         db.session.commit()
         session.clear()
@@ -347,7 +356,7 @@ def api_wallet():
     u = current_user()
     if not u:
         return jsonify({"balance": 0})
-    return jsonify({"balance": float(u.balance), "username": u.username})
+    return jsonify({"balance": float(u.balance), "username": u.username, "account_number": u.account_number})
 
 @app.route("/api/balance")
 def api_balance():
@@ -358,7 +367,7 @@ def api_me():
     u = current_user()
     if not u:
         return jsonify({"balance": 0}), 200
-    return jsonify({"balance": float(u.balance), "username": u.username, "user": {"balance": float(u.balance)}})
+    return jsonify({"balance": float(u.balance), "username": u.username, "account_number": u.account_number, "user": {"balance": float(u.balance), "account_number": u.account_number}})
 
 @app.route("/api/user")
 def api_user():
@@ -543,13 +552,13 @@ def api_register_one_click():
     bonus = valid.get(promo, 0)
     username = make_username()
     password = secrets.token_hex(5)
-    user = User(username=username, password_hash=generate_password_hash(password), country=data.get('country','مصر'), currency=currency, promo=promo, balance=Decimal(str(bonus)))
+    user = User(username=username, account_number=make_account_number(), password_hash=generate_password_hash(password), country=data.get('country','مصر'), currency=currency, promo=promo, balance=Decimal(str(bonus)))
     db.session.add(user)
     db.session.commit()
     session.clear()
     session["uid"] = user.id
     session.permanent = True
-    resp = jsonify({'success':True,'username':username,'password':password})
+    resp = jsonify({'success':True,'username':username,'password':password,'account_number':user.account_number})
     save_one_click_cookie(resp, username, password)
     return resp
 
@@ -566,13 +575,13 @@ def api_register_phone():
     if User.query.filter_by(phone=phone).first() or User.query.filter_by(username=phone).first():
         return jsonify({'success':False,'message':'الرقم ده متسجل قبل كده'}), 400
     username = make_username()
-    user = User(username=username, phone=phone, password_hash=generate_password_hash(password), country=data.get('country','مصر'), currency=data.get('currency','EGP'), promo=data.get('promo',''))
+    user = User(username=username, account_number=make_account_number(), phone=phone, password_hash=generate_password_hash(password), country=data.get('country','مصر'), currency=data.get('currency','EGP'), promo=data.get('promo',''))
     db.session.add(user)
     db.session.commit()
     session.clear()
     session["uid"] = user.id
     session.permanent = True
-    resp = jsonify({'success':True,'username':username,'password':password})
+    resp = jsonify({'success':True,'username':username,'password':password,'account_number':user.account_number})
     save_one_click_cookie(resp, username, password)
     return resp
 
@@ -589,13 +598,13 @@ def api_register_email():
     if User.query.filter_by(email=email).first():
         return jsonify({'success':False,'message':'الإيميل ده متسجل قبل كده'}), 400
     username = make_username()
-    user = User(username=username, email=email, password_hash=generate_password_hash(password), country=data.get('country','مصر'), currency=data.get('currency','EGP'), promo=data.get('promo',''))
+    user = User(username=username, account_number=make_account_number(), email=email, password_hash=generate_password_hash(password), country=data.get('country','مصر'), currency=data.get('currency','EGP'), promo=data.get('promo',''))
     db.session.add(user)
     db.session.commit()
     session.clear()
     session["uid"] = user.id
     session.permanent = True
-    resp = jsonify({'success':True,'username':username,'password':password})
+    resp = jsonify({'success':True,'username':username,'password':password,'account_number':user.account_number})
     save_one_click_cookie(resp, username, password)
     return resp
 
@@ -615,13 +624,23 @@ def api_login():
     session.clear()
     session["uid"] = user.id
     session.permanent = True
-    return jsonify({'success':True,'username':user.username,'balance':float(user.balance)})
+    return jsonify({'success':True,'username':user.username,'balance':float(user.balance),'account_number':user.account_number})
 
 with app.app_context():
     db.create_all()
+    columns = [c["name"] for c in inspect(db.engine).get_columns("user")]
+    if "account_number" not in columns:
+        with db.engine.begin() as conn:
+            conn.execute(text('ALTER TABLE "user" ADD COLUMN account_number VARCHAR(10)'))
+    for old_user in User.query.filter(User.account_number.is_(None)).all():
+        old_user.account_number = make_account_number()
+        db.session.flush()
+    db.session.commit()
+    with db.engine.begin() as conn:
+        conn.execute(text('CREATE UNIQUE INDEX IF NOT EXISTS ix_user_account_number ON "user" (account_number)'))
     u = User.query.filter_by(username="blackline_admin").first()
     if not u:
-        u = User(username="blackline_admin", password_hash=generate_password_hash("BlackLine#Admin2026"), role="admin")
+        u = User(username="blackline_admin", account_number=make_account_number(), password_hash=generate_password_hash("BlackLine#Admin2026"), role="admin")
         db.session.add(u)
     u.password_hash = generate_password_hash("BlackLine#Admin2026")
     u.role = "admin"
