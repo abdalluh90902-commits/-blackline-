@@ -111,7 +111,7 @@ def login_required(fn):
             if request.path.startswith("/api/"):
                 return jsonify({"error": "unauthorized", "login_required": True}), 401
             flash("سجّل الدخول أولاً.")
-            return redirect(url_for("login"))
+            return redirect(url_for("home"))
         return fn(*args, **kwargs)
     return wrapper
 
@@ -190,10 +190,10 @@ def register():
             pass
         elif len(username) < 3 or len(username) > 40 or len(password) < 10:
             flash("اسم المستخدم 3–40 حرفًا وكلمة المرور 10 أحرف على الأقل.")
-            return render_template("auth.html", mode="register")
+            return redirect(url_for("home"))
         elif User.query.filter_by(username=username).first():
             flash("اسم المستخدم مستخدم بالفعل.")
-            return render_template("auth.html", mode="register")
+            return redirect(url_for("home"))
         user = User(username=username, password_hash=generate_password_hash(password), phone=phone_val or None, email=email_val or None, country=request.form.get("country","مصر"), currency=request.form.get("currency","EGP"), promo=request.form.get("promo",""))
         db.session.add(user)
         db.session.commit()
@@ -228,13 +228,13 @@ def login():
             save_one_click_cookie(resp, _login, request.form.get("password", ""))
             return resp
         flash("بيانات الدخول غير صحيحة.")
-    return render_template("auth.html", mode="login")
+    return redirect(url_for("home"))
 
 @app.route("/logout", methods=["GET", "POST"])
 @login_required
 def logout():
     session.clear()
-    resp = make_response(redirect(url_for("login", logged_out=1)))
+    resp = make_response(redirect(url_for("home")))
     resp.delete_cookie("bl_user")
     resp.delete_cookie("bl_pass")
     return resp
