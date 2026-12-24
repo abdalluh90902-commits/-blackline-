@@ -203,22 +203,27 @@ $('open-history').onclick=()=>{renderHist();$('history-modal').classList.add('op
 makePlayers();refresh();setInterval(()=>{if(!busy&&!timer)refresh()},1000);setInterval(()=>{if(phase=='countdown'||phase=='live')render()},100);setInterval(tick,900)})();
 </script>
 <script>
-(()=>{let active={1:null,2:null},state=null;
-let msg=document.createElement('div');msg.style.cssText='position:absolute;top:38%;left:50%;transform:translate(-50%,-50%);z-index:20;background:rgba(0,60,25,.92);border:2px solid #00e676;color:#fff;border-radius:12px;padding:12px 18px;font-weight:900;font-size:20px;text-align:center;display:none;box-shadow:0 0 25px rgba(0,230,118,.7)';
+(()=>{let active={1:null,2:null},queued={1:null,2:null},state=null;
+let msg=document.createElement('div');msg.style.cssText='position:absolute;top:38%;left:50%;transform:translate(-50%,-50%);z-index:30;background:linear-gradient(90deg,#ff6a00,#ff4d00);border:2px solid #ffcc00;color:#fff;border-radius:12px;padding:12px 20px;font-weight:900;font-size:19px;text-align:center;display:none;box-shadow:0 0 25px rgba(255,106,0,.8);white-space:nowrap';
 document.querySelector('.crash-arena').appendChild(msg);
-function showWin(p,m){msg.innerHTML='🎉 كسبت '+Number(p).toLocaleString()+' ج.م<br><span style="font-size:13px;color:#00e676">عند '+Number(m).toFixed(2)+'x واتضافت لرصيدك</span>';msg.style.display='block';setTimeout(()=>msg.style.display='none',4000)}
+let msgTimer=null;
+function showMsg(html,green){msg.innerHTML=html;msg.style.background=green?'rgba(0,60,25,.95)':'linear-gradient(90deg,#ff6a00,#ff4d00)';msg.style.borderColor=green?'#00e676':'#ffcc00';msg.style.display='block';if(msgTimer)clearTimeout(msgTimer);msgTimer=setTimeout(()=>msg.style.display='none',3500)}
 async function poll(){try{let r=await fetch('/api/crash/state',{cache:'no-store'});state=await r.json();
-[1,2].forEach(s=>{let b=document.getElementById(s==1?'place-bet-button':'cashout-button');if(active[s]&&active[s].round!==state.round){active[s]=null;b.textContent='وضع الرهان'}
+[1,2].forEach(s=>{let b=document.getElementById(s==1?'place-bet-button':'cashout-button');
+if(queued[s]&&state.phase=='countdown'&&queued[s].round!==state.round){active[s]={amount:queued[s].amount,round:state.round};queued[s]=null;b.textContent='تم وضع الرهان '+active[s].amount+' ج.م';showMsg('✅ تم وضع الرهان '+active[s].amount+' ج.م')}
+if(active[s]&&active[s].round!==state.round){active[s]=null;if(!queued[s])b.textContent='وضع الرهان'}
 if(active[s]&&state.phase=='live'){let m=parseFloat(document.getElementById('multiplier').textContent)||1;b.textContent='اسحب '+(active[s].amount*m).toFixed(2)+' ج.م'}
 if(active[s]&&state.phase=='crashed'){active[s]=null;b.textContent='وضع الرهان'}})}catch(e){}}
 function setup(slot,btnId,inputId){let old=document.getElementById(btnId),b=old.cloneNode(true);old.replaceWith(b);
 b.onclick=async()=>{if(!state)await poll();
-if(!active[slot]){let amt=Number(document.getElementById(inputId).value);if(!amt||amt<10){alert('أقل رهان 10 ج.م');return}
-if(state.phase!=='countdown'){alert('الجولة بدأت، استنى الجولة الجاية');return}
-active[slot]={amount:amt,round:state.round};b.textContent='تم وضع الرهان '+amt+' ج.م';return}
-if(state.phase!=='live'){alert('استنى الطيارة تطلع');return}
+if(active[slot]&&state.phase=='live'){
 b.disabled=true;try{let r=await fetch('/api/crash/cashout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({amount:active[slot].amount,slot:slot})});let d=await r.json();
-if(d.success){showWin(d.payout,d.multiplier);active[slot]=null;b.textContent='وضع الرهان'}else{alert(d.message);if(d.message.includes('فرقعت')){active[slot]=null;b.textContent='وضع الرهان'}}}catch(e){alert('حصلت مشكلة، جرب تاني')}b.disabled=false}}
-setup(1,'place-bet-button','bet-amount');setup(2,'cashout-button','bet-amount2');poll();setInterval(poll,700)})();
+if(d.success){showMsg('🎉 كسبت '+Number(d.payout).toLocaleString()+' ج.م<br><span style="font-size:13px;color:#00e676">عند '+Number(d.multiplier).toFixed(2)+'x واتضافت لرصيدك</span>',true);active[slot]=null;b.textContent='وضع الرهان'}
+else{showMsg('❌ '+d.message);if(d.message.includes('فرقعت')){active[slot]=null;b.textContent='وضع الرهان'}}}catch(e){showMsg('❌ حصلت مشكلة، جرب تاني')}b.disabled=false;return}
+let amt=Number(document.getElementById(inputId).value);
+if(!amt||amt<10){showMsg('❌ أقل رهان 10 ج.م');return}
+if(state.phase=='countdown'){active[slot]={amount:amt,round:state.round};queued[slot]=null;b.textContent='تم وضع الرهان '+amt+' ج.م';showMsg('✅ تم وضع الرهان '+amt+' ج.م')}
+else{queued[slot]={amount:amt,round:state.round};b.textContent='رهانك الجاي '+amt+' ج.م';showMsg('✅ تم وضع الرهان '+amt+' ج.م<br><span style="font-size:13px">هتدخل بيه الجولة الجاية</span>')}}}
+setup(1,'place-bet-button','bet-amount');setup(2,'cashout-button','bet-amount2');poll();setInterval(poll,500)})();
 </script>
 {% endblock %}
