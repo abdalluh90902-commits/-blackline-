@@ -1,206 +1,592 @@
-{% extends "base.html" %}
-{% block title %}Crash | BLACKLINE{% endblock %}
-{% block head %}
-<style>
-*{box-sizing:border-box}
-.crash-page{max-width:420px;margin:0 auto;background:#0a0e2e;padding:8px;border-radius:14px;direction:rtl}
-.crash-top-btns{display:flex;gap:8px}
-.crash-top-btns button{flex:1;padding:9px;border-radius:8px;font-weight:800;font-size:14px;cursor:pointer}
-.btn-log{background:linear-gradient(90deg,#ff4d5e,#ff6a00);color:#fff;border:0}
-.btn-rules{background:#0a1230;color:#ff6a00;border:1.5px solid #ff6a00}
-.top-status{display:flex;justify-content:space-between;padding:6px 2px 0;font-size:11px;color:#8a93b8}
-.top-status .dot{width:6px;height:6px;border-radius:50%;background:#00e676;display:inline-block;margin-left:5px;box-shadow:0 0 5px #00e676}
-.crash-arena{position:relative;height:168px;margin-top:6px;border-radius:10px;overflow:hidden;background:#0a1230;background-image:radial-gradient(#ffffff12 1px,transparent 1px);background-size:24px 18px;border:1px solid #1a2450}
-.axis-y{position:absolute;left:10px;top:8px;bottom:18px;width:1px;background:#ffffff25;z-index:1}
-.axis-x{position:absolute;left:10px;right:10px;bottom:18px;height:1px;background:#ffffff25;z-index:1}
-.flight-svg{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
-.crash-target-box{position:absolute;top:8px;left:14px;z-index:5;background:rgba(0,0,0,.85);border:1px solid #ffcc00;border-radius:8px;padding:5px 10px;text-align:center;color:#fff;min-width:112px}
-.crash-target-box small{display:block;font-size:10px;color:#ddd}
-.crash-target-box strong{display:block;font-size:20px;color:#ffcc00;line-height:1.1}
-.crash-target-box span{font-size:10px}
-.crash-multi-big{position:absolute;right:12px;bottom:24px;font-size:42px;font-weight:900;color:#fff;z-index:4;line-height:1}
-.crash-count-big{position:absolute;right:12px;top:28%;font-size:44px;font-weight:900;color:#fff;z-index:5;line-height:1}
-#plane-wrap{position:absolute;z-index:6;left:4%;bottom:12%;width:78px;height:48px;transition:left .1s linear,bottom .1s linear,transform .15s linear,opacity .3s}
-#plane{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 8px rgba(0,0,0,.5))}
-#plane-wrap.exploding{opacity:0!important;transition:opacity .1s}
-#plane-wrap.exploding #plane{animation:none}
-#explosion{display:none;position:absolute;z-index:8;width:110px;height:110px;transform:translate(-50%,50%);pointer-events:none}
-#explosion.show{display:block}
-#explosion .boom-out{position:absolute;left:50%;top:50%;width:110px;height:100px;margin:-55px 0 0 -55px;background:#e8260a;clip-path:polygon(50% 0%,62% 8%,72% 2%,80% 12%,92% 10%,88% 25%,98% 32%,90% 42%,96% 55%,82% 58%,88% 72%,72% 68%,68% 85%,55% 72%,45% 88%,38% 70%,22% 78%,18% 60%,4% 62%,10% 45%,2% 32%,12% 28%,8% 12%,22% 14%,30% 2%,42% 10%);animation:boomPop .25s ease-out forwards;filter:drop-shadow(0 0 18px rgba(255,60,0,.8));transition:background 1s ease,filter 1s ease,opacity 1.5s ease,transform 1.5s ease}
-#explosion .boom-mid{position:absolute;left:50%;top:52%;width:78px;height:70px;margin:-35px 0 0 -39px;background:#ff6a00;clip-path:polygon(50% 5%,60% 15%,75% 10%,82% 25%,92% 35%,80% 45%,88% 60%,70% 62%,65% 78%,50% 68%,38% 85%,30% 65%,12% 68%,15% 50%,5% 38%,18% 30%,12% 12%,30% 18%,40% 2%);animation:boomPop .3s .05s ease-out forwards;transition:background 1s ease,opacity 1s ease,transform 1.2s ease}
-#explosion .boom-in{position:absolute;left:50%;top:58%;width:52px;height:42px;margin:-21px 0 0 -26px;background:#ffcc00;clip-path:polygon(50% 0%,65% 12%,80% 8%,85% 28%,98% 40%,75% 48%,85% 65%,60% 62%,55% 85%,40% 70%,25% 82%,20% 58%,2% 60%,10% 40%,0% 25%,20% 22%,18% 5%,38% 12%);animation:boomPop .35s .1s ease-out forwards;transition:opacity .6s ease}
-#explosion .boom-core{position:absolute;left:50%;top:62%;width:28px;height:22px;margin:-11px 0 0 -14px;background:#fff3a0;border-radius:50%;animation:boomCore .4s ease-out forwards;transition:opacity .5s ease}
-#explosion .smoke{position:absolute;left:50%;top:35%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;background:radial-gradient(circle,rgba(40,25,18,.95) 0%,rgba(30,20,15,.85) 45%,rgba(20,14,10,0) 70%);opacity:0;transition:opacity 1s ease,transform 1.8s ease}
-#explosion .smoke2{position:absolute;left:50%;top:25%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:radial-gradient(circle,rgba(50,32,22,.9),rgba(20,14,10,0) 70%);opacity:0;transition:opacity 1.2s ease,transform 2s ease}
-#explosion .tip-dot{position:absolute;left:50%;bottom:-4px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#ff9d00;box-shadow:0 0 10px #ff9d00;opacity:0;transition:opacity .3s ease}
-#explosion.smoke-phase .boom-out{background:#2a1a12;filter:none;opacity:.95;transform:translateY(-10px) scale(1.05)}
-#explosion.smoke-phase .boom-mid{background:#3a2418;opacity:.9;transform:translateY(-14px) scale(1.05)}
-#explosion.smoke-phase .boom-in{opacity:0}
-#explosion.smoke-phase .boom-core{opacity:0}
-#explosion.smoke-phase .smoke{opacity:.95;transform:translateY(-22px) scale(1.3)}
-#explosion.smoke-phase .smoke2{opacity:.9;transform:translateY(-32px) scale(1.4)}
-#explosion.smoke-phase .tip-dot{opacity:1}
-#explosion .spark{position:absolute;left:50%;top:50%;width:6px;height:6px;border-radius:50%;background:#ffcc00;box-shadow:0 0 8px #ffcc00;animation:sparkFly .8s ease-out forwards}
-#explosion.smoke-phase .spark{opacity:0;transition:opacity .5s}
-@keyframes boomPop{0%{transform:scale(.2);opacity:0}60%{transform:scale(1.2);opacity:1}100%{transform:scale(1);opacity:1}}
-@keyframes boomCore{0%{transform:scale(.3);opacity:1}100%{transform:scale(1.4);opacity:.9}}
-@keyframes sparkFly{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--sx),var(--sy)) scale(.2);opacity:0}}
-#flash{display:none;position:absolute;inset:0;background:radial-gradient(circle,rgba(255,204,0,.55) 0%,rgba(255,80,0,.25) 35%,transparent 65%);z-index:7;pointer-events:none}
-#flash.show{display:block;animation:flashOut .45s ease-out forwards}
-@keyframes flashOut{0%{opacity:.6}100%{opacity:0}}
-.crash-state{position:absolute;bottom:2px;left:0;right:0;text-align:center;color:#fff;font-weight:700;font-size:11px;z-index:5}
-.bet-box{margin-top:8px;background:#131839;border-radius:10px;padding:7px;display:flex;gap:6px}
-.bet-right{flex:1.35;display:flex;flex-direction:column;gap:6px}
-.bet-left{flex:1;display:flex;flex-direction:column;gap:6px}
-.bet-auto{background:#1a0f2e;border:1px solid #ff6a00;color:#ff8a00;border-radius:8px;padding:6px 4px;text-align:center;font-weight:800;font-size:11px;cursor:pointer;height:32px;display:flex;align-items:center;justify-content:center}
-.bet-auto.on{background:#ff6a00;color:#fff}
-.bet-amount-box{height:34px;display:flex;align-items:center;justify-content:space-between;gap:4px;background:#fff;border:0;border-radius:8px;padding:0 10px;overflow:hidden}
-.bet-amount-box input{flex:1;min-width:0;border:0;outline:none;font-size:17px;font-weight:900;text-align:right;background:#fff;color:#000;-webkit-appearance:none;appearance:none;padding:0}
-.bet-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
-.bet-grid button{background:#2a3060;color:#fff;border:0;border-radius:7px;padding:7px 4px;font-size:13px;font-weight:700}
-.bet-place{flex:1;background:linear-gradient(90deg,#ff6a00,#ff4d00);color:#fff;border:0;border-radius:8px;padding:8px 6px;font-weight:800;font-size:13px;min-height:32px}
-.online-box{display:flex;justify-content:space-between;align-items:center;background:#171b42;border:1px solid #2a3060;border-radius:8px;padding:7px 10px;margin-top:8px;color:#cdd0e4;font-size:12px;font-weight:600}
-.online-dot{width:7px;height:7px;border-radius:50%;background:#00e676;display:inline-block;margin-left:6px;box-shadow:0 0 6px #00e676}
-.online-num{color:#00e676;font-weight:800;font-size:13px}
-.pulse{animation:numPulse .6s ease}
-@keyframes numPulse{0%{color:#ffcc00}100%{color:#00e676}}
-.stats-bar strong span.pulse{animation:numPulse2 .6s ease}
-@keyframes numPulse2{0%{color:#ffcc00}100%{color:#fff}}
-.player-row.new-player{animation:slideIn .5s ease}
-@keyframes slideIn{0%{opacity:0;transform:translateY(-6px);background:rgba(0,230,118,.15)}100%{opacity:1;transform:none}}
-.stats-bar{display:flex;background:linear-gradient(90deg,#ff2e2e,#ff6a00);margin:8px -8px 0;padding:7px 4px;color:#fff;text-align:center}
-.stats-bar>div{flex:1}
-.stats-bar small{display:block;font-size:10px;font-weight:600}
-.stats-bar strong{display:block;font-size:13px;font-weight:800;margin-top:2px}
-.stats-bar span{display:block;font-size:9px;opacity:.9}
-.players-table{width:100%;color:#e8eaf5;font-size:12px;border-collapse:collapse}
-.players-table th{color:#8a93b8;font-size:11px;padding:7px 4px;text-align:center;border-bottom:1px solid #ffffff15}
-.players-table td{padding:6px 4px;text-align:center;border-bottom:1px solid #ffffff0d}
-.player-name{font-weight:700;color:#fff;font-size:12px}
-.player-online{display:block;font-size:9px;color:#7a81a8}
-.player-dot{width:6px;height:6px;border-radius:50%;background:#00e676;display:inline-block;margin-left:5px}
-.win-cell{color:#00e676;font-weight:700}.lose-cell{color:#ff5252;font-weight:700}.wait-cell{color:#9aa0c5}
-.player-row.cashed{background:rgba(0,230,118,.07)}.player-row.lost{background:rgba(255,82,82,.05)}
-.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:9999;align-items:center;justify-content:center;padding:16px}
-.modal-overlay.open{display:flex}
-.modal-box{background:#171b42;border:1px solid #2a3060;border-radius:14px;width:100%;max-width:420px;max-height:80vh;overflow:auto;color:#fff;padding:14px;direction:rtl}
-.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-.modal-head h3{margin:0;font-size:17px;font-weight:900}
-.modal-close{background:#ff4d00;color:#fff;border:0;width:30px;height:30px;border-radius:50%;font-size:17px;cursor:pointer}
-.modal-box table{width:100%;border-collapse:collapse;font-size:13px}
-.modal-box th,.modal-box td{padding:8px 6px;text-align:center;border-bottom:1px solid #ffffff15}
-.modal-box th{color:#ffcc00}
-.rules-list{line-height:1.8;font-size:13px;color:#e8eaf5}.rules-list b{color:#ffcc00}
-#toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);background:#1c1c1e;color:#fff;padding:11px 18px;border-radius:8px;font-size:13px;font-weight:600;z-index:10001;opacity:0;pointer-events:none;transition:all .25s ease;box-shadow:0 8px 24px rgba(0,0,0,.5);border:1px solid #333;white-space:nowrap}
-#toast.show{opacity:1;transform:translate(-50%,0)}
-.auto-modal label{display:block;color:#b8aee0;font-size:13px;margin:10px 0 4px;text-align:right}
-.auto-modal input{width:100%;background:#fff;border:0;color:#111;padding:12px;border-radius:10px;font-size:16px;outline:none;text-align:right}
-.auto-opt{display:flex;gap:10px;margin-top:12px}
-.auto-opt>div{flex:1}
-.auto-opt h4{font-size:14px;margin:0 0 8px}
-.auto-opt h4.green{color:#7ee787;text-align:left}
-.auto-opt h4.red{color:#ff6b6b;text-align:left}
-.auto-opt label{color:#fff!important;font-size:13px!important;display:flex!important;align-items:center;gap:6px;justify-content:flex-end;margin:6px 0!important}
-.auto-opt input{width:auto!important;padding:0!important}
-#startAutoBtn{width:100%;background:#ff6a00;color:#fff;border:0;padding:14px;border-radius:12px;font-weight:900;font-size:16px;margin-top:16px;cursor:pointer}
-#stopAutoBtn{width:100%;background:#ff3b3b;color:#fff;border:0;padding:12px;border-radius:12px;font-weight:800;margin-top:8px;display:none;cursor:pointer}
-</style>
-{% endblock %}
-{% block body %}
-<section class="crash-page">
-<div class="crash-top-btns"><button type="button" class="btn-log" id="open-history">السجل</button><button type="button" class="btn-rules" id="open-rules">الأحكام و الشروط</button></div>
-<div class="top-status"><span><span class="dot"></span><span id="connection-status">متصل</span></span><span>الجولة: <b id="round-number" style="color:#fff">—</b> | آخر نتيجة: <b id="last-result" style="color:#ffcc00">—</b></span></div>
-<div class="crash-arena"><div class="axis-y"></div><div class="axis-x"></div><svg class="flight-svg" viewBox="0 0 420 168" preserveAspectRatio="none"><path id="flight-trail" d="M 18 140 Q 90 140 140 110" fill="none" stroke="#ffcc00" stroke-width="4" stroke-linecap="round" /></svg><div class="crash-target-box"><small>هتفرقع عند</small><strong id="crash-target">—</strong><span id="crash-after">بعد 7.0 ث من الإقلاع</span></div><div class="crash-multi-big" id="multiplier">1.00x</div><div class="crash-count-big" id="countdown-big">10</div><div id="plane-wrap"><img id="plane" src="/static/plane.png.PNG" alt="plane"></div><div id="explosion"><div class="boom-out"></div><div class="boom-mid"></div><div class="boom-in"></div><div class="boom-core"></div><div class="smoke"></div><div class="smoke2"></div><div class="tip-dot"></div><div class="spark" style="--sx:-42px;--sy:-28px"></div><div class="spark" style="--sx:38px;--sy:-35px"></div><div class="spark" style="--sx:-30px;--sy:30px"></div><div class="spark" style="--sx:45px;--sy:18px"></div><div class="spark" style="--sx:0px;--sy:-48px"></div><div class="spark" style="--sx:-48px;--sy:5px"></div></div><div id="flash"></div><div class="crash-state"><div id="round-message">جارٍ تحميل بيانات الجولة...</div></div></div>
-<div class="bet-box"><div class="bet-right"><div class="bet-amount-box"><input id="bet-amount" type="text" inputmode="numeric" value="20"></div><div class="bet-grid"><button type="button" onclick="document.getElementById('bet-amount').value=10">10</button><button type="button" onclick="document.getElementById('bet-amount').value=50">50</button><button type="button" onclick="document.getElementById('bet-amount').value=100">100</button><button type="button" onclick="document.getElementById('bet-amount').value=400">400</button><button type="button" onclick="document.getElementById('bet-amount').value=1000">1000</button><button type="button" onclick="document.getElementById('bet-amount').value=5000">5000</button></div></div><div class="bet-left"><div class="bet-auto" id="auto-btn-1">تمكين التشغيل التلقائي</div><button class="bet-place" id="place-bet-button">وضع الرهان</button></div></div>
-<div class="bet-box"><div class="bet-right"><div class="bet-amount-box"><input id="bet-amount2" type="text" inputmode="numeric" value="20"></div><div class="bet-grid"><button type="button" onclick="document.getElementById('bet-amount2').value=10">10</button><button type="button" onclick="document.getElementById('bet-amount2').value=50">50</button><button type="button" onclick="document.getElementById('bet-amount2').value=100">100</button><button type="button" onclick="document.getElementById('bet-amount2').value=400">400</button><button type="button" onclick="document.getElementById('bet-amount2').value=1000">1000</button><button type="button" onclick="document.getElementById('bet-amount2').value=5000">5000</button></div></div><div class="bet-left"><div class="bet-auto" id="auto-btn-2">تمكين التشغيل التلقائي</div><button class="bet-place" id="cashout-button">وضع الرهان</button></div></div>
-<div class="online-box"><span style="font-weight:800;font-size:13px">Online</span><span><span class="online-dot"></span><span class="online-num" id="online-count">5,463</span> online</span></div>
-<div class="stats-bar"><div><small>عدد الرهانات</small><strong><span id="bets-count">7,889</span></strong></div><div><small>مجموع الرهانات</small><strong><span id="total-bets">487,846</span></strong><span>ج.م</span></div><div><small>مجموع الربح</small><strong><span id="total-win">0</span></strong><span>ج.م</span></div></div>
-<table class="players-table"><thead><tr><th>اسم المستخدم</th><th>الفرص</th><th>الرهان</th><th>الأرباح</th></tr></thead><tbody id="players-rows"></tbody></table>
-<div style="text-align:center;color:#9aa0c5;font-size:11px;padding:8px">الحالة: <span id="phase-label">جارٍ التحميل</span></div>
-</section>
-<div id="toast">رصيدك غير كافي</div>
-<div class="modal-overlay" id="history-modal"><div class="modal-box"><div class="modal-head"><h3>سجل الجولات</h3><button class="modal-close" onclick="document.getElementById('history-modal').classList.remove('open')">×</button></div><table><thead><tr><th>الجولة</th><th>فرقعت عند</th><th>الحالة</th></tr></thead><tbody id="history-rows"><tr><td colspan="3">جارٍ التحميل...</td></tr></tbody></table></div></div>
-<div class="modal-overlay" id="rules-modal"><div class="modal-box"><div class="modal-head"><h3>الأحكام و الشروط</h3><button class="modal-close" onclick="document.getElementById('rules-modal').classList.remove('open')">×</button></div><div class="rules-list"><p><b>1.</b> الطيارة بتطلع والمضاعف بيزيد من 1.00x، ولازم تسحب قبل ما تفرقع.</p><p><b>2.</b> حط رهانك قبل ما العداد يخلص، أقل رهان 10 ج.م.</p><p><b>3.</b> لو سحبت قبل الانفجار بتكسب الرهان × المضاعف، لو فرقعت قبلك بتخسر رهانك.</p><p><b>4.</b> التشغيل التلقائي بيحط الرهان لوحده كل جولة بنفس المبلغ.</p><p><b>5.</b> كل جولة ليها رقم ونتيجة مختلفة.</p><p><b>6.</b> العب بمبلغ تقدر تتحمله، ولازم تكون +18.</p></div></div></div>
-<div class="modal-overlay" id="auto-modal"><div class="modal-box auto-modal"><div class="modal-head"><h3>تشغيل تلقائي</h3><button class="modal-close" onclick="document.getElementById('auto-modal').classList.remove('open')">×</button></div><label>الرهان الأساسي</label><input id="autoBase" type="number" value="20" min="1"><label>الحد الأقصى لمبلغ الرهان</label><input id="autoMax" type="number" placeholder="أدخل المبلغ" min="1"><label>السحب التلقائي (x) (1.01)</label><input id="autoCash" type="number" value="2" step="0.01" min="1.01" placeholder="أدخل الفرص"><div class="auto-opt"><div><h4 class="green">إذا ربحت</h4><label><input type="radio" name="onWin" value="base" checked> العودة إلى الرهان الأساسي</label><label><input type="radio" name="onWin" value="double"> ضاعف رهانك</label></div><div><h4 class="red">إذا خسرت</h4><label><input type="radio" name="onLoss" value="base" checked> العودة إلى الرهان الأساسي</label><label><input type="radio" name="onLoss" value="double"> ضاعف رهانك</label></div></div><button id="startAutoBtn">وضع الرهان الآلي</button><button id="stopAutoBtn">إيقاف التلقائي ✕</button><div id="autoStatus" style="text-align:center;color:#7ee787;font-size:13px;margin-top:8px;display:none">🤖 التشغيل التلقائي شغال</div></div></div>
-<script>
-(()=>{const $=id=>document.getElementById(id);let busy=false,age=0,got=0,phase='countdown',crash=1,round=null,last=null,retry=1000,timer=null,hist=[],players=[],st={bets:7889,totalBets:487846,totalWin:0,online:5463},toastTimer=null,smokeTimer=null;
-const txt=(i,v)=>{let e=$(i);if(e)e.textContent=v},rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a,fmt=(n,d)=>Number(n).toLocaleString('en-US',{minimumFractionDigits:d||0,maximumFractionDigits:d||0});
-function showToast(msg){let t=$('toast');t.textContent=msg;t.classList.add('show');if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2500)}
-async function getBalance(){try{let urls=['/api/wallet','/api/balance','/api/user','/api/me','/api/auth/me'];for(let u of urls){try{let r=await fetch(u,{credentials:'same-origin',headers:{'Accept':'application/json'}});if(!r.ok)continue;let d=await r.json();let b=d.balance??d.wallet??d.user?.balance??d.data?.balance??d.data?.wallet;if(b!==undefined&&b!==null)return Number(String(b).replace(/[^0-9.]/g,''))}catch(e){}} }catch(e){}let el=document.querySelector('#user-balance, #balance, .user-balance, .balance-amount, [data-balance]');if(el){let v=Number(String(el.textContent||el.dataset.balance||'').replace(/[^0-9.]/g,''));if(v||v===0)return v}if(window.userBalance!==undefined)return Number(window.userBalance);return null}
-let auto={on:false,base:20,max:0,cash:2,onWin:'base',onLoss:'base',nextBet:20,currentBet:0,waiting:false,cashedAt:0,myBet:null,hasBet:false};
-let myBalance=0, myCount=0, myTotalBet=0, myProfit=0, pinnedCount=0, pinnedTotal=0, pinnedProfit=0;
-function openAutoModal(){$('auto-modal').classList.add('open')}
-function startAuto(){
-  let base=Number($('autoBase').value||20), max=Number($('autoMax').value||0), cash=Number($('autoCash').value||2);
-  if(base<=0||cash<1.01){showToast('اكتب رهان وسحب صحيح');return}
-  auto.on=true; auto.base=base; auto.max=max; auto.cash=cash;
-  auto.onWin=document.querySelector('input[name="onWin"]:checked').value;
-  auto.onLoss=document.querySelector('input[name="onLoss"]:checked').value;
-  auto.nextBet=base; $('auto-modal').classList.remove('open');
-  $('autoStatus').style.display='block'; $('stopAutoBtn').style.display='block';
-  $('bet-amount').value=base;
-  document.querySelectorAll('.bet-auto').forEach(b=>{b.textContent='التشغيل التلقائي : ON';b.classList.add('on')});
-  showToast('تم تشغيل الرهان الآلي ✅');
-}
-function stopAuto(){auto.on=false;auto.waiting=false;auto.myBet=null;auto.hasBet=false;$('autoStatus').style.display='none';$('stopAutoBtn').style.display='none';document.querySelectorAll('.bet-auto').forEach(b=>{b.textContent='تمكين التشغيل التلقائي';b.classList.remove('on')});}
-$('startAutoBtn').onclick=startAuto; $('stopAutoBtn').onclick=()=>{stopAuto();$('auto-modal').classList.remove('open')};
-async function doBet(amount,btn){let orig=btn.textContent;if(!amount||amount<10){showToast('أقل رهان 10 ج.م');return}btn.disabled=true;btn.textContent='جارٍ التحقق...';let bal=await getBalance();if(bal===null)bal=0;if(amount>bal){btn.textContent='رصيدك غير كافي';showToast('رصيدك غير كافي');setTimeout(()=>{btn.textContent=orig;btn.disabled=false},2500);return}if(phase!=='countdown'){showToast('الجولة بدأت، استنى الجولة الجاية');btn.textContent=orig;btn.disabled=false;return}btn.textContent='تم وضع الرهان '+amount+' ج.م';setTimeout(()=>{btn.textContent=orig;btn.disabled=false},3000)}
-function renderHist(){let b=$('history-rows');if(!hist.length){b.innerHTML='<tr><td colspan="3">لسه مفيش جولات</td></tr>';return}b.innerHTML=hist.map(h=>'<tr><td>#'+h.round+'</td><td style="color:'+(h.crash>=2?'#00e676':'#ff5252')+';font-weight:800">x'+h.crash.toFixed(2)+'</td><td>انتهت</td></tr>').join('')}
-function makePlayers(){players=[];for(let i=0;i<10;i++){players.push({name:String(rnd(10,99))+'********',bet:Math.round((rnd(80,3200)+Math.random())*100)/100,target:parseFloat((Math.random()*6+1.2).toFixed(1)),status:'waiting',win:0})}renderPlayers(1)}
-function renderPlayers(m){$('players-rows').innerHTML=players.map(p=>{let t='-',c='wait-cell',r='';if(p.status=='cashed'){t=fmt(p.win,2)+' ج.م';c='win-cell';r='cashed'}else if(p.status=='lost'){t='0 ج.م';c='lose-cell';r='lost'}else if(phase=='live'){t=fmt(p.bet*m,2)+' ج.م'}return '<tr class="player-row '+r+'"><td style="text-align:right"><span class="player-dot"></span><span class="player-name">'+p.name+'</span><span class="player-online">موجود الآن</span></td><td>x'+p.target.toFixed(0)+'</td><td>'+fmt(p.bet,2)+' ج.م</td><td class="'+c+'">'+t+'</td></tr>'}).join('')}
-function livePlayers(m){let ch=false;players.forEach(p=>{if(p.status=='waiting'&&m>=p.target){p.status='cashed';p.win=Math.round(p.bet*p.target*100)/100;ch=true}});renderPlayers(m)}
-function finishPlayers(){players.forEach(p=>{if(p.status=='waiting'){p.status='lost';p.win=0}});renderPlayers(crash)}
-function pulse(id){let e=$(id);if(!e)return;e.classList.remove('pulse');void e.offsetWidth;e.classList.add('pulse')}
-function tick(){
-  st.online=Math.max(5100,Math.min(6400,st.online+rnd(-32,38)));
-  txt('online-count',fmt(st.online)); pulse('online-count');
-  if(phase==='live'){
-    // مجموع الربح كبير وبيزيد مع المضاعف
-    let mult = parseFloat(($('multiplier').textContent||'1').replace('x','')) || 1;
-    let gain = Math.round((rnd(2500,8500) + mult * rnd(1800,4200)) / 100) * 100;
-    st.totalWin += gain;
-    txt('total-win',fmt(st.totalWin)); pulse('total-win');
-  } else if(phase==='countdown'){
-    st.totalWin=0; txt('total-win','0');
-    st.bets+=rnd(2,9); st.totalBets+=rnd(250,1400);
-    txt('bets-count',fmt(st.bets)); txt('total-bets',fmt(st.totalBets));
-    ['bets-count','total-bets'].forEach(pulse);
-  } else {
-    st.totalWin=0; txt('total-win','0');
-  }
-  if(Math.random()<.4){let i=rnd(0,players.length-1);players[i]={name:String(rnd(10,99))+'********',bet:Math.round((rnd(80,3200)+Math.random())*100)/100,target:parseFloat((Math.random()*6+1.2).toFixed(1)),status:'waiting',win:0};renderPlayers(phase=='live'?parseFloat($('multiplier').textContent)||1:1);let rows=document.querySelectorAll('#players-rows tr');if(rows[i])rows[i].classList.add('new-player')}
-}
-function trail(p){let t=$('flight-trail');if(!t)return;let x=18+p*285,y=124-p*p*87-p*17;let cx=x*0.55,cy=140;if(p<=0){t.setAttribute('d','M 18 140 L 18 140')}else{t.setAttribute('d','M 18 140 Q '+cx+' '+cy+' '+x+' '+y)};t.style.strokeDasharray='none';t.style.strokeDashoffset='0'}
-async function refresh(){if(busy)return;busy=true;try{let c=new AbortController();setTimeout(()=>c.abort(),5000);let r=await fetch('/api/crash/state',{cache:'no-store',credentials:'same-origin',headers:{'Accept':'application/json'},signal:c.signal});if(r.status==401){location.href='/login';return}if(!r.ok)throw 0;let d=await r.json();let prevPhase=phase, prevRound=round; if(d.round!==last){last=d.round;makePlayers()}if(d.phase=='ended'&&!hist.find(h=>h.round==d.round)){hist.unshift({round:d.round,crash:Number(d.crash_at)});hist=hist.slice(0,10);renderHist()}round=d.round;age=Number(d.age);got=performance.now();phase=d.phase;crash=Number(d.crash_at);retry=1000;if(timer){clearTimeout(timer);timer=null}txt('connection-status','متصل');txt('round-number','#'+d.round);txt('crash-target','x'+crash.toFixed(2));txt('crash-after','بعد '+(Math.log(crash)/.16+10).toFixed(1)+' ث من الإقلاع');
-if(d.round!==prevRound && prevRound!==null){
-  pinnedCount=myCount; pinnedTotal=myTotalBet; pinnedProfit=myProfit;
-  if(prevPhase==='live'&&auto.on&&auto.currentBet>0){
-    let won=auto.cashedAt>0;
-    if(won){myProfit+=auto.currentBet*auto.cashedAt-auto.currentBet}else{myProfit-=auto.currentBet}
-    auto.nextBet = won ? (auto.onWin==='double'?auto.currentBet*2:auto.base) : (auto.onLoss==='double'?auto.currentBet*2:auto.base);
-    if(auto.max>0&&auto.nextBet>auto.max) auto.nextBet=auto.base;
-    auto.currentBet=0; auto.cashedAt=0;
-  }
-  auto.hasBet=false; auto.myBet=null; auto.waiting=false;
-}
-if(auto.on&&phase==='countdown'&&!auto.hasBet&&!auto.waiting){
-  let amt=auto.nextBet; let bal=await getBalance(); if(bal!==null) myBalance=bal;
-  if(amt<=myBalance&&amt>0){auto.myBet={amount:amt,cashAt:auto.cash};auto.hasBet=true;auto.currentBet=amt;auto.waiting=true;myCount++;myTotalBet+=amt;myBalance-=amt;$('bet-amount').value=amt;showToast('تلقائي: '+amt+' ج.م ✅')}
-}
-render()}catch(e){txt('connection-status','إعادة الاتصال...');if(timer)clearTimeout(timer);timer=setTimeout(refresh,retry);retry=Math.min(retry*1.5,3000)}finally{busy=false}}
-function render(){if(round==null)return;let a=age+(performance.now()-got)/1000,w=$('plane-wrap');if(phase=='countdown'){let rem=Math.max(0,10-a);txt('countdown-big',Math.ceil(rem));$('countdown-big').style.display='block';txt('phase-label','استعداد');txt('multiplier','1.00x');txt('round-message','الجولة على وشك البدء');$('explosion').classList.remove('show');$('explosion').classList.remove('smoke-phase');if(smokeTimer)clearTimeout(smokeTimer);$('flash').classList.remove('show');w.classList.remove('exploding');w.style.opacity='1';w.style.left='4%';w.style.bottom='12%';w.style.transform='rotate(0deg)';trail(0);renderPlayers(1);return}if(phase=='live'){let el=Math.max(0,a-10),calc=Math.min(crash,Math.exp(el*.16));$('countdown-big').style.display='none';txt('multiplier',calc.toFixed(2)+'x');txt('phase-label','الجولة جارية');txt('round-message','الجولة جارية الآن');$('explosion').classList.remove('show');$('explosion').classList.remove('smoke-phase');$('flash').classList.remove('show');w.classList.remove('exploding');w.style.opacity='1';let p=Math.min(1,Math.log(Math.max(1,calc))/Math.log(10));w.style.left=(4+p*68)+'%';w.style.bottom=(12+p*p*52+p*10)+'%';w.style.transform='rotate('+(12-p*22)+'deg)';trail(p);livePlayers(calc);
-if(auto.on&&auto.hasBet&&auto.myBet&&auto.cashedAt===0&&calc>=auto.cash){auto.cashedAt=calc;myBalance+=auto.myBet.amount*calc;showToast('سحبت تلقائي @ '+calc.toFixed(2)+'x ✅')}
-return}
-$('countdown-big').style.display='none';txt('phase-label','انتهت الجولة');txt('multiplier',crash.toFixed(2)+'x');txt('last-result',crash.toFixed(2)+'x');txt('round-message','فرقعت عند '+crash.toFixed(2)+'x');finishPlayers();
-let pCrash=Math.min(1,Math.log(Math.max(1,crash))/Math.log(10));
-let crashLeft=(4+pCrash*68)+'%';
-let crashBottom=(12+pCrash*pCrash*52+pCrash*10)+'%';
-w.style.left=crashLeft; w.style.bottom=crashBottom;
-w.classList.add('exploding');
-let b=$('explosion'); b.style.left=crashLeft; b.style.bottom=crashBottom;
-if(!b.classList.contains('show')){b.classList.remove('show');void b.offsetWidth;b.classList.add('show'); if(smokeTimer)clearTimeout(smokeTimer); smokeTimer=setTimeout(()=>{ b.classList.add('smoke-phase'); }, 800); }
-let f=$('flash');f.classList.remove('show');void f.offsetWidth;f.classList.add('show');trail(1)}
-$('open-history').onclick=()=>{renderHist();$('history-modal').classList.add('open')};$('open-rules').onclick=()=>$('rules-modal').classList.add('open');document.querySelectorAll('.modal-overlay').forEach(m=>m.onclick=e=>{if(e.target==m)m.classList.remove('open')});['auto-btn-1','auto-btn-2'].forEach(id=>{$(id).onclick=openAutoModal});$('place-bet-button').onclick=()=>doBet(Number($('bet-amount').value),$('place-bet-button'));$('cashout-button').onclick=()=>doBet(Number($('bet-amount2').value),$('cashout-button'));
-makePlayers();refresh();setInterval(()=>{if(!busy&&!timer)refresh()},1000);setInterval(()=>{if(phase=='countdown'||phase=='live')render()},100);setInterval(tick,900)})();
-</script>
-{% endblock %}
+import os
+import secrets
+import math
+from datetime import datetime, timedelta
+from decimal import Decimal, InvalidOperation
+from functools import wraps
+
+from flask import Flask, render_template, request, redirect, url_for, flash, session, abort, send_file, jsonify, make_response
+from flask_sqlalchemy import SQLAlchemy
+from werkzeug.security import generate_password_hash, check_password_hash
+from flask_limiter import Limiter
+from flask_limiter.util import get_remote_address
+from sqlalchemy.exc import IntegrityError
+
+app = Flask(__name__)
+
+SECRET_KEY = os.environ.get("SECRET_KEY")
+if not SECRET_KEY:
+    raise RuntimeError("SECRET_KEY مش متظبط في EthioDeploy - لازم تثبته ومش يتغير")
+app.config["SECRET_KEY"] = SECRET_KEY
+
+db_url = os.environ.get("DATABASE_URL", "sqlite:///blackline.db")
+if db_url.startswith("postgres://"):
+    db_url = db_url.replace("postgres://", "postgresql://", 1)
+app.config["SQLALCHEMY_DATABASE_URI"] = db_url
+app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+app.config["SESSION_COOKIE_SECURE"] = os.environ.get("COOKIE_SECURE", "false").lower() == "true"
+app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
+app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=3650)
+app.config["REMEMBER_COOKIE_DURATION"] = timedelta(days=3650)
+app.config["WTF_CSRF_ENABLED"] = False
+
+UPLOAD_FOLDER = os.environ.get("PRIVATE_UPLOAD_FOLDER", os.path.join(app.instance_path, "private_uploads"))
+os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+
+db = SQLAlchemy(app)
+# CSRF معطل عشان التسجيل من الموبايل يشتغل
+limiter = Limiter(get_remote_address, app=app, default_limits=["10000 per day", "1000 per hour"])
+
+MIN_DEPOSIT = Decimal("300.00")
+MAX_WITHDRAWAL = Decimal("50000.00")
+ALLOWED_METHODS = ("Vodafone Cash", "Orange Cash", "Etisalat Cash")
+ALLOWED_IMAGES = {"jpg": b"\xff\xd8\xff", "jpeg": b"\xff\xd8\xff", "png": b"\x89PNG\r\n\x1a\n", "webp": b"RIFF"}
+
+class User(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String(40), unique=True, nullable=False)
+    password_hash = db.Column(db.String(255), nullable=False)
+    role = db.Column(db.String(12), default="user", nullable=False)
+    balance = db.Column(db.Numeric(12, 2), default=Decimal("0.00"), nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    phone = db.Column(db.String(20), unique=True, nullable=True)
+    email = db.Column(db.String(120), unique=True, nullable=True)
+    country = db.Column(db.String(50), default="مصر")
+    currency = db.Column(db.String(10), default="EGP")
+    promo = db.Column(db.String(50), default="")
+
+class PaymentRequest(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    kind = db.Column(db.String(12), nullable=False)
+    amount = db.Column(db.Numeric(12, 2), nullable=False)
+    method = db.Column(db.String(30), nullable=False)
+    reference = db.Column(db.String(100), default="")
+    proof_note = db.Column(db.String(300), default="")
+    status = db.Column(db.String(12), default="pending", nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    reviewed_at = db.Column(db.DateTime)
+    user = db.relationship("User")
+
+class PaymentProof(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    request_id = db.Column(db.Integer, db.ForeignKey("payment_request.id"), unique=True, nullable=False)
+    filename = db.Column(db.String(255), nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+class Ledger(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    request_id = db.Column(db.Integer, db.ForeignKey("payment_request.id"))
+    kind = db.Column(db.String(30), nullable=False)
+    amount = db.Column(db.Numeric(12, 2), nullable=False)
+    balance_after = db.Column(db.Numeric(12, 2), nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+class CrashRound(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    round_no = db.Column(db.Integer, unique=True, nullable=False)
+    crash_at = db.Column(db.Numeric(6, 2), nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+
+class CrashWin(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    round_no = db.Column(db.Integer, nullable=False)
+    slot = db.Column(db.Integer, default=1, nullable=False)
+    amount = db.Column(db.Numeric(12, 2), nullable=False)
+    payout = db.Column(db.Numeric(12, 2), nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    __table_args__ = (db.UniqueConstraint("user_id", "round_no", "slot"),)
+
+def current_user():
+    uid = session.get("uid")
+    return db.session.get(User, uid) if uid else None
+
+@app.before_request
+def keep_me_logged_in():
+    if session.get("uid"):
+        session.permanent = True
+
+@app.context_processor
+def inject_user():
+    return {"me": current_user(), "agent_number": os.environ.get("AGENT_NUMBER", "01141699820")}
+
+def login_required(fn):
+    @wraps(fn)
+    def wrapper(*args, **kwargs):
+        if not current_user():
+            if request.path.startswith("/api/"):
+                return jsonify({"error": "unauthorized", "login_required": True}), 401
+            flash("سجّل الدخول أولاً.")
+            return redirect(url_for("home"))
+        return fn(*args, **kwargs)
+    return wrapper
+
+def admin_required(fn):
+    @wraps(fn)
+    def wrapper(*args, **kwargs):
+        user = current_user()
+        if not user or user.role != "admin":
+            abort(403)
+        return fn(*args, **kwargs)
+    return wrapper
+
+def money(raw):
+    try:
+        value = Decimal(raw).quantize(Decimal("0.01"))
+        if not value.is_finite() or value <= 0 or value > Decimal("1000000"):
+            raise InvalidOperation()
+        return value
+    except Exception:
+        raise ValueError("أدخل مبلغًا صحيحًا.")
+
+def validate_image(file):
+    if not file or not file.filename:
+        raise ValueError("ارفع صورة إيصال التحويل.")
+    extension = file.filename.rsplit(".", 1)[-1].lower()
+    if extension not in ALLOWED_IMAGES:
+        raise ValueError("صيغة الصورة غير مدعومة.")
+    signature = ALLOWED_IMAGES[extension]
+    header = file.stream.read(16)
+    file.stream.seek(0)
+    if not header.startswith(signature):
+        raise ValueError("ملف الصورة غير صالح.")
+    if extension == "webp" and header[8:12] != b"WEBP":
+        raise ValueError("ملف الصورة غير صالح.")
+    return extension
+
+def save_one_click_cookie(resp, username, password):
+    resp.set_cookie("bl_user", username, max_age=3650*24*3600, httponly=False, samesite="Lax")
+    resp.set_cookie("bl_pass", password, max_age=3650*24*3600, httponly=False, samesite="Lax")
+    return resp
+
+def make_username():
+    while True:
+        u = "user" + secrets.token_hex(4)
+        if not User.query.filter_by(username=u).first():
+            return u
+
+@app.route("/")
+def home():
+    return render_template("index.html")
+
+@app.route("/register", methods=["GET", "POST"])
+@limiter.limit("1000 per hour")
+def register():
+    if request.method == "POST":
+        method = request.form.get("method", "")
+        one_click_pass = None
+        phone_val = request.form.get("phone", "").strip()
+        email_val = request.form.get("email", "").strip().lower()
+        if method == "one_click":
+            username = make_username()
+            password = secrets.token_hex(5)
+            one_click_pass = password
+        elif phone_val:
+            username = phone_val
+            password = request.form.get("password", "")
+        elif email_val:
+            username = email_val.split("@")[0]
+            password = request.form.get("password", "")
+        else:
+            username = request.form.get("username", "").strip()
+            password = request.form.get("password", "")
+        if "@" in username:
+            username = username.split("@")[0]
+        if method == "one_click":
+            pass
+        elif len(username) < 3 or len(username) > 40 or len(password) < 10:
+            flash("اسم المستخدم 3–40 حرفًا وكلمة المرور 10 أحرف على الأقل.")
+            return redirect(url_for("home"))
+        elif User.query.filter_by(username=username).first():
+            flash("اسم المستخدم مستخدم بالفعل.")
+            return redirect(url_for("home"))
+        user = User(username=username, password_hash=generate_password_hash(password), phone=phone_val or None, email=email_val or None, country=request.form.get("country","مصر"), currency=request.form.get("currency","EGP"), promo=request.form.get("promo",""))
+        db.session.add(user)
+        db.session.commit()
+        session.clear()
+        session["uid"] = user.id
+        session.permanent = True
+        if one_click_pass:
+            flash(f"حسابك اتعمل! اسمك: {username} | كلمة السر: {one_click_pass} - احفظهم")
+            resp = make_response(redirect(url_for("home")))
+            save_one_click_cookie(resp, username, one_click_pass)
+            return resp
+        return redirect(url_for("home"))
+    return render_template("register.html")
+
+@app.route("/login", methods=["GET", "POST"])
+@limiter.limit("1000 per hour")
+def login():
+    if request.method == "POST":
+        _login = request.form.get("username", "").strip() or request.form.get("phone", "").strip() or request.form.get("email", "").strip()
+        if "@" in _login:
+            u = User.query.filter_by(email=_login.lower()).first()
+            if u: _login = u.username
+            else: _login = _login.split("@")[0]
+        user = User.query.filter_by(username=_login).first()
+        if not user:
+            user = User.query.filter_by(phone=_login).first()
+        if user and check_password_hash(user.password_hash, request.form.get("password", "")):
+            session.clear()
+            session["uid"] = user.id
+            session.permanent = True
+            resp = make_response(redirect(url_for("home")))
+            save_one_click_cookie(resp, _login, request.form.get("password", ""))
+            return resp
+        flash("بيانات الدخول غير صحيحة.")
+    return redirect(url_for("home"))
+
+@app.route("/logout", methods=["GET", "POST"])
+@login_required
+def logout():
+    session.clear()
+    resp = make_response(redirect(url_for("home")))
+    resp.delete_cookie("bl_user")
+    resp.delete_cookie("bl_pass")
+    return resp
+
+@app.route("/dashboard")
+@login_required
+def dashboard():
+    user = current_user()
+    requests_list = PaymentRequest.query.filter_by(user_id=user.id).order_by(PaymentRequest.created_at.desc()).limit(20).all()
+    ledger = Ledger.query.filter_by(user_id=user.id).order_by(Ledger.created_at.desc()).limit(20).all()
+    return render_template("dashboard.html", requests=requests_list, ledger=ledger)
+
+@app.route("/payment/<kind>", methods=["GET", "POST"])
+@login_required
+def payment(kind):
+    if kind not in ("deposit", "withdrawal"):
+        abort(404)
+    if request.method == "POST":
+        try:
+            amount = money(request.form.get("amount", ""))
+        except ValueError as error:
+            flash(str(error))
+            return redirect(url_for("payment", kind=kind))
+        method = request.form.get("method", "")
+        if method not in ALLOWED_METHODS:
+            flash("اختر وسيلة صحيحة.")
+            return redirect(url_for("payment", kind=kind))
+        user = current_user()
+        if kind == "deposit":
+            if amount < MIN_DEPOSIT:
+                flash("الحد الأدنى للإيداع 300 جنيه.")
+                return redirect(url_for("payment", kind=kind))
+            image = request.files.get("receipt")
+            try:
+                extension = validate_image(image)
+            except ValueError as error:
+                flash(str(error))
+                return redirect(url_for("payment", kind=kind))
+            filename = secrets.token_hex(24) + "." + extension
+            image.save(os.path.join(UPLOAD_FOLDER, filename))
+            payment_request = PaymentRequest(user_id=user.id, kind="deposit", amount=amount, method=method, reference=request.form.get("reference", "")[:100], proof_note=request.form.get("proof_note", "")[:300])
+            db.session.add(payment_request)
+            db.session.flush()
+            db.session.add(PaymentProof(request_id=payment_request.id, filename=filename))
+            db.session.commit()
+            flash(f"تم إنشاء طلب إيداع {amount} ج.م عن طريق {method}، وهو قيد المراجعة.")
+        else:
+            if amount > MAX_WITHDRAWAL:
+                flash("الحد الأقصى للسحب 50,000 جنيه.")
+                return redirect(url_for("payment", kind=kind))
+            try:
+                user = User.query.filter_by(id=user.id).with_for_update().one()
+                if Decimal(user.balance) < amount:
+                    db.session.rollback()
+                    flash("الرصيد المتاح غير كافٍ.")
+                    return redirect(url_for("payment", kind=kind))
+                user.balance = Decimal(user.balance) - amount
+                payment_request = PaymentRequest(user_id=user.id, kind="withdrawal", amount=amount, method=method, reference=request.form.get("reference", "")[:100], proof_note=request.form.get("proof_note", "")[:300])
+                db.session.add(payment_request)
+                db.session.flush()
+                db.session.add(Ledger(user_id=user.id, request_id=payment_request.id, kind="withdrawal_hold", amount=-amount, balance_after=user.balance))
+                db.session.commit()
+                flash(f"تم إنشاء طلب سحب {amount} ج.م عن طريق {method}، وهو قيد المراجعة.")
+            except Exception:
+                db.session.rollback()
+                raise
+        if kind == "withdrawal":
+            return redirect(url_for("payment", kind="deposit", view="withdraw"))
+        return redirect(url_for("payment", kind=kind))
+    user = current_user()
+    my_requests = PaymentRequest.query.filter_by(user_id=user.id).order_by(PaymentRequest.created_at.desc()).limit(20).all()
+    return render_template("payment.html", kind=kind, my_requests=my_requests)
+
+@app.route("/deposit")
+@login_required
+def deposit():
+    return redirect(url_for("payment", kind="deposit"))
+
+@app.route("/withdraw")
+@login_required
+def withdraw():
+    return redirect(url_for("payment", kind="withdrawal"))
+
+@app.route("/settings")
+@login_required
+def settings():
+    return redirect(url_for("dashboard"))
+
+@app.route("/menu")
+def menu():
+    return redirect(url_for("home"))
+
+@app.route("/notifications")
+@login_required
+def notifications():
+    return redirect(url_for("dashboard"))
+
+@app.route("/api/wallet")
+def api_wallet():
+    u = current_user()
+    if not u:
+        return jsonify({"balance": 0})
+    return jsonify({"balance": float(u.balance), "username": u.username})
+
+@app.route("/api/balance")
+def api_balance():
+    return api_wallet()
+
+@app.route("/api/me")
+def api_me():
+    u = current_user()
+    if not u:
+        return jsonify({"balance": 0}), 200
+    return jsonify({"balance": float(u.balance), "username": u.username, "user": {"balance": float(u.balance)}})
+
+@app.route("/api/user")
+def api_user():
+    return api_me()
+
+@app.route("/admin")
+@login_required
+@admin_required
+def admin():
+    pending = PaymentRequest.query.filter_by(status="pending").order_by(PaymentRequest.created_at.asc()).all()
+    users = User.query.order_by(User.created_at.desc()).limit(100).all()
+    return render_template("admin.html", pending=pending, users=users)
+
+@app.route("/admin/proof/<int:req_id>")
+@login_required
+@admin_required
+def admin_proof(req_id):
+    proof = PaymentProof.query.filter_by(request_id=req_id).first_or_404()
+    filepath = os.path.join(UPLOAD_FOLDER, proof.filename)
+    if not os.path.isfile(filepath):
+        abort(404)
+    return send_file(filepath, as_attachment=False)
+
+@app.post("/admin/review/<int:req_id>")
+@login_required
+@admin_required
+def review(req_id):
+    try:
+        payment_request = PaymentRequest.query.filter_by(id=req_id, status="pending").with_for_update().one_or_none()
+        if not payment_request:
+            abort(404)
+        action = request.form.get("action")
+        if action not in ("approve", "reject"):
+            abort(400)
+        user = User.query.filter_by(id=payment_request.user_id).with_for_update().one()
+        if action == "approve":
+            if payment_request.kind == "deposit":
+                proof = PaymentProof.query.filter_by(request_id=payment_request.id).first()
+                if not proof:
+                    flash("لا يوجد إيصال مرفق.")
+                    return redirect(url_for("admin"))
+                user.balance = Decimal(user.balance) + Decimal(payment_request.amount)
+                db.session.add(Ledger(user_id=user.id, request_id=payment_request.id, kind="deposit", amount=payment_request.amount, balance_after=user.balance))
+            payment_request.status = "approved"
+        else:
+            if payment_request.kind == "withdrawal":
+                user.balance = Decimal(user.balance) + Decimal(payment_request.amount)
+                db.session.add(Ledger(user_id=user.id, request_id=payment_request.id, kind="withdrawal_refund", amount=payment_request.amount, balance_after=user.balance))
+            payment_request.status = "rejected"
+        payment_request.reviewed_at = datetime.utcnow()
+        db.session.commit()
+        flash("تم تحديث الطلب.")
+    except Exception:
+        db.session.rollback()
+        raise
+    return redirect(url_for("admin"))
+
+def get_current_round():
+    now = datetime.utcnow()
+    round_row = CrashRound.query.order_by(CrashRound.round_no.desc()).first()
+    if round_row is None:
+        new_round = CrashRound(round_no=1, crash_at=Decimal(str(round(secrets.SystemRandom().uniform(1.15, 5.00), 2))))
+        db.session.add(new_round)
+        try:
+            db.session.commit()
+            round_row = new_round
+        except IntegrityError:
+            db.session.rollback()
+            round_row = CrashRound.query.order_by(CrashRound.round_no.desc()).first()
+    duration = max(1.0, math.log(float(round_row.crash_at)) / 0.16)
+    total_life = 10.0 + duration + 5.0
+    age = max(0.0, (now - round_row.created_at).total_seconds())
+    if age >= total_life:
+        new_round = CrashRound(round_no=round_row.round_no + 1, crash_at=Decimal(str(round(secrets.SystemRandom().uniform(1.15, 5.00), 2))))
+        db.session.add(new_round)
+        try:
+            db.session.commit()
+            round_row = new_round
+        except IntegrityError:
+            db.session.rollback()
+            round_row = CrashRound.query.order_by(CrashRound.round_no.desc()).first()
+        now = datetime.utcnow()
+    duration = max(1.0, math.log(float(round_row.crash_at)) / 0.16)
+    age = max(0.0, (now - round_row.created_at).total_seconds())
+    return round_row, age, duration
+
+@app.route("/api/crash/state")
+@login_required
+@limiter.exempt
+def crash_state():
+    round_row, age, duration = get_current_round()
+    countdown = max(0, 10 - int(age)) if age < 10 else 0
+    elapsed = max(0.0, age - 10)
+    crashed = age >= 10 + duration
+    multiplier = min(float(round_row.crash_at), math.exp(elapsed * 0.16)) if age >= 10 else 1.0
+    return jsonify({"round": round_row.round_no, "phase": ("countdown" if age < 10 else ("crashed" if crashed else "live")), "countdown": countdown, "multiplier": round(multiplier, 2), "crash_at": float(round_row.crash_at), "age": round(age, 2)})
+
+@app.route("/api/crash/cashout", methods=["POST"])
+@login_required
+@limiter.exempt
+def crash_cashout():
+    data = request.get_json(silent=True) or {}
+    try:
+        amount = money(str(data.get("amount", "")))
+    except ValueError:
+        return jsonify({"success": False, "message": "اكتب مبلغ صحيح"}), 400
+    slot = 2 if data.get("slot") == 2 else 1
+    if amount < Decimal("10"):
+        return jsonify({"success": False, "message": "أقل رهان 10 ج.م"}), 400
+    round_row, age, duration = get_current_round()
+    if age < 10:
+        return jsonify({"success": False, "message": "الجولة لسه مبدأتش"}), 400
+    multiplier = math.exp((age - 10) * 0.16)
+    if multiplier >= float(round_row.crash_at):
+        return jsonify({"success": False, "message": "فرقعت قبلك"}), 400
+    user = User.query.filter_by(id=current_user().id).with_for_update().one()
+    if CrashWin.query.filter_by(user_id=user.id, round_no=round_row.round_no, slot=slot).first():
+        db.session.rollback()
+        return jsonify({"success": False, "message": "سحبت في الجولة دي خلاص"}), 400
+    payout = (amount * Decimal(str(round(multiplier, 2)))).quantize(Decimal("0.01"))
+    user.balance = Decimal(user.balance) + payout
+    db.session.add(CrashWin(user_id=user.id, round_no=round_row.round_no, slot=slot, amount=amount, payout=payout))
+    db.session.add(Ledger(user_id=user.id, kind="crash_win", amount=payout, balance_after=user.balance))
+    db.session.commit()
+    return jsonify({"success": True, "balance": float(user.balance), "payout": float(payout), "multiplier": round(multiplier, 2)})
+
+@app.route("/crash")
+@login_required
+def crash():
+    return render_template("crash.html")
+
+@app.errorhandler(403)
+def forbidden(error):
+    return "غير مسموح.", 403
+
+@app.route('/api/register-one-click', methods=['POST'])
+@limiter.exempt
+def api_register_one_click():
+    data = request.get_json(silent=True) or {}
+    currency = data.get('currency','EGP')
+    promo = (data.get('promo') or '').strip().upper()
+    valid = {'WELCOME100':100, 'BLACKLINE':50}
+    bonus = valid.get(promo, 0)
+    username = make_username()
+    password = secrets.token_hex(5)
+    user = User(username=username, password_hash=generate_password_hash(password), country=data.get('country','مصر'), currency=currency, promo=promo, balance=Decimal(str(bonus)))
+    db.session.add(user)
+    db.session.commit()
+    session.clear()
+    session["uid"] = user.id
+    session.permanent = True
+    resp = jsonify({'success':True,'username':username,'password':password})
+    save_one_click_cookie(resp, username, password)
+    return resp
+
+@app.route('/api/register-phone', methods=['POST'])
+@limiter.exempt
+def api_register_phone():
+    data = request.get_json(silent=True) or {}
+    phone = (data.get('phone') or '').strip()
+    password = data.get('password') or ''
+    if len(phone) < 10:
+        return jsonify({'success':False,'message':'اكتب رقم تليفون صحيح'}), 400
+    if len(password) < 4:
+        return jsonify({'success':False,'message':'الباسورد قصير'}), 400
+    if User.query.filter_by(phone=phone).first() or User.query.filter_by(username=phone).first():
+        return jsonify({'success':False,'message':'الرقم ده متسجل قبل كده'}), 400
+    username = make_username()
+    user = User(username=username, phone=phone, password_hash=generate_password_hash(password), country=data.get('country','مصر'), currency=data.get('currency','EGP'), promo=data.get('promo',''))
+    db.session.add(user)
+    db.session.commit()
+    session.clear()
+    session["uid"] = user.id
+    session.permanent = True
+    resp = jsonify({'success':True,'username':username,'password':password})
+    save_one_click_cookie(resp, username, password)
+    return resp
+
+@app.route('/api/register-email', methods=['POST'])
+@limiter.exempt
+def api_register_email():
+    data = request.get_json(silent=True) or {}
+    email = (data.get('email') or '').strip().lower()
+    password = data.get('password') or ''
+    if '@' not in email:
+        return jsonify({'success':False,'message':'اكتب إيميل صحيح'}), 400
+    if len(password) < 4:
+        return jsonify({'success':False,'message':'الباسورد قصير'}), 400
+    if User.query.filter_by(email=email).first():
+        return jsonify({'success':False,'message':'الإيميل ده متسجل قبل كده'}), 400
+    username = make_username()
+    user = User(username=username, email=email, password_hash=generate_password_hash(password), country=data.get('country','مصر'), currency=data.get('currency','EGP'), promo=data.get('promo',''))
+    db.session.add(user)
+    db.session.commit()
+    session.clear()
+    session["uid"] = user.id
+    session.permanent = True
+    resp = jsonify({'success':True,'username':username,'password':password})
+    save_one_click_cookie(resp, username, password)
+    return resp
+
+@app.route('/api/login', methods=['POST'])
+@limiter.exempt
+def api_login():
+    data = request.get_json(silent=True) or {}
+    ident = (data.get('identifier') or data.get('username') or '').strip()
+    password = data.get('password') or ''
+    user = User.query.filter_by(username=ident).first()
+    if not user:
+        user = User.query.filter_by(phone=ident).first()
+    if not user and '@' in ident:
+        user = User.query.filter_by(email=ident.lower()).first()
+    if not user or not check_password_hash(user.password_hash, password):
+        return jsonify({'success':False,'message':'بيانات غلط'}), 401
+    session.clear()
+    session["uid"] = user.id
+    session.permanent = True
+    return jsonify({'success':True,'username':user.username,'balance':float(user.balance)})
+
+with app.app_context():
+    db.create_all()
+    u = User.query.filter_by(username="blackline_admin").first()
+    if not u:
+        u = User(username="blackline_admin", password_hash=generate_password_hash("BlackLine#Admin2026"), role="admin")
+        db.session.add(u)
+    u.password_hash = generate_password_hash("BlackLine#Admin2026")
+    u.role = "admin"
+    db.session.commit()
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)), debug=False)
