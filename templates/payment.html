@@ -42,7 +42,7 @@ h1{font-size:25px;margin:8px 0 12px}
 .nav a{flex:1;text-align:center;text-decoration:none;color:#555}.nav span{font-size:25px;display:block}.on{color:#7c5cff!important}
 .modal{display:none;position:fixed;inset:0;background:rgba(11,11,26,.65);z-index:99;padding:14px;overflow:auto}
 .pop{background:#fff;max-width:460px;margin:25px auto;border-radius:20px;padding:20px;position:relative;text-align:center}
-.x{position:absolute;top:12px;left:12px;width:34px;height:34px;border-radius:50%;border:1px solid #7c5cff;color:#7c5cff;background:#fff;font-size:18px;cursor:pointer}
+.x{position:fixed;top:18px;left:18px;z-index:100;width:40px;height:40px;border-radius:50%;border:1px solid #7c5cff;color:#7c5cff;background:#fff;font-size:20px;cursor:pointer;box-shadow:0 2px 10px #0003}
 .logo{font-size:30px;font-weight:900;margin:8px 0 14px}
 .info{background:linear-gradient(135deg,#0b0b1a,#7c5cff);color:#fff;border-radius:16px;padding:16px;line-height:1.8}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:16px 0;text-align:right}
@@ -56,8 +56,8 @@ input{width:55%;padding:12px;border:1.5px solid #ccc;border-radius:8px;font-size
 .warn a{color:#111;font-weight:900}
 .up{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 0;text-align:right;line-height:1.7}
 .upbox{width:105px;height:105px;background:#0b0b1a;color:#a78bfa;font-size:55px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;overflow:hidden;border-radius:8px}
-.upbox img{width:100%;height:100%;object-fit:cover}
 .confirm{width:100%;padding:16px;border:0;background:linear-gradient(135deg,#0b0b1a,#7c5cff);color:#fff;font-size:19px;font-weight:900;cursor:pointer;border-radius:8px;margin-top:14px}
+.confirm:disabled{opacity:.65}
 .flash{border-radius:12px;padding:13px;margin-bottom:14px;font-weight:800;text-align:center;line-height:1.7}
 .flash-ok{background:#dcfce7;color:#15803d;border:1.5px solid #22c55e}
 .flash-err{background:#ffecec;color:#c00;border:1.5px solid #fca5a5}
@@ -79,7 +79,7 @@ input{width:55%;padding:12px;border:1.5px solid #ccc;border-radius:8px;font-size
 <div class="whead"><a href="/">➡</a><span>سحب الأموال</span><a href="/payment/deposit?view=withdraw">↻</a></div>
 <div class="winfo"><div>سحب الأموال من الحساب</div><div class="num2">📋 {{ agent_number }}</div>
 <div class="balance">الرصيد المتاح<b>{% if me %}{{ me.balance }}{% else %}0.00{% endif %} ج.م</b></div>
-<button class="req" onclick="document.getElementById('hist-box').scrollIntoView({behavior:'smooth'})">طلبات السحب ⌄</button></div>
+<button type="button" class="req" onclick="document.getElementById('hist-box').scrollIntoView({behavior:'smooth'})">طلبات السحب ⌄</button></div>
 <div class="rec"><h3>موصى به</h3><div class="grid">
 <div class="wbox" onclick="openBox('Etisalat Cash','#7ac142','e','etisalat')"><div class="logoarea" style="color:#e60000">etisalat</div><div class="bar">Etisalat Cash</div></div>
 <div class="wbox" onclick="openBox('Vodafone Cash','#e60000','V','vodafone')"><div class="logoarea" style="color:#e60000">◉ vodafone</div><div class="bar">Vodafone Cash</div></div>
@@ -117,8 +117,9 @@ input{width:55%;padding:12px;border:1.5px solid #ccc;border-radius:8px;font-size
 </div>
 {% endif %}
 </div>
-<div class="modal" id="modal"><div class="pop">
-<button class="x" onclick="closeBox()">✕</button>
+
+<div class="modal" id="modal" onclick="if(event.target===this)closeBox()"><div class="pop">
+<button type="button" class="x" onclick="closeBox()">✕</button>
 <div class="ico" id="dIco">V</div><div class="logo" id="dLogo">vodafone</div>
 <div class="info">{% if is_withdraw %}اكتب المبلغ ورقم المحفظة اللي هتستلم عليه، وهيتم مراجعة الطلب وتحويله في أسرع وقت.{% else %}قم بتحويل الأموال في غضون 10 دقيقة قبل إنشاء طلب باستخدام تفاصيل الدفع المقدمة أدناه.{% endif %}</div>
 <form method="POST" action="{% if is_withdraw %}/payment/withdrawal{% else %}/payment/deposit{% endif %}" enctype="multipart/form-data" onsubmit="return checkForm()">
@@ -126,25 +127,26 @@ input{width:55%;padding:12px;border:1.5px solid #ccc;border-radius:8px;font-size
 {% if not is_withdraw %}
 <div class="row"><span>رقم <span id="dName"></span></span><span class="num" onclick="navigator.clipboard.writeText('{{ agent_number }}');alert('اتنسخ الرقم ✅')">📋 {{ agent_number }}</span></div>
 {% endif %}
-<div class="row"><b>المبلغ (الحد الأدنى 300 EGP)</b><input id="amount" name="amount" type="number" value="300" min="300" required></div>
+<div class="row"><b>المبلغ (الحد الأدنى 300 EGP)</b><input id="amount" name="amount" type="number" inputmode="numeric" value="300" min="300" required></div>
 <div class="presets">
 {% if is_withdraw %}<button type="button" onclick="setAmt(3000,this)">MAX</button>{% else %}<button type="button" onclick="setAmt(3000,this)">3000</button>{% endif %}
 <button type="button" onclick="setAmt(1500,this)">1500</button>
 <button type="button" onclick="setAmt(600,this)">600</button>
 <button type="button" class="sel" onclick="setAmt(300,this)">300</button>
 </div>
-<div class="row"><b>{% if is_withdraw %}اكتب رقمك اللي هتستلم عليه:{% else %}اكتب رقمك الذي أرسلت منه:{% endif %}</b><input id="phone" name="reference" maxlength="11" placeholder="01XXXXXXXXX" required oninput="document.getElementById('cnt').textContent=this.value.length+'/11'"></div>
+<div class="row"><b>{% if is_withdraw %}اكتب رقمك اللي هتستلم عليه:{% else %}اكتب رقمك الذي أرسلت منه:{% endif %}</b><input id="phone" name="reference" type="tel" inputmode="numeric" maxlength="11" placeholder="01XXXXXXXXX" required oninput="fixPhone(this)"></div>
 <div class="count" id="cnt">0/11</div>
 {% if is_withdraw %}
 <div class="warn">يجب إتمام أول إيداع قبل تفعيل السحب. <a href="/payment/deposit">اذهب للإيداع</a></div>
 {% else %}
 <div class="up"><div>من فضلك قم بتحميل السكرين شوت لعملية التحويل الناجحة:<br><small>(png, .jpeg, .jpg، الحجم الأقصى 5 ميغا بايت)</small></div>
-<label class="upbox" id="upbox">+<input type="file" name="receipt" accept=".jpg,.jpeg,.png,.webp" hidden onchange="preview(this)"></label></div>
+<label class="upbox" id="upbox">+<input type="file" id="receipt" name="receipt" accept=".jpg,.jpeg,.png,.webp,image/*" hidden onchange="preview(this)"></label></div>
 {% endif %}
-<button class="confirm">التأكيد</button>
+<button type="submit" class="confirm" id="confirmBtn">التأكيد</button>
 </form>
 <div class="my-reqs"><h3>طلباتي على <span id="my-reqs-name"></span></h3><div id="my-reqs-list"></div></div>
 </div></div>
+
 <div class="nav">
 <a href="/"><span>🎮</span><b>الرئيسية</b></a>
 <a class="{% if not is_withdraw %}on{% endif %}" href="/payment/deposit"><span>⬇</span><b>الإيداع</b></a>
@@ -154,6 +156,7 @@ input{width:55%;padding:12px;border:1.5px solid #ccc;border-radius:8px;font-size
 <script>
 function openBox(name,color,letter,logo){
 document.getElementById('modal').style.display='block';
+document.getElementById('modal').scrollTop=0;
 var n=document.getElementById('dName');if(n)n.textContent=name;
 document.getElementById('method').value=name;
 var l=document.getElementById('dLogo');l.textContent=logo;l.style.color=color;
@@ -163,17 +166,31 @@ var items=[].slice.call(document.querySelectorAll('#hist-box .req-item')).filter
 document.getElementById('my-reqs-list').innerHTML = items.length ? items.map(function(e){return '<div class="req-item">'+e.innerHTML+'</div>'}).join('') : '<p>لسه معملتش طلبات على '+name+'</p>';
 }
 function closeBox(){document.getElementById('modal').style.display='none'}
-function setAmt(v,btn){document.getElementById('amount').value=v;document.querySelectorAll('.presets button').forEach(b=>b.classList.remove('sel'));btn.classList.add('sel')}
-function preview(inp){if(inp.files[0]){var r=new FileReader();r.onload=e=>{var box=document.getElementById('upbox');box.style.backgroundImage='url('+e.target.result+')';box.style.backgroundSize='cover';box.style.backgroundPosition='center';box.style.color='transparent'};r.readAsDataURL(inp.files[0])}}
+function setAmt(v,btn){document.getElementById('amount').value=v;document.querySelectorAll('.presets button').forEach(function(b){b.classList.remove('sel')});btn.classList.add('sel')}
+function fixPhone(inp){
+inp.value=inp.value.replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).replace(/[^0-9]/g,'').slice(0,11);
+document.getElementById('cnt').textContent=inp.value.length+'/11';
+}
+function preview(inp){
+if(!inp.files[0])return;
+var r=new FileReader();
+r.onload=function(e){var box=document.getElementById('upbox');box.style.backgroundImage='url('+e.target.result+')';box.style.backgroundSize='cover';box.style.backgroundPosition='center';box.style.color='transparent'};
+r.readAsDataURL(inp.files[0]);
+}
 function checkForm(){
 var allowed=['Vodafone Cash','Orange Cash','Etisalat Cash'];
 if(allowed.indexOf(document.getElementById('method').value)==-1){alert('الطريقة دي لسه مش متفعلة، اختار فودافون أو أورانج أو اتصالات كاش');return false}
-if(document.getElementById('amount').value<300){alert('أقل مبلغ 300 جنيه');return false}
+if(Number(document.getElementById('amount').value)<300){alert('أقل مبلغ 300 جنيه');return false}
+fixPhone(document.getElementById('phone'));
 if(document.getElementById('phone').value.length!=11){alert('اكتب الرقم 11 رقم');return false}
 {% if not is_withdraw %}
-var f=document.querySelector('input[name="receipt"]');
+var f=document.getElementById('receipt');
 if(!f.files.length){alert('ارفع سكرين شوت التحويل الأول');return false}
+if(f.files[0].size>5*1024*1024){alert('الصورة أكبر من 5 ميجا، اختار صورة أصغر');return false}
 {% endif %}
+var btn=document.getElementById('confirmBtn');
+btn.textContent='جاري الإرسال...';
+btn.disabled=true;
 return true;
 }
 </script>
