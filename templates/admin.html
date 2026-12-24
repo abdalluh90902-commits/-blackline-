@@ -21,7 +21,6 @@
         {% endif %}
 
         <form method="post" action="{{ url_for('review',req_id=item.id) }}" style="display:flex;gap:8px;margin-top:10px">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <button class="btn green" name="action" value="approve">موافقة</button>
             <button class="btn red" name="action" value="reject">رفض</button>
         </form>
