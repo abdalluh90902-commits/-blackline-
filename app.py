@@ -36,7 +36,6 @@ UPLOAD_FOLDER = os.environ.get("PRIVATE_UPLOAD_FOLDER", os.path.join(app.instanc
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
 db = SQLAlchemy(app)
-# CSRF معطل عشان التسجيل من الموبايل يشتغل
 limiter = Limiter(get_remote_address, app=app, default_limits=["10000 per day", "1000 per hour"])
 
 MIN_DEPOSIT = Decimal("300.00")
@@ -90,6 +89,17 @@ class CrashRound(db.Model):
     round_no = db.Column(db.Integer, unique=True, nullable=False)
     crash_at = db.Column(db.Numeric(6, 2), nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+
+class CrashBet(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    round_no = db.Column(db.Integer, nullable=False)
+    slot = db.Column(db.Integer, default=1, nullable=False)
+    amount = db.Column(db.Numeric(12, 2), nullable=False)
+    status = db.Column(db.String(12), default="pending", nullable=False)
+    payout = db.Column(db.Numeric(12, 2), default=Decimal("0.00"))
+    multiplier = db.Column(db.Numeric(8, 2), default=Decimal("0.00"))
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
 def current_user():
     uid = session.get("uid")
@@ -445,6 +455,74 @@ def crash_state():
     crashed = age >= 10 + duration
     multiplier = min(float(round_row.crash_at), math.exp(elapsed * 0.16)) if age >= 10 else 1.0
     return jsonify({"round": round_row.round_no, "phase": ("countdown" if age < 10 else ("crashed" if crashed else "live")), "countdown": countdown, "multiplier": round(multiplier, 2), "crash_at": float(round_row.crash_at), "age": round(age, 2)})
+
+@app.route("/api/crash/bet", methods=["POST"])
+@login_required
+@limiter.exempt
+def crash_bet():
+    user = current_user()
+    data = request.get_json(silent=True) or {}
+    try:
+        amount = money(str(data.get("amount", "")))
+        slot = int(data.get("slot") or 1)
+    except Exception:
+        return jsonify({"success": False, "message": "اكتب مبلغ صحيح"})
+    if slot not in (1, 2):
+        slot = 1
+    if amount < Decimal("10"):
+        return jsonify({"success": False, "message": "أقل رهان 10 ج.م"})
+    round_row, age, duration = get_current_round()
+    if age >= 10:
+        return jsonify({"success": False, "message": "الجولة بدأت"})
+    old = CrashBet.query.filter_by(user_id=user.id, round_no=round_row.round_no, slot=slot, status="pending").first()
+    if old:
+        return jsonify({"success": False, "message": "حطيت رهان خلاص"})
+    user = User.query.filter_by(id=user.id).with_for_update().one()
+    if Decimal(user.balance) < amount:
+        db.session.rollback()
+        return jsonify({"success": False, "message": "رصيدك غير كافي"})
+    user.balance = Decimal(user.balance) - amount
+    db.session.add(CrashBet(user_id=user.id, round_no=round_row.round_no, slot=slot, amount=amount))
+    db.session.add(Ledger(user_id=user.id, kind="crash_bet", amount=-amount, balance_after=user.balance))
+    db.session.commit()
+    return jsonify({"success": True, "balance": float(user.balance), "round": round_row.round_no})
+
+@app.route("/api/crash/cashout", methods=["POST"])
+@login_required
+@limiter.exempt
+def crash_cashout():
+    user = current_user()
+    data = request.get_json(silent=True) or {}
+    try:
+        slot = int(data.get("slot") or 1)
+    except Exception:
+        slot = 1
+    if slot not in (1, 2):
+        slot = 1
+    round_row, age, duration = get_current_round()
+    bet = CrashBet.query.filter_by(user_id=user.id, round_no=round_row.round_no, slot=slot, status="pending").first()
+    if not bet:
+        return jsonify({"success": False, "message": "مفيش رهان في الجولة دي"})
+    if age < 10:
+        return jsonify({"success": False, "message": "الطيارة لسه مطلعتش"})
+    if age >= 10 + duration:
+        bet.status = "lost"
+        db.session.commit()
+        return jsonify({"success": False, "message": "الطيارة فرقعت"})
+    multiplier = Decimal(str(round(math.exp((age - 10) * 0.16), 2)))
+    if multiplier >= Decimal(round_row.crash_at):
+        bet.status = "lost"
+        db.session.commit()
+        return jsonify({"success": False, "message": "الطيارة فرقعت"})
+    payout = (Decimal(bet.amount) * multiplier).quantize(Decimal("0.01"))
+    user = User.query.filter_by(id=user.id).with_for_update().one()
+    user.balance = Decimal(user.balance) + payout
+    bet.status = "cashed"
+    bet.payout = payout
+    bet.multiplier = multiplier
+    db.session.add(Ledger(user_id=user.id, kind="crash_win", amount=payout, balance_after=user.balance))
+    db.session.commit()
+    return jsonify({"success": True, "payout": float(payout), "multiplier": float(multiplier), "balance": float(user.balance)})
 
 @app.route("/crash")
 @login_required
