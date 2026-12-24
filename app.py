@@ -115,7 +115,11 @@ def keep_me_logged_in():
 @app.context_processor
 def inject_user():
     me = current_user()
-    return {"me": me, "agent_number": me.account_number if me else ""}
+    return {
+        "me": me,
+        "agent_number": os.environ.get("AGENT_NUMBER", "01132113923"),
+        "account_number": me.account_number if me else "",
+    }
 
 def login_required(fn):
     @wraps(fn)
